@@ -1,0 +1,33 @@
+name: Enterprise CEO isolated build
+on:
+  pull_request:
+    paths:
+      - 'apps/ceo/**'
+      - 'apps/staff/**'
+      - 'packages/**'
+      - 'shared/**'
+      - 'deployment/staff/**'
+      - 'package*.json'
+      - '.github/workflows/enterprise-ceo-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --test packages/enterprise-routing/staff-route.test.mjs
+      - run: node apps/ceo/build.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ceo-only-${{ github.sha }}
+          path: .enterprise-ceo-*/
+          include-hidden-files: true
+          if-no-files-found: error
