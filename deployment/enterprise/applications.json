@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "environment": "V2 testing only",
+  "applications": [
+    {
+      "id": "website",
+      "route": "/",
+      "source": "src",
+      "status": "existing-coupled"
+    },
+    {
+      "id": "portal",
+      "route": "/portal/",
+      "source": "apps/portal",
+      "status": "planned"
+    },
+    {
+      "id": "admin",
+      "route": "/admin/",
+      "source": "admin-panel",
+      "status": "existing-separate-auth"
+    },
+    {
+      "id": "ceo",
+      "route": "/ceo/",
+      "source": "apps/staff",
+      "releaseEntry": "apps/ceo/build.mjs",
+      "status": "isolated-build-pilot-unverified"
+    },
+    {
+      "id": "management",
+      "route": "/management/",
+      "source": "apps/staff",
+      "status": "existing-shared"
+    },
+    {
+      "id": "sales-leader",
+      "route": "/sales-leader/",
+      "source": "apps/staff",
+      "status": "existing-shared"
+    },
+    {
+      "id": "sales-agent",
+      "route": "/sales/",
+      "source": "apps/staff",
+      "status": "existing-shared"
+    },
+    {
+      "id": "call-center",
+      "route": "/callcenter/",
+      "source": "apps/staff",
+      "status": "existing-shared"
+    },
+    {
+      "id": "finance-manager",
+      "route": "/finance/",
+      "source": "apps/staff",
+      "status": "existing-shared"
+    },
+    {
+      "id": "marketing-studio",
+      "route": "/marketing/",
+      "source": "apps/staff",
+      "status": "existing-shared"
+    },
+    {
+      "id": "engineering",
+      "route": "/engineering/",
+      "source": "apps/staff",
+      "status": "existing-shared"
+    },
+    {
+      "id": "hr",
+      "route": null,
+      "source": "apps/staff",
+      "status": "existing-management-feature-role-not-active"
+    },
+    {
+      "id": "finance",
+      "route": null,
+      "source": "apps/staff",
+      "status": "separate-employee-role-not-active"
+    },
+    {
+      "id": "customer",
+      "route": "/customer/",
+      "source": "apps/customer",
+      "status": "planned"
+    },
+    {
+      "id": "customer-android",
+      "route": null,
+      "source": "customer-android",
+      "status": "existing-unverified"
+    }
+  ]
+}
