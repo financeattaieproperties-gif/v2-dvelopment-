@@ -1,0 +1,36 @@
+{
+  "target": "https://attaieproperties.com",
+  "checkedAt": "2026-12-01T08:19:35.215Z",
+  "payload": {
+    "name": "DEPLOYMENT TEST - Customer Android",
+    "email": "deployment-test@example.invalid",
+    "phone": "0700000000",
+    "message": "Owner-requested V2 deployment verification. Fictional contact. Testing website inquiry receipt and Website Admin Leads delivery; no customer follow-up required.",
+    "propertyId": "",
+    "propertyName": "DEPLOYMENT TEST - Main-domain connection",
+    "clientRequestId": "cf16ddac-5301-41ff-9da8-bc039dacf2ca"
+  },
+  "status": "confirmed",
+  "httpStatus": 200,
+  "response": {
+    "success": true,
+    "id": 1,
+    "receipt": {
+      "reference": "INQ-926EF810154EA1D06950D2ABC8E2EA6B",
+      "submittedAt": "2026-12-01T08:19:35Z",
+      "customerName": "DEPLOYMENT TEST - Customer Android",
+      "propertyName": "DEPLOYMENT TEST - Main-domain connection"
+    }
+  },
+  "adminVerification": {
+    "checkedAt": "2026-12-01T08:42:34.701Z",
+    "url": "https://attaieproperties.com/admin/leads",
+    "result": "visible",
+    "receipt": "INQ-926EF810154EA1D06950D2ABC8E2EA6B",
+    "name": "DEPLOYMENT TEST - Customer Android",
+    "propertyName": "DEPLOYMENT TEST - Main-domain connection",
+    "stage": "New",
+    "followup": "New",
+    "visibleRows": 1
+  }
+}

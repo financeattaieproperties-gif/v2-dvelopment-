@@ -273,7 +273,7 @@ export function Login({
     : undefined;
 
   return (
-    <div className="login-screen" data-panel-id={panelSpec.panelId} style={screenStyle}>
+    <main className="login-screen" data-panel-id={panelSpec.panelId} style={screenStyle}>
       <div
         style={{
           display: "inline-flex",
@@ -599,7 +599,7 @@ export function Login({
           </div>
         </div>
       )}
-      <main className="login-card">
+      <section className="login-card">
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
           <img
             src={loginLogo}
@@ -820,8 +820,8 @@ export function Login({
             <ArrowRight size={16} />
           </button>
         </form>
-      </main>
+      </section>
       <footer>Attaie Properties 2026 - Developed By Mohammad Roheen Ahmadi</footer>
-    </div>
+    </main>
   );
 }

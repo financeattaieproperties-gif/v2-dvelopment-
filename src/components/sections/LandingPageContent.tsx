@@ -464,7 +464,7 @@ export const LandingPageContent = () => {
             <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="ap-ui-secondary inline-flex items-center justify-center gap-2 text-sm font-semibold hover:bg-brand-cream">
               <MessageCircle size={18} aria-hidden="true" /> {t('landing.whatsappUs')}
             </a>
-            <a href="tel:+93782222279" aria-label={t('landing.callDirect')} className="ap-ui-secondary inline-flex items-center justify-center gap-2 text-sm font-semibold hover:bg-brand-cream">
+            <a href="tel:+93782222279" aria-label={`${t('landing.callDirect')}: +93 782 222 279`} className="ap-ui-secondary inline-flex items-center justify-center gap-2 text-sm font-semibold hover:bg-brand-cream">
               <Phone size={17} aria-hidden="true" /> <span dir="ltr">+93 782 222 279</span>
             </a>
             <ClickToCallButton />

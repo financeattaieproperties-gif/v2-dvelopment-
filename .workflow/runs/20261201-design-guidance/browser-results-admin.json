@@ -1,0 +1,491 @@
+{
+  "axeVersion": "4.14.1",
+  "results": [
+    {
+      "app": "admin",
+      "route": "/admin/",
+      "name": "login",
+      "variant": "desktop",
+      "width": 1440,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 33,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Admin CRM",
+        "language": "en",
+        "dir": "",
+        "bodyTextLength": 203,
+        "viewport": 1440,
+        "scrollWidth": 1440,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Sign in to Admin CRM"
+        ],
+        "smallTargets": [
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "",
+            "width": 346,
+            "height": 43,
+            "html": "<input id=\"admin-login-username\" autocomplete=\"username\" required=\"\" value=\"\" style=\"width: 100%; padding-block: 0.75rem; padding-inline: 2.75rem 1rem; border: 1px solid var(--admin-control-border); border-radius: 8px; font-size: 0.9rem; outline: none; background: rgb(255, 255, 255); color: var(--ap-ink); box-sizing: border-box; transition: border-color 0.2s, box-shadow 0.2s;\">"
+          },
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "",
+            "width": 15,
+            "height": 15,
+            "html": "<input type=\"checkbox\" checked=\"\" style=\"accent-color: var(--ap-primary); width: 15px; height: 15px; border-radius: 4px; cursor: pointer;\">"
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Forgot password?",
+            "class": "",
+            "width": 113.640625,
+            "height": 16,
+            "html": "<button type=\"button\" aria-expanded=\"false\" style=\"background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; color: var(--admin-link); font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 0px; text-decoration: none;\">Forgot password?</button>"
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Sign in",
+            "class": "",
+            "width": 346,
+            "height": 42.9375,
+            "html": "<button style=\"width: 100%; padding: 0.78rem 1rem; background: var(--ap-primary); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; border-radius: 10px; color: var(--ap-on-primary); font-weight: 600; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 0.15s, transform 0.1s;\">Sign in</button>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Show password",
+          "outline": "rgb(71, 85, 105) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(0, 0, 0) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Forgot password?",
+          "outline": "rgb(22, 94, 136) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Sign in",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "admin-login-desktop.png",
+      "javascriptErrors": []
+    },
+    {
+      "app": "admin",
+      "route": "/admin/",
+      "name": "login",
+      "variant": "mobile",
+      "width": 390,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 33,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Admin CRM",
+        "language": "en",
+        "dir": "",
+        "bodyTextLength": 203,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Sign in to Admin CRM"
+        ],
+        "smallTargets": [
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "",
+            "width": 302.21875,
+            "height": 43,
+            "html": "<input id=\"admin-login-username\" autocomplete=\"username\" required=\"\" value=\"\" style=\"width: 100%; padding-block: 0.75rem; padding-inline: 2.75rem 1rem; border: 1px solid var(--admin-control-border); border-radius: 8px; font-size: 0.9rem; outline: none; background: rgb(255, 255, 255); color: var(--ap-ink); box-sizing: border-box; transition: border-color 0.2s, box-shadow 0.2s;\">"
+          },
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "",
+            "width": 15,
+            "height": 15,
+            "html": "<input type=\"checkbox\" checked=\"\" style=\"accent-color: var(--ap-primary); width: 15px; height: 15px; border-radius: 4px; cursor: pointer;\">"
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Forgot password?",
+            "class": "",
+            "width": 113.640625,
+            "height": 16,
+            "html": "<button type=\"button\" aria-expanded=\"false\" style=\"background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; color: var(--admin-link); font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 0px; text-decoration: none;\">Forgot password?</button>"
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Sign in",
+            "class": "",
+            "width": 302.21875,
+            "height": 42.9375,
+            "html": "<button style=\"width: 100%; padding: 0.78rem 1rem; background: var(--ap-primary); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; border-radius: 10px; color: var(--ap-on-primary); font-weight: 600; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 0.15s, transform 0.1s;\">Sign in</button>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Show password",
+          "outline": "rgb(71, 85, 105) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Forgot password?",
+          "outline": "rgb(22, 94, 136) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Sign in",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "javascriptErrors": []
+    },
+    {
+      "app": "admin",
+      "route": "/admin/",
+      "name": "login",
+      "variant": "mobile-rtl",
+      "width": 390,
+      "languageRequested": "fa",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 33,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Admin CRM",
+        "language": "en",
+        "dir": "rtl",
+        "bodyTextLength": 203,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Sign in to Admin CRM"
+        ],
+        "smallTargets": [
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "",
+            "width": 15,
+            "height": 15,
+            "html": "<input type=\"checkbox\" checked=\"\" style=\"accent-color: var(--ap-primary); width: 15px; height: 15px; border-radius: 4px; cursor: pointer;\">"
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Forgot password?",
+            "class": "",
+            "width": 105.25,
+            "height": 20,
+            "html": "<button type=\"button\" aria-expanded=\"false\" style=\"background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; color: var(--admin-link); font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 0px; text-decoration: none;\">Forgot password?</button>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Show password",
+          "outline": "rgb(71, 85, 105) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Forgot password?",
+          "outline": "rgb(22, 94, 136) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Sign in",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "admin-login-mobile-rtl.png",
+      "javascriptErrors": []
+    },
+    {
+      "app": "admin",
+      "route": "/admin/",
+      "name": "login",
+      "variant": "mobile-dark",
+      "width": 390,
+      "languageRequested": "en",
+      "colorScheme": "dark",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 33,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Admin CRM",
+        "language": "en",
+        "dir": "",
+        "bodyTextLength": 203,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Sign in to Admin CRM"
+        ],
+        "smallTargets": [
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "",
+            "width": 302.21875,
+            "height": 43,
+            "html": "<input id=\"admin-login-username\" autocomplete=\"username\" required=\"\" value=\"\" style=\"width: 100%; padding-block: 0.75rem; padding-inline: 2.75rem 1rem; border: 1px solid var(--admin-control-border); border-radius: 8px; font-size: 0.9rem; outline: none; background: rgb(255, 255, 255); color: var(--ap-ink); box-sizing: border-box; transition: border-color 0.2s, box-shadow 0.2s;\">"
+          },
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "",
+            "width": 15,
+            "height": 15,
+            "html": "<input type=\"checkbox\" checked=\"\" style=\"accent-color: var(--ap-primary); width: 15px; height: 15px; border-radius: 4px; cursor: pointer;\">"
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Forgot password?",
+            "class": "",
+            "width": 113.640625,
+            "height": 16,
+            "html": "<button type=\"button\" aria-expanded=\"false\" style=\"background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; color: var(--admin-link); font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 0px; text-decoration: none;\">Forgot password?</button>"
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Sign in",
+            "class": "",
+            "width": 302.21875,
+            "height": 42.9375,
+            "html": "<button style=\"width: 100%; padding: 0.78rem 1rem; background: var(--ap-primary); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; border-radius: 10px; color: var(--ap-on-primary); font-weight: 600; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 0.15s, transform 0.1s;\">Sign in</button>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Show password",
+          "outline": "rgb(59, 72, 91) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(0, 0, 0) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Forgot password?",
+          "outline": "rgb(22, 94, 136) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Sign in",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "javascriptErrors": []
+    },
+    {
+      "app": "admin",
+      "route": "/admin/",
+      "name": "login",
+      "variant": "text-200",
+      "width": 320,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 200,
+      "axe": {
+        "passes": 34,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Admin CRM",
+        "language": "en",
+        "dir": "",
+        "bodyTextLength": 203,
+        "viewport": 320,
+        "scrollWidth": 320,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Sign in to Admin CRM"
+        ],
+        "smallTargets": [
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "",
+            "width": 15,
+            "height": 15,
+            "html": "<input type=\"checkbox\" checked=\"\" style=\"accent-color: var(--ap-primary); width: 15px; height: 15px; border-radius: 4px; cursor: pointer;\">"
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Forgot password?",
+            "class": "",
+            "width": 219.078125,
+            "height": 31,
+            "html": "<button type=\"button\" aria-expanded=\"false\" style=\"background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; color: var(--admin-link); font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 0px; text-decoration: none;\">Forgot password?</button>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Show password",
+          "outline": "rgb(71, 85, 105) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Forgot password?",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Sign in",
+          "outline": "rgb(30, 41, 59) solid 2px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "admin-login-text-200.png",
+      "javascriptErrors": []
+    }
+  ]
+}

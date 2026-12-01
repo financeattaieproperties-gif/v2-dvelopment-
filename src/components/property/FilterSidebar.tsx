@@ -44,10 +44,10 @@ export const FilterSidebar = ({ filters, onChange, className }: FilterSidebarPro
 
   return (
     <div className={`ap-ui-panel p-5 ${className || ''}`}>
-      <div className="flex justify-between items-center mb-6 pb-4 border-b border-brand-gold/15">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap gap-2 justify-between items-center mb-6 pb-4 border-b border-brand-gold/15">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
           <div className="w-1 h-5 bg-brand-gold rounded-full" />
-          <h3 className="font-bold text-brand-navy text-base uppercase tracking-wide">{t('filters')}</h3>
+          <h2 className="font-bold text-brand-navy text-base uppercase tracking-wide">{t('filters')}</h2>
           {activeCount > 0 && (
             <motion.span
               initial={{ scale: 0 }}
@@ -73,7 +73,7 @@ export const FilterSidebar = ({ filters, onChange, className }: FilterSidebarPro
 
         {/* Type */}
         <div>
-          <h4 className="uppercase tracking-wide text-xs font-bold text-neutral-600 mb-3">{t('type')}</h4>
+          <h3 className="uppercase tracking-wide text-xs font-bold text-neutral-600 mb-3">{t('type')}</h3>
           <div className="space-y-2">
             {['Apartment', 'Villa', 'House', 'Townhouse', 'Commercial', 'Land'].map(type => (
               <label key={type} className="flex items-center gap-2.5 cursor-pointer group">
@@ -93,7 +93,7 @@ export const FilterSidebar = ({ filters, onChange, className }: FilterSidebarPro
 
         {/* Beds */}
         <div>
-          <h4 className="uppercase tracking-wide text-xs font-bold text-neutral-600 mb-3">{t('beds')}</h4>
+          <h3 className="uppercase tracking-wide text-xs font-bold text-neutral-600 mb-3">{t('beds')}</h3>
           <div className="flex flex-wrap gap-2">
             {['Studio', '1', '2', '3', '4', '5+'].map(bed => (
               <motion.button

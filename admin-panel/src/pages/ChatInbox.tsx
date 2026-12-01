@@ -1259,6 +1259,7 @@ export default function ChatInbox() {
                     value={replyText}
                     onChange={e => handleAdminReplyInputChange(e.target.value)}
                     onKeyDown={e => {
+                      if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
                       if (e.key === 'Enter' && !e.shiftKey) {
                         e.preventDefault();
                         void handleSendReply(e);

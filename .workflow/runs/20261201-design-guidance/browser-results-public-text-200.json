@@ -1,0 +1,630 @@
+{
+  "axeVersion": "4.14.1",
+  "results": [
+    {
+      "app": "public",
+      "route": "/",
+      "name": "home",
+      "variant": "text-200",
+      "width": 320,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 200,
+      "axe": {
+        "passes": 39,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 2
+          }
+        ],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties — Premier Real Estate in Kabul, Afghanistan",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 2900,
+        "viewport": 320,
+        "scrollWidth": 320,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Find your next property in Kabul.",
+          "Signature Projects",
+          "Latest Properties",
+          "List Your Property With Us",
+          "Popular Districts",
+          "Our Services",
+          "Ready to Find Your Dream Property in Kabul?",
+          "QUICK LINKS",
+          "PROPERTIES",
+          "CONTACT US"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "رهنما آنلاین عطایی",
+            "class": "group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5",
+            "width": 224,
+            "height": 40,
+            "html": "<a href=\"https://www.facebook.com/profile.php?id=61554275223244\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5\"><span class=\"flex items-center gap-2 min-w-0\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"text-brand-gold shrink-0\" aria-hidden=\"true\"><path d=\"M18 2h-3a5 5 0"
+          },
+          {
+            "tag": "A",
+            "label": "Attaie properties خدمات املاک عطایی",
+            "class": "group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5",
+            "width": 224,
+            "height": 40,
+            "html": "<a href=\"https://www.facebook.com/attaiepropertiesofficialRahnomaonlineAttaie\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5\"><span class=\"flex items-center gap-2 min-w-0\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"text-brand-gold shrink-0\" aria-hidden=\"true\"><path d=\""
+          },
+          {
+            "tag": "A",
+            "label": "Attaie Properties",
+            "class": "group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5",
+            "width": 224,
+            "height": 40,
+            "html": "<a href=\"https://www.youtube.com/@attaieproperties-buy-sell-Rent\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5\"><span class=\"flex items-center gap-2 min-w-0\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"text-brand-gold shrink-0\" aria-hidden=\"true\"><path d=\"M2.5 17a24.12"
+          },
+          {
+            "tag": "A",
+            "label": "Attaie Real Estate خدمات املاک عطایی",
+            "class": "group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5",
+            "width": 224,
+            "height": 40,
+            "html": "<a href=\"https://www.youtube.com/@AttaieRealEstate\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5\"><span class=\"flex items-center gap-2 min-w-0\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"text-brand-gold shrink-0\" aria-hidden=\"true\"><path d=\"M2.5 17a24.12 24.12 0 0 1 0"
+          },
+          {
+            "tag": "A",
+            "label": "Home",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 74.75,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/\" data-discover=\"true\">Home</a>"
+          },
+          {
+            "tag": "A",
+            "label": "About",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 74.71875,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/about\" data-discover=\"true\">About</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Properties",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 126.75,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/properties\" data-discover=\"true\">Properties</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Projects",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 100.203125,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/projects\" data-discover=\"true\">Projects</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Careers",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 97.671875,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/careers\" data-discover=\"true\">Careers</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Buy Property",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 162.640625,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/properties?purpose=buy\" data-discover=\"true\">Buy Property</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Rent Property",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 171.390625,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/properties?purpose=rent\" data-discover=\"true\">Rent Property</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Commercial",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 149.4375,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/properties?type=Commercial\" data-discover=\"true\">Commercial</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "A",
+          "label": "",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Open menu",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Explore properties",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "View signature projects",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "SELECT",
+          "label": "All Kabul\nWazir Akbar Khan\nShahr-e-Naw\nSherpur\nKarte Parwan\nKarte Char",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "SELECT",
+          "label": "All Types\nApartment\nHouse\nVilla\nCommercial\nLand",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "public-home-text-200.png",
+      "javascriptErrors": []
+    },
+    {
+      "app": "public",
+      "route": "/properties",
+      "name": "properties",
+      "variant": "text-200",
+      "width": 320,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 200,
+      "axe": {
+        "passes": 39,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "violations": []
+      },
+      "layout": {
+        "title": "Properties for Sale & Rent in Kabul | Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 918,
+        "viewport": 320,
+        "scrollWidth": 320,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Browse properties",
+          "FILTERS",
+          "QUICK LINKS",
+          "PROPERTIES",
+          "CONTACT US"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Home",
+            "class": "inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded-sm text-brand-navy/60 hover:text-brand-gold",
+            "width": 91.71875,
+            "height": 32,
+            "html": "<a itemprop=\"item\" class=\"inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded-sm text-brand-navy/60 hover:text-brand-gold\" href=\"/\" data-discover=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-house lucide-home shrink-0 opacity-80\" aria-hidden=\"true\"><p"
+          },
+          {
+            "tag": "BUTTON",
+            "label": "CLEAR ALL",
+            "class": "text-xs font-bold text-brand-gold uppercase tracking-wide hover:text-brand-gold-dark transition-colors link-underline",
+            "width": 133.921875,
+            "height": 32,
+            "html": "<button class=\"text-xs font-bold text-brand-gold uppercase tracking-wide hover:text-brand-gold-dark transition-colors link-underline\">Clear All</button>"
+          },
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "rounded border-neutral-300 text-brand-gold focus:ring-brand-gold",
+            "width": 10.96875,
+            "height": 13,
+            "html": "<input class=\"rounded border-neutral-300 text-brand-gold focus:ring-brand-gold\" type=\"checkbox\">"
+          },
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "rounded border-neutral-300 text-brand-gold focus:ring-brand-gold",
+            "width": 13,
+            "height": 13,
+            "html": "<input class=\"rounded border-neutral-300 text-brand-gold focus:ring-brand-gold\" type=\"checkbox\">"
+          },
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "rounded border-neutral-300 text-brand-gold focus:ring-brand-gold",
+            "width": 13,
+            "height": 13,
+            "html": "<input class=\"rounded border-neutral-300 text-brand-gold focus:ring-brand-gold\" type=\"checkbox\">"
+          },
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "rounded border-neutral-300 text-brand-gold focus:ring-brand-gold",
+            "width": 10.21875,
+            "height": 13,
+            "html": "<input class=\"rounded border-neutral-300 text-brand-gold focus:ring-brand-gold\" type=\"checkbox\">"
+          },
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "rounded border-neutral-300 text-brand-gold focus:ring-brand-gold",
+            "width": 9.765625,
+            "height": 13,
+            "html": "<input class=\"rounded border-neutral-300 text-brand-gold focus:ring-brand-gold\" type=\"checkbox\">"
+          },
+          {
+            "tag": "INPUT",
+            "label": null,
+            "class": "rounded border-neutral-300 text-brand-gold focus:ring-brand-gold",
+            "width": 13,
+            "height": 13,
+            "html": "<input class=\"rounded border-neutral-300 text-brand-gold focus:ring-brand-gold\" type=\"checkbox\">"
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Try again",
+            "class": "text-sm font-semibold underline shrink-0 hover:text-red-900",
+            "width": 118.53125,
+            "height": 40,
+            "html": "<button type=\"button\" class=\"text-sm font-semibold underline shrink-0 hover:text-red-900\">Try again</button>"
+          },
+          {
+            "tag": "A",
+            "label": "رهنما آنلاین عطایی",
+            "class": "group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5",
+            "width": 224,
+            "height": 40,
+            "html": "<a href=\"https://www.facebook.com/profile.php?id=61554275223244\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5\"><span class=\"flex items-center gap-2 min-w-0\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"text-brand-gold shrink-0\" aria-hidden=\"true\"><path d=\"M18 2h-3a5 5 0"
+          },
+          {
+            "tag": "A",
+            "label": "Attaie properties خدمات املاک عطایی",
+            "class": "group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5",
+            "width": 224,
+            "height": 40,
+            "html": "<a href=\"https://www.facebook.com/attaiepropertiesofficialRahnomaonlineAttaie\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5\"><span class=\"flex items-center gap-2 min-w-0\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"text-brand-gold shrink-0\" aria-hidden=\"true\"><path d=\""
+          },
+          {
+            "tag": "A",
+            "label": "Attaie Properties",
+            "class": "group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5",
+            "width": 224,
+            "height": 40,
+            "html": "<a href=\"https://www.youtube.com/@attaieproperties-buy-sell-Rent\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5\"><span class=\"flex items-center gap-2 min-w-0\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"text-brand-gold shrink-0\" aria-hidden=\"true\"><path d=\"M2.5 17a24.12"
+          },
+          {
+            "tag": "A",
+            "label": "Attaie Real Estate خدمات املاک عطایی",
+            "class": "group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5",
+            "width": 224,
+            "height": 40,
+            "html": "<a href=\"https://www.youtube.com/@AttaieRealEstate\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5\"><span class=\"flex items-center gap-2 min-w-0\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"text-brand-gold shrink-0\" aria-hidden=\"true\"><path d=\"M2.5 17a24.12 24.12 0 0 1 0"
+          },
+          {
+            "tag": "A",
+            "label": "Home",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 74.75,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/\" data-discover=\"true\">Home</a>"
+          },
+          {
+            "tag": "A",
+            "label": "About",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 74.71875,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/about\" data-discover=\"true\">About</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Properties",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 126.75,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/properties\" data-discover=\"true\">Properties</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Projects",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 100.203125,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/projects\" data-discover=\"true\">Projects</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Careers",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 97.671875,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/careers\" data-discover=\"true\">Careers</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Buy Property",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 162.640625,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/properties?purpose=buy\" data-discover=\"true\">Buy Property</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Rent Property",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 171.390625,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/properties?purpose=rent\" data-discover=\"true\">Rent Property</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Commercial",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 149.4375,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/properties?type=Commercial\" data-discover=\"true\">Commercial</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "A",
+          "label": "",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Open menu",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Home",
+          "outline": "rgba(23, 26, 31, 0.6) solid 3px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(41, 143, 206) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Buy",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Rent",
+          "outline": "rgb(84, 84, 84) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Commercial",
+          "outline": "rgb(84, 84, 84) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "public-properties-text-200.png",
+      "javascriptErrors": []
+    },
+    {
+      "app": "public",
+      "route": "/contact",
+      "name": "contact",
+      "variant": "text-200",
+      "width": 320,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 200,
+      "axe": {
+        "passes": 39,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 6
+          }
+        ],
+        "violations": []
+      },
+      "layout": {
+        "title": "Contact Us & Schedule a Consultation | Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 1781,
+        "viewport": 320,
+        "scrollWidth": 320,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Contact Our Team",
+          "Contact details",
+          "Kabul offices and directions",
+          "QUICK LINKS",
+          "PROPERTIES",
+          "CONTACT US"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Home",
+            "class": "inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded-sm text-white/75 hover:text-white",
+            "width": 91.71875,
+            "height": 32,
+            "html": "<a itemprop=\"item\" class=\"inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded-sm text-white/75 hover:text-white\" href=\"/\" data-discover=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-house lucide-home shrink-0 opacity-80\" aria-hidden=\"true\"><path d=\"M15"
+          },
+          {
+            "tag": "A",
+            "label": "About",
+            "class": "inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded-sm text-white/75 hover:text-white",
+            "width": 66.625,
+            "height": 32,
+            "html": "<a itemprop=\"item\" class=\"inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded-sm text-white/75 hover:text-white\" href=\"/about\" data-discover=\"true\"><span itemprop=\"name\" class=\"truncate max-w-[180px] sm:max-w-[240px]\">About</span></a>"
+          },
+          {
+            "tag": "A",
+            "label": "رهنما آنلاین عطایی",
+            "class": "group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5",
+            "width": 224,
+            "height": 40,
+            "html": "<a href=\"https://www.facebook.com/profile.php?id=61554275223244\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5\"><span class=\"flex items-center gap-2 min-w-0\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"text-brand-gold shrink-0\" aria-hidden=\"true\"><path d=\"M18 2h-3a5 5 0"
+          },
+          {
+            "tag": "A",
+            "label": "Attaie properties خدمات املاک عطایی",
+            "class": "group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5",
+            "width": 224,
+            "height": 40,
+            "html": "<a href=\"https://www.facebook.com/attaiepropertiesofficialRahnomaonlineAttaie\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5\"><span class=\"flex items-center gap-2 min-w-0\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"text-brand-gold shrink-0\" aria-hidden=\"true\"><path d=\""
+          },
+          {
+            "tag": "A",
+            "label": "Attaie Properties",
+            "class": "group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5",
+            "width": 224,
+            "height": 40,
+            "html": "<a href=\"https://www.youtube.com/@attaieproperties-buy-sell-Rent\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5\"><span class=\"flex items-center gap-2 min-w-0\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"text-brand-gold shrink-0\" aria-hidden=\"true\"><path d=\"M2.5 17a24.12"
+          },
+          {
+            "tag": "A",
+            "label": "Attaie Real Estate خدمات املاک عطایی",
+            "class": "group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5",
+            "width": 224,
+            "height": 40,
+            "html": "<a href=\"https://www.youtube.com/@AttaieRealEstate\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"group flex items-center justify-between gap-2 text-xs text-neutral-600 hover:text-brand-gold transition-colors py-0.5\"><span class=\"flex items-center gap-2 min-w-0\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"text-brand-gold shrink-0\" aria-hidden=\"true\"><path d=\"M2.5 17a24.12 24.12 0 0 1 0"
+          },
+          {
+            "tag": "A",
+            "label": "Home",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 74.75,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/\" data-discover=\"true\">Home</a>"
+          },
+          {
+            "tag": "A",
+            "label": "About",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 74.71875,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/about\" data-discover=\"true\">About</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Properties",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 126.75,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/properties\" data-discover=\"true\">Properties</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Projects",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 100.203125,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/projects\" data-discover=\"true\">Projects</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Careers",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 97.671875,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/careers\" data-discover=\"true\">Careers</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Buy Property",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 162.640625,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/properties?purpose=buy\" data-discover=\"true\">Buy Property</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Rent Property",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 171.390625,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/properties?purpose=rent\" data-discover=\"true\">Rent Property</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Commercial",
+            "class": "text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline",
+            "width": 149.4375,
+            "height": 34,
+            "html": "<a class=\"text-neutral-600 hover:text-brand-gold transition-colors text-sm link-underline\" href=\"/properties?type=Commercial\" data-discover=\"true\">Commercial</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "A",
+          "label": "",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Open menu",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Home",
+          "outline": "rgba(255, 255, 255, 0.75) solid 3px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(41, 143, 206) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+        },
+        {
+          "tag": "A",
+          "label": "About",
+          "outline": "rgba(255, 255, 255, 0.75) solid 3px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(41, 143, 206) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+        },
+        {
+          "tag": "A",
+          "label": "Send an inquiry",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "+93 782 222 279",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "public-contact-text-200.png",
+      "javascriptErrors": []
+    }
+  ]
+}

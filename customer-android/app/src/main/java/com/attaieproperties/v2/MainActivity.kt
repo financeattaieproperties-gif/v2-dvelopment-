@@ -13,9 +13,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -25,6 +29,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +51,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -64,7 +71,6 @@ import androidx.compose.material.icons.rounded.Bed
 import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Email
@@ -93,8 +99,6 @@ import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -139,11 +143,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -219,31 +223,31 @@ private val AttaieTypography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 28.sp,
         lineHeight = 34.sp,
-        letterSpacing = (-0.6).sp
+        letterSpacing = 0.sp
     ),
     headlineMedium = TextStyle(
         fontWeight = FontWeight.Bold,
         fontSize = 23.sp,
         lineHeight = 29.sp,
-        letterSpacing = (-0.4).sp
+        letterSpacing = 0.sp
     ),
     titleLarge = TextStyle(
         fontWeight = FontWeight.Bold,
         fontSize = 19.sp,
         lineHeight = 25.sp,
-        letterSpacing = (-0.3).sp
+        letterSpacing = 0.sp
     ),
     titleMedium = TextStyle(
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 22.sp,
-        letterSpacing = (-0.2).sp
+        letterSpacing = 0.sp
     ),
     titleSmall = TextStyle(
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
-        letterSpacing = (-0.1).sp
+        letterSpacing = 0.sp
     ),
     bodyLarge = TextStyle(
         fontWeight = FontWeight.Normal,
@@ -252,18 +256,18 @@ private val AttaieTypography = Typography(
     ),
     bodyMedium = TextStyle(
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 20.sp
+        fontSize = 14.sp,
+        lineHeight = 22.sp
     ),
     labelLarge = TextStyle(
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
-        letterSpacing = 0.1.sp
+        letterSpacing = 0.sp
     ),
     labelSmall = TextStyle(
         fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
-        letterSpacing = 0.4.sp
+        letterSpacing = 0.sp
     )
 )
 
@@ -2375,26 +2379,8 @@ class AttaieAppViewModel(
 // 5B. ANDROID ENTRY POINT (JETPACK COMPOSE + MATERIAL 3, NO XML LAYOUTS)
 // =============================================================================
 
-/**
- * Android entry point for the configured customer API.
- */
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        val appViewModel = ViewModelProvider(
-            this,
-            AttaieAppViewModel.factory(configuredCustomerRepository(applicationContext))
-        )[AttaieAppViewModel::class.java]
-
-        setContent {
-            AttaiePropertiesV2App(
-                viewModel = appViewModel,
-                logoResId = R.drawable.attaie_logo
-            )
-        }
-    }
-}
+/** Official website-first entry point. Native route contracts below remain preserved. */
+class MainActivity : AttaieWebsiteActivity()
 
 // =============================================================================
 // 6. ROOT APPLICATION HOST (ALL 24 SCREENS + SYSTEM BACK + AUTH GUARD)
@@ -2420,6 +2406,7 @@ fun AttaiePropertiesV2App(
     }
 
     val layoutDir = if (state.language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val routeTravelPx = with(LocalDensity.current) { 24.dp.roundToPx() }
 
     AttaieV2Theme {
         CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
@@ -2446,13 +2433,25 @@ fun AttaiePropertiesV2App(
                         AuthRequiredGate(state.language, onSignIn = { viewModel.navigate(AttaieRoute.LOGIN) })
                     } else {
                         AnimatedContent(
-                            targetState = state.route,
+                            targetState = CustomerRouteFrame(state.route, state.backStack),
+                            contentKey = { it.route },
+                            modifier = Modifier.fillMaxSize(),
                             transitionSpec = {
-                                fadeIn(animationSpec = tween(200)) togetherWith fadeOut(animationSpec = tween(150))
+                                val sign = customerRouteMotion(initialState, targetState)
+                                    .horizontalSign(layoutDir == LayoutDirection.Rtl)
+                                val enter = fadeIn(tween(220, delayMillis = 40)) +
+                                    slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) {
+                                        sign * routeTravelPx
+                                    }
+                                val exit = fadeOut(tween(120)) +
+                                    slideOutHorizontally(tween(200, easing = FastOutSlowInEasing)) {
+                                        -sign * routeTravelPx / 2
+                                    }
+                                (enter togetherWith exit).using(null)
                             },
                             label = "AttaieRouteTransition"
-                        ) { targetRoute ->
-                            when (targetRoute) {
+                        ) { frame ->
+                            when (frame.route) {
                                 AttaieRoute.WELCOME -> Screen01Welcome(state, logoResId, viewModel)
                                 AttaieRoute.LOGIN -> Screen02Login(state, logoResId, viewModel)
                                 AttaieRoute.CREATE_ACCOUNT -> Screen03CreateAccount(state, logoResId, viewModel)
@@ -2488,7 +2487,7 @@ fun AttaiePropertiesV2App(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AttaieTopBar(
+internal fun AttaieTopBar(
     title: String,
     onBack: (() -> Unit)? = null,
     trailing: @Composable () -> Unit = {}
@@ -2520,7 +2519,7 @@ private fun AttaieTopBar(
                             ) {
                                 Icon(
                                     Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = "Back",
+                                    contentDescription = if (LocalLayoutDirection.current == LayoutDirection.Rtl) "بازگشت" else "Back",
                                     tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(19.dp)
                                 )
@@ -2598,32 +2597,42 @@ private fun AttaieBottomBar(
  * PrimaryActionButton — `onClick` is the LAST parameter so trailing lambdas compile cleanly (fixes K01).
  */
 @Composable
-private fun PrimaryActionButton(
+internal fun PrimaryActionButton(
     text: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
     onClick: () -> Unit
 ) {
+    val interactions = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = modifier.fillMaxWidth().sizeIn(minHeight = 52.dp),
+        interactionSource = interactions,
+        modifier = modifier.fillMaxWidth().sizeIn(minHeight = 52.dp).customerPressFeedback(interactions),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = BrandPalette.Blue,
-            contentColor = BrandPalette.Ink,
+            containerColor = BrandPalette.BlueAccessible,
+            contentColor = Color.White,
             disabledContainerColor = BrandPalette.BorderLight,
             disabledContentColor = BrandPalette.Gray
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 1.dp)
     ) {
-        if (loading) {
-            CircularProgressIndicator(modifier = Modifier.size(18.dp), color = BrandPalette.Ink, strokeWidth = 2.dp)
-        } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    color = BrandPalette.Gray,
+                    strokeWidth = 2.dp
+                )
+            }
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -2641,10 +2650,12 @@ private fun SecondaryBlueButton(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
+    val interactions = remember { MutableInteractionSource() }
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.fillMaxWidth().sizeIn(minHeight = 50.dp),
+        interactionSource = interactions,
+        modifier = modifier.fillMaxWidth().sizeIn(minHeight = 52.dp).customerPressFeedback(interactions),
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
@@ -2663,7 +2674,7 @@ private fun SecondaryBlueButton(
 // =============================================================================
 
 @Composable
-private fun MinimalField(
+internal fun MinimalField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
@@ -2693,7 +2704,9 @@ private fun MinimalField(
         placeholder = if (placeholder.isNotBlank()) {
             { Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)) }
         } else null,
-        textStyle = if (forceLtrText) TextStyle(fontSize = 14.sp, textDirection = TextDirection.Ltr) else TextStyle(fontSize = 14.sp),
+        textStyle = MaterialTheme.typography.bodyLarge.let {
+            if (forceLtrText) it.copy(textDirection = TextDirection.Ltr) else it
+        },
         leadingIcon = leadingIcon?.let {
             { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp)) }
         },
@@ -2711,7 +2724,7 @@ private fun MinimalField(
                 onImeAction?.invoke()
             }
         ),
-        supportingText = errorMessage?.let { { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) } },
+        supportingText = errorMessage?.let { { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) } },
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -2760,15 +2773,25 @@ private fun FilterPill(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val interactions = remember { MutableInteractionSource() }
+    val background by animateColorAsState(
+        if (selected) BrandPalette.BlueAccessible else MaterialTheme.colorScheme.surface,
+        tween(180), label = "CustomerFilterBackground"
+    )
+    val foreground by animateColorAsState(
+        if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+        tween(180), label = "CustomerFilterText"
+    )
     Surface(
         modifier = Modifier
-            .sizeIn(minHeight = 40.dp)
+            .sizeIn(minHeight = 48.dp)
+            .customerPressFeedback(interactions)
             .clip(RoundedCornerShape(50))
             .semantics { this.selected = selected }
-            .clickable(onClick = onClick),
+            .clickable(interactionSource = interactions, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick),
         shape = RoundedCornerShape(50),
-        color = if (selected) BrandPalette.BlueAccessible else MaterialTheme.colorScheme.surface,
-        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        color = background,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Box(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
@@ -2778,7 +2801,7 @@ private fun FilterPill(
                 text = label,
                 fontSize = 12.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = foreground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -3078,7 +3101,7 @@ private fun PropertyCard(
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
-                        letterSpacing = (-0.2).sp,
+                        letterSpacing = 0.sp,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
@@ -3281,7 +3304,7 @@ private fun Screen01Welcome(state: AttaieAppState, @DrawableRes logoResId: Int?,
                 Text(
                     text = tr(lang, "GATEWAY OF TRANSPARENT DEALINGS", "دروازه معاملات شفاف"),
                     color = BrandPalette.Blue,
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp)
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = if (lang.isRtl) 0.sp else 1.4.sp)
                 )
                 Text(
                     text = tr(lang, "Refined Real Estate Across Afghanistan.", "بازار معیاری و شفاف ملکیت در سراسر افغانستان."),
@@ -3843,11 +3866,8 @@ private fun Screen06HomeExplore(state: AttaieAppState, vm: AttaieAppViewModel) {
 
         item {
             SettingsRow(Icons.Rounded.Apartment, tr(lang, "Browse Attaie website listings", "مشاهده ملکیت‌های وب‌سایت عطایی")) {
-                try {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(customerWebsiteUrl("/properties"))))
-                } catch (_: android.content.ActivityNotFoundException) {
-                    vm.emitMessage(tr(lang, "No browser app available.", "برنامه مرورگر در دسترس نیست."))
-                }
+                context.startActivity(Intent(context, WebsiteCatalogActivity::class.java)
+                    .putExtra("language", if (lang.isRtl) "fa" else "en"))
             }
         }
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".GalleryStudioActivity"
+            android:enabled="false"
+            android:exported="false"
+            android:icon="@drawable/attaie_logo"
+            android:label="Attaie Gallery Studio" />
+    </application>
+</manifest>

@@ -35,7 +35,7 @@ export const SectionHeader = ({ eyebrow, title, subtitle, cta, light }: SectionH
   >
     <motion.div variants={fadeUp}>
       <p className="text-xs font-bold uppercase tracking-[0.25em] mb-3 flex items-center gap-3"
-        style={{ color: 'var(--color-brand-gold)' }}>
+        style={{ color: 'var(--site-link, var(--color-brand-gold))' }}>
         <span className="inline-block w-8 h-px" style={{ background: 'var(--color-brand-gold)', opacity: 0.5 }} />
         {eyebrow}
       </p>

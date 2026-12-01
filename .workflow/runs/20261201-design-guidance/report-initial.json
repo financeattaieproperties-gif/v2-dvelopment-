@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-01",
+  "project": "C:\\Users\\RoheenAhmadi\\OneDrive\\Desktop\\PROJECTS\\ATTAIEWEBV2MAINDOMAIN\\v2-dvelopment-",
+  "mode": "Combined source audit; browser verification incomplete",
+  "skills": [
+    "modern-web-guidance",
+    "apple-design"
+  ],
+  "scannedFiles": 236,
+  "rawScannerFindings": 5,
+  "confirmedModernWebSourceDefects": 3,
+  "appleDesignSourceConcerns": 2,
+  "findings": [
+    {
+      "id": "MW-01",
+      "severity": "defect",
+      "file": "src/components/chat/CustomerChatWidget.tsx",
+      "line": 353,
+      "rule": "Respect input-method composition",
+      "finding": "The textarea Enter handler sends the message without checking native composition state. Confirming an IME candidate can trigger sending before composition is finished.",
+      "fix": "Before the Enter branch, return when e.nativeEvent.isComposing or e.nativeEvent.keyCode === 229. Preserve Shift+Enter and the explicit Send button.",
+      "evidence": "Source verified; physical IME behavior not tested."
+    },
+    {
+      "id": "MW-02",
+      "severity": "defect",
+      "file": "admin-panel/src/pages/ChatInbox.tsx",
+      "line": 1262,
+      "rule": "Respect input-method composition",
+      "finding": "The staff reply textarea has the same unguarded Enter-to-send handler.",
+      "fix": "Add the native composition and keyCode 229 guard before handling Enter. Verify ordinary Enter, Shift+Enter, composition confirmation, and the Send button.",
+      "evidence": "Source verified; physical IME behavior not tested."
+    },
+    {
+      "id": "MW-03",
+      "severity": "defect",
+      "file": "admin-panel/src/components/SeoContentManagementPanel.tsx",
+      "line": 367,
+      "rule": "Respect input-method composition",
+      "finding": "The keyword input calls handleAdd on any Enter keydown. IME confirmation can prematurely add a partial keyword.",
+      "fix": "Apply the same composition guard before preventDefault and handleAdd.",
+      "evidence": "Source verified; keyword submission not exercised in the browser."
+    },
+    {
+      "id": "AD-01",
+      "severity": "accessibility concern",
+      "file": "admin-panel/src/pages/Login.tsx",
+      "line": 56,
+      "rule": "44px hit area for touch controls",
+      "finding": "S.passwordToggle sets width and height to 32px; the login button at line 375 uses that style. No expanded hit-area rule was identified in the reviewed admin stylesheet.",
+      "fix": "Increase the hit area to at least 44 by 44 CSS pixels on touch screens and adjust input end padding so the control does not cover password text. Keep the icon compact.",
+      "evidence": "Source dimensions verified. Final rendered hit area and spacing remain unmeasured. This is an Apple touch-usability concern, not an automatic WCAG 2.5.8 failure; 32px exceeds that criterion’s default 24px minimum."
+    },
+    {
+      "id": "AD-02",
+      "severity": "project standard drift",
+      "file": "packages/customer-design-system/styles.css",
+      "line": 6,
+      "rule": "Consistent semantic tokens within the existing brand",
+      "finding": "The architectural selector replaces the canonical dashboard aliases with blue #298FCE and green #19A64F. AGENTS.md requires dashboard blue #0072BC and green #14A850. This stylesheet is imported by the admin and staff entry points.",
+      "fix": "Resolve the shared-token override against the owner’s required dashboard palette. Scope public/customer variations separately if intended, and measure contrast before accepting a change.",
+      "evidence": "Token definitions, alias assignments, entry-point imports, and the current AGENTS.md rule were checked. No color contrast pass or failure is claimed."
+    }
+  ],
+  "keptCompatibilityPatterns": [
+    {
+      "file": "src/components/project/FloorPlanSelector.tsx",
+      "line": 31,
+      "decision": "Keep copy-then-sort. Public tsconfig target is ES2017; the scan rubric explicitly excludes pre-ES2023 targets. Do not adopt toSorted without a reviewed runtime-support policy."
+    },
+    {
+      "file": "apps/customer/src/listings.tsx",
+      "line": 34,
+      "decision": "Keep slice-then-sort. Customer tsconfig target is ES2022. The current immutable behavior is correct; this is not a verified defect."
+    }
+  ],
+  "baseline": "PASS: 84 saved files; deployment/baselines/2026-11-30-api-recovery",
+  "browser": "Four local Vite targets were started with environment-file loading disabled. All four direct HTTP probes timed out. One recorded Playwright navigation timed out after 45 seconds before axe could run. The batch was stopped; no rendered accessibility pass, screenshot review, or responsive result is claimed.",
+  "boundaries": "No application source, API, schema, credentials, deployed files, or database records were changed. Existing unrelated local changes were preserved. Only audit helpers and evidence were added to this run directory."
+}

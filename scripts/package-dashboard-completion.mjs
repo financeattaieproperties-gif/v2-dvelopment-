@@ -9,6 +9,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { staffReactResolve } from './staff-react-resolve.mjs';
 import { VitePWA } from 'vite-plugin-pwa';
+import {auditManualStagingOutput, requiredPublicFiles} from './manual-staging-contract.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 if (process.argv.includes('--staging') && process.argv.includes('--production')) throw new Error('Choose one target: --staging or --production.');
@@ -152,6 +153,8 @@ write('database/fresh/04-customer.sql',header('SEPARATE CUSTOMER database')+read
 for(const name of ['090-role-migration.sql','095-retire-finance-assistant.sql','100-dashboard-completion.sql','103-customer-property-leads.sql','104-backfill-customer-property-leads.sql','110-ceo-manager-branch-model.sql'])copy(`staff-service/database/${name}`,`database/upgrade/internal-crm/${name}`);
 copy('staff-service/tools/preflight-lead-properties.php','private/app/tools/preflight-lead-properties.php');
 copy('staff-service/database/102-website-submission-map.sql','database/upgrade/website/102-website-submission-map.sql');
+copy('public/api/migrations/2026-11-13-inquiry-receipts.sql','database/upgrade/website/2026-11-13-inquiry-receipts.sql');
+copy('deployment/v2/website-listing-preflight.sql','database/upgrade/website/00-read-only-preflight.sql');
 copy('staff-service/database/101-submission-assets.sql','database/upgrade/submissions/101-submission-assets.sql');
 write('database/upgrade/README.md', `# Existing V2 upgrade only
 
@@ -162,6 +165,8 @@ Inspect installed versions, tables and columns first. Apply only missing changes
 After 103, run the read-only lead_property_preflight(PDO) report from private/app/tools/preflight-lead-properties.php against the verified INTERNAL CRM connection in a private administrative environment. It does not resolve identities or mutate records. Review every reported duplicate, missing property, phone identity and branch mismatch. Pause writes and take another backup before optional 104 backfill; import 104 only after the report is ready and every resolution is reviewed. Never delete historical leads or guess identity matches to bypass the guard.
 
 Apply 102 to WEBSITE and 101 to SUBMISSIONS only if missing. For the first Customer installation, create a new empty CUSTOMER database, import ../fresh/04-customer.sql into it, and configure the private Customer service to use it. Keep the four databases separate and use only the V2 environment.
+
+For website listings and Android inquiries, run website/00-read-only-preflight.sql in phpMyAdmin against the separate V2 WEBSITE database. Compare the properties/projects/project_units table definitions with the saved baseline. If leads predates receipts and ALL eight receipt/follow-up columns and both unique indexes are absent, review and apply website/2026-11-13-inquiry-receipts.sql once after backup. If some are already present, do not import the whole ALTER: resolve the exact missing changes against a disposable copy. Preserve all existing rows. Fresh installs already contain these fields and must not run this upgrade.
 
 Before import record SELECT VERSION(), @@version_comment, DATABASE(). Migration 110 contains ADD COLUMN IF NOT EXISTS syntax; host-engine compatibility and fresh/upgrade imports must be rehearsed on a disposable copy using the actual engine/version. This package does not claim database verification. Do not rewrite/retry failed SQL blindly.
 `);
@@ -180,6 +185,7 @@ copy(isProduction
   ? 'docs/deployment/cpanel-main-domain.md'
   : 'docs/deployment/2026-11-28-cpanel-and-android.md','START-HERE.md');
 copy('docs/api/customer-v1.md','CUSTOMER-API.md');
+copy('docs/deployment/v2-listing-api-recovery.md','LISTINGS-AND-INQUIRIES.md');
 write('BUILD-STATUS.json',JSON.stringify({builtAt:new Date().toISOString(),target:targetOrigin,firebasePublicKeyConfigured:firebaseConfigured,serverUploaded:false,databaseImported:false,serverVerified:false},null,2));
 
 // Fail the release before archive creation when private/setup material is public.
@@ -190,7 +196,8 @@ for(const file of walk(dist)) {
   if(/^(?:dashboard|management|callcenter|ceo|sales-leader|sales|finance|marketing|engineering)\/assets\/.*\.js$/.test(relative)&&/Sample workspace only|Explore sample workspace/.test(fs.readFileSync(file,'utf8')))throw new Error(`Preview code leaked: ${relative}`);
   if(relative.startsWith('assets/aistudio/')&&!referencedAssets.has('/'+relative))throw new Error(`Unreferenced artwork: ${relative}`);
 }
-for(const required of ['index.html','.htaccess','.user.ini','admin/index.html','customer/index.html','customer-api/index.php','customer-api/paths.php','dashboard/index.html','management/index.html','callcenter/index.html','ceo/index.html','sales-leader/index.html','sales/index.html','finance/index.html','marketing/index.html','engineering/index.html','staff-api/index.php','staff-api/paths.php','api/db.php'])if(!fs.existsSync(path.join(dist,required)))throw new Error(`Missing required public file: ${required}`);
+for(const required of requiredPublicFiles)if(!fs.existsSync(path.join(dist,required)))throw new Error(`Missing required public file: ${required}`);
+console.log('Manual upload contract passed:', auditManualStagingOutput(output));
 const manifest=walk(output).map(file=>({path:path.relative(output,file).replaceAll('\\','/'),bytes:fs.statSync(file).size,sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')}));
 write('manifest.json',JSON.stringify(manifest,null,2));
 run(process.platform==='win32'?'python':'python3',['scripts/zip-v2-release.py',output]);

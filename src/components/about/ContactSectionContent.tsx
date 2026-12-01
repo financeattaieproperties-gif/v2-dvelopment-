@@ -160,7 +160,7 @@ export const ContactSectionContent: React.FC = () => {
                     <div className="w-10 h-10 rounded-xl bg-brand-gold/10 flex items-center justify-center shrink-0">
                       <Icon size={18} className="text-brand-gold" />
                     </div>
-                    <div>
+                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <p className="text-xs font-bold text-neutral-400 uppercase tracking-wide mb-0.5">
                         {t('contactSection.details.' + label)}
                       </p>
@@ -224,7 +224,7 @@ export const ContactSectionContent: React.FC = () => {
               </div>
 
               <div className="mt-6 p-5 rounded-2xl bg-brand-navy text-white">
-                <p className="text-brand-gold text-xs font-bold uppercase tracking-widest mb-2">
+                <p className="text-white text-xs font-bold uppercase tracking-widest mb-2">
                   {t('contactSection.hours')}
                 </p>
                 <p className="font-semibold">{t('contactSection.workdays')}</p>
@@ -247,7 +247,7 @@ export const ContactSectionContent: React.FC = () => {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.15 }}
-            id="inquiry-form" tabIndex={-1} className="scroll-mt-28 flex-1 bg-white rounded-2xl border border-brand-navy/10 p-8"
+            id="inquiry-form" tabIndex={-1} className="scroll-mt-28 min-w-0 flex-1 bg-white rounded-2xl border border-brand-navy/10 p-4 sm:p-8"
             style={{ boxShadow: 'var(--shadow-lg)' }}
           >
             <InquiryDeliveryStatus />
@@ -259,7 +259,7 @@ export const ContactSectionContent: React.FC = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
               >
-                <div className="flex items-center justify-between gap-2 mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <h3 className="text-xl font-bold text-brand-navy">{t('contactSection.formTitle')}</h3>
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-gold">
 
@@ -282,7 +282,7 @@ export const ContactSectionContent: React.FC = () => {
                             setSelectedTopic(topic);
                             setValue('propertyName', topic);
                           }}
-                          className={`relative px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`relative max-w-full px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-normal ${
                             active
                               ? 'text-white'
                               : 'bg-brand-cream text-neutral-600 hover:text-brand-navy'

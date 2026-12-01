@@ -364,6 +364,7 @@ export default function SeoContentManagementPanel({
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
     if (e.key === 'Enter') {
       e.preventDefault();
       void handleAdd();

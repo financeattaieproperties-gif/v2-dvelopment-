@@ -8,20 +8,23 @@ import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import java.io.File
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import org.junit.Test
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
-import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class CustomerScreenCoverageTest {
@@ -40,6 +43,43 @@ class CustomerScreenCoverageTest {
     @Test fun capturesEveryEnglishScreen() = captureScreens(AppLang.ENGLISH)
 
     @Test fun capturesEveryDariScreen() = captureScreens(AppLang.DARI)
+
+    @Test fun englishGuestNavigationSettlesAfterForwardAndBackMotion() =
+        exerciseGuestNavigation(AppLang.ENGLISH)
+
+    @Test fun dariGuestNavigationSettlesAfterForwardAndBackMotion() =
+        exerciseGuestNavigation(AppLang.DARI)
+
+    @Test fun loadingActionKeepsItsLabelAndDisablesSubmission() {
+        compose.setContent {
+            AttaieV2Theme {
+                PrimaryActionButton(text = "Send inquiry", loading = true) {}
+            }
+        }
+        compose.onNodeWithText("Send inquiry").assertIsDisplayed().assertIsNotEnabled()
+    }
+
+    private fun exerciseGuestNavigation(language: AppLang) {
+        val model = AttaieAppViewModel(ScreenFixtures(language))
+        if (language.isRtl) model.toggleLanguage()
+        compose.setContent { AttaiePropertiesV2App(model, R.drawable.attaie_logo) }
+        compose.onNodeWithText(tr(language, "Sign In", "ورود")).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(AttaieRoute.LOGIN, model.state.value.route)
+        compose.onNodeWithText(tr(language, "Welcome Back", "خوش آمدید")).assertIsDisplayed()
+        compose.onNodeWithText(tr(language, "Create Account", "ایجاد حساب")).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(AttaieRoute.CREATE_ACCOUNT, model.state.value.route)
+        compose.onNodeWithText(tr(language, "Email Address", "آدرس ایمیل")).assertIsDisplayed()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(AttaieRoute.LOGIN, model.state.value.route)
+        compose.onNodeWithText(tr(language, "Welcome Back", "خوش آمدید")).assertIsDisplayed()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(AttaieRoute.WELCOME, model.state.value.route)
+        compose.onNodeWithText(tr(language, "GATEWAY OF TRANSPARENT DEALINGS", "دروازه معاملات شفاف")).assertIsDisplayed()
+    }
 
     private fun captureScreens(language: AppLang) {
         val activity = compose.activity

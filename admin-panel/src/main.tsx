@@ -6,6 +6,7 @@ import './admin.css';
 import App from './App';
 
 document.documentElement.dataset.attaieUi = 'architectural';
+document.documentElement.dataset.attaieDashboard = 'true';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

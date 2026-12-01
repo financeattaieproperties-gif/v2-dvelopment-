@@ -154,9 +154,9 @@ const Footer = () => {
 
           {/* Quick links column */}
           <div>
-            <h4 className="text-sm font-bold mb-6 text-brand-navy uppercase tracking-wider border-b-2 border-brand-gold/30 pb-2 inline-block">
+            <h2 className="text-sm font-bold mb-6 text-brand-navy uppercase tracking-wider border-b-2 border-brand-gold/30 pb-2 inline-block">
               {t('footer.quickLinks')}
-            </h4>
+            </h2>
             <motion.ul
               className="flex flex-col gap-3"
               initial="hidden"
@@ -197,9 +197,9 @@ const Footer = () => {
 
           {/* Properties section column */}
           <div>
-            <h4 className="text-sm font-bold mb-6 text-brand-navy uppercase tracking-wider border-b-2 border-brand-gold/30 pb-2 inline-block">
+            <h2 className="text-sm font-bold mb-6 text-brand-navy uppercase tracking-wider border-b-2 border-brand-gold/30 pb-2 inline-block">
               {t('footer.propertiesSection')}
-            </h4>
+            </h2>
             <motion.ul
               className="flex flex-col gap-3"
               initial="hidden"
@@ -230,9 +230,9 @@ const Footer = () => {
 
           {/* Contact column */}
           <div>
-            <h4 className="text-sm font-bold mb-6 text-brand-navy uppercase tracking-wider border-b-2 border-brand-gold/30 pb-2 inline-block">
+            <h2 className="text-sm font-bold mb-6 text-brand-navy uppercase tracking-wider border-b-2 border-brand-gold/30 pb-2 inline-block">
               {t('footer.contactUs')}
-            </h4>
+            </h2>
             <ul className="flex flex-col gap-4">
               <li className="flex gap-3 text-neutral-600 text-sm">
                 <MapPin size={18} className="text-brand-gold shrink-0 mt-0.5" />

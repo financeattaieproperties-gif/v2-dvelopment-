@@ -291,6 +291,7 @@ export function CrmRecordsWorkspace({
                 marginBottom: 12,
               }}
               aria-label="Pipeline status distribution bar"
+              role="img"
             >
               {leadsPipelineSummary.active > 0 && (
                 <div

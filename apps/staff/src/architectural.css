@@ -32,7 +32,7 @@ html[data-attaie-ui="architectural"][data-staff-role] :is(.field input[readonly]
 }
 
 html[data-attaie-ui="architectural"][data-staff-role] .button:not(.secondary) {
-  color: var(--ap-ink);
+  color: var(--ap-on-primary);
 }
 
 html[data-attaie-ui="architectural"][data-staff-role] .button:not(.secondary):hover:not(:disabled) {
@@ -48,7 +48,11 @@ html[data-attaie-ui="architectural"][data-staff-role] .nav-item.selected {
 
 html[data-attaie-ui="architectural"][data-staff-role] :is(.pillar-btn.active, .wizard-step.active .wizard-step-num) {
   background: var(--ap-primary);
-  color: var(--ap-ink);
+  color: var(--ap-on-primary);
+}
+
+html[data-attaie-dashboard="true"][data-staff-role] :is(.avatar, .avatar.gold, .filter-bar > button.active) {
+  color: var(--ap-primary-hover);
 }
 
 html[data-attaie-ui="architectural"][data-staff-role] :is(.button.secondary, .icon-button, .filter-bar > button, .account):hover {
@@ -173,7 +177,7 @@ html[data-attaie-ui="architectural"] .header-notification-anchor {
   html[data-attaie-ui="architectural"] .mobile-fab {
     background: var(--ap-primary);
     border-color: var(--ap-primary);
-    color: var(--ap-ink);
+    color: var(--ap-on-primary);
     box-shadow: var(--alabaster-card-shadow-hover);
   }
 }

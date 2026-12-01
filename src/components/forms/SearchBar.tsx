@@ -170,7 +170,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     >
       <div className="flex flex-col md:flex-row gap-2">
         {/* Purpose Toggle */}
-        <div className="flex bg-neutral-100 rounded-xl p-1 md:w-auto w-full shrink-0">
+        <div className="flex flex-wrap bg-neutral-100 rounded-xl p-1 md:w-auto w-full shrink-0">
           {(['buy', 'rent', 'commercial'] as const).map((p) => (
             <button
               key={p}

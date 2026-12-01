@@ -24,7 +24,7 @@ export async function startWebsiteFixture() {
   const publicDir = path.join(dir, 'public');
   fs.mkdirSync(path.join(publicDir, 'api/admin'), {recursive:true});
   fs.copyFileSync('public/chat-service.php',path.join(publicDir,'chat-service.php'));
-  for (const file of ['bootstrap.php', 'submit-lead.php', 'inquiry-service.php', 'admin/leads.php', 'admin-login.php', 'admin/csrf.php']) {
+  for (const file of ['bootstrap.php', 'get-properties.php', 'get-property.php', 'get-project-units.php', 'submit-lead.php', 'inquiry-service.php', 'admin/leads.php', 'admin-login.php', 'admin/csrf.php']) {
     if (fs.existsSync(`public/api/${file}`)) fs.copyFileSync(`public/api/${file}`, path.join(publicDir, 'api', file));
   }
   // Copy the public template, never a local/private db.php. Replace its db() with a fixture-only connection.

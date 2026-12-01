@@ -1,0 +1,29 @@
+{
+  "axeVersion": "4.14.1",
+  "results": [
+    {
+      "app": "public",
+      "route": "/",
+      "name": "home",
+      "variant": "desktop",
+      "width": 1440,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "error": "Page.goto: Timeout 45000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:59189/\", waiting until \"networkidle\"\n",
+      "javascriptErrors": []
+    },
+    {
+      "app": "public",
+      "route": "/",
+      "name": "home",
+      "variant": "mobile",
+      "width": 390,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "error": "Page.goto: Timeout 45000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:59189/\", waiting until \"networkidle\"\n",
+      "javascriptErrors": []
+    }
+  ]
+}

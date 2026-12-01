@@ -24,6 +24,7 @@ Use the existing public website and admin CRM design foundations for V2 features
 
 ### Required agent conduct
 
+- Before adding features, changing APIs/configuration/schema, or preparing deployment, read `docs/deployment/compatibility.md` and the baseline selected by `deployment/CURRENT-BASELINE.json`. Run `node scripts/check-deployment-baseline.mjs`; account for drift and preserve the dated reference when recording intentional changes.
 - At session start, recognize this checkout as V2 and verify the target environment before external operations.
 - Include these boundaries in delegated tasks and review changes against them before completion.
 - Do not treat historical repository-wide API or database freezes as restrictions on V2 source or its separate database.

@@ -2061,6 +2061,7 @@ function App() {
 
 
 document.documentElement.dataset.attaieUi = "architectural";
+document.documentElement.dataset.attaieDashboard = "true";
 createRoot(document.getElementById("root")!).render(
   <MotionConfig reducedMotion="user">
     <App />

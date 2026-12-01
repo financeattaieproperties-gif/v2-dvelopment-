@@ -26,11 +26,13 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "WEBSITE_HOME_URL", publicConfiguration("ATTAIE_WEBSITE_HOME_URL", "https://attaieproperties.com/"))
         buildConfigField("String", "CUSTOMER_API_BASE_URL", publicConfiguration("ATTAIE_CUSTOMER_API_BASE_URL", "https://website.attaieproperties.com/customer-api/v1"))
         buildConfigField("String", "FIREBASE_WEB_API_KEY", publicConfiguration("ATTAIE_FIREBASE_WEB_API_KEY", firebaseClient["apiKey"] as? String ?: ""))
         buildConfigField("String", "FIREBASE_PROJECT_ID", publicConfiguration("ATTAIE_FIREBASE_PROJECT_ID", firebaseClient["projectId"] as? String ?: ""))
     }
     buildFeatures { compose = true; buildConfig = true }
+    sourceSets.getByName("debug").assets.srcDir("../../docs/previews/gallery-studio/photos")
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
@@ -39,6 +41,9 @@ dependencies {
     implementation(composeBom)
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.browser:browser:1.8.0")
+    implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
@@ -55,5 +60,6 @@ dependencies {
     // Newer Android builds no longer expose the reflective InputManager method used by older Espresso.
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }

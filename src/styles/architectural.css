@@ -1,4 +1,5 @@
 html[data-attaie-ui='architectural'] {
+  --site-link: #005E9B;
   --color-brand-gold: var(--ap-primary);
   --color-brand-gold-dark: var(--ap-ink);
   --color-brand-gold-lt: var(--ap-primary-soft);
@@ -16,6 +17,18 @@ html[data-attaie-ui='architectural'] {
 }
 
 html[data-attaie-ui='architectural'] body { accent-color: var(--ap-primary); }
+html[data-attaie-ui='architectural'] :is(h1, h2, h3, p, li, label, button) { overflow-wrap: anywhere; }
+html[data-attaie-ui='architectural'] :is(input, select, textarea) { min-inline-size: 0; }
+html[data-attaie-ui='architectural'] .text-brand-gold { color: var(--site-link); }
+html[data-attaie-ui='architectural'] .text-neutral-400 { color: var(--ap-muted); }
+html[data-attaie-ui='architectural'] footer :is(a, li, p, span) { overflow-wrap: anywhere; min-inline-size: 0; }
+@media (max-width: 40rem) {
+  .site-navbar > .container-custom { padding-inline: 16px; gap: 12px; }
+  .site-navbar img { max-inline-size: min(150px, 45vw); max-block-size: 48px; block-size: auto; }
+  .site-navbar > .container-custom > div:first-child { min-inline-size: 0; flex-shrink: 1; }
+  #inquiry-form label { overflow-wrap: anywhere; }
+  #inquiry-form label > span { display: inline-block; max-inline-size: 100%; overflow-wrap: anywhere; }
+}
 
 .site-navbar {
   background: var(--ap-surface);

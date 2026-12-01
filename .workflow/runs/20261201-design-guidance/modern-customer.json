@@ -1,0 +1,40 @@
+{
+  "targetDir": "apps/customer/src",
+  "totalFindings": 1,
+  "guides": [
+    {
+      "guideId": "js",
+      "retrieveCommand": "npx modern-web-guidance retrieve js",
+      "count": 1,
+      "rules": [
+        {
+          "ruleId": "js/copying-array-methods",
+          "summary": "Replace shallow-copy array sorting, reversing, and reverse search with toSorted(), toReversed(), findLast(), and findLastIndex().",
+          "verifierRubric": {
+            "keepWhen": [
+              "Array (or TypedArray via .slice()) copied via [...arr], arr.slice(), arr.slice(0), or arr.concat()."
+            ],
+            "dropWhen": [
+              "Spread [...x] on non-Array iterable (Set, Map, NodeList, HTMLCollection, DOMTokenList, FileList, arguments, string).",
+              "Sparse holes (slice preserves holes; toSorted fills undefined), callback index/array args for findLast/findLastIndex (does not apply to toReversed() or toSorted()), or un-inverted findIndex.",
+              "Visible project configuration in snippet targets pre-ES2023 (explicit engines.node < 20 or tsconfig lib/target older than ES2023; do not drop code merely because it uses var, ES5 syntax, or sits in a library/vendor file) or feature guards/polyfills."
+            ]
+          },
+          "count": 1,
+          "findings": [
+            {
+              "file": "listings.tsx",
+              "line": 34,
+              "message": "Use listings.data?.items.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt)) instead of copying before .sort().",
+              "lineContent": "const recent = listings.data?.items.slice().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "activeRuleCount": 52,
+  "activeGuideCount": 38,
+  "scannedFileCount": 13,
+  "note": "Checked 38 guides (52 deterministic rules; ~20% of the guidance corpus). Finding 1 item here only reflects deterministic legacy patterns; use 'search <topic>' for the rest of the catalog."
+}

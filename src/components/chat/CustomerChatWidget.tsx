@@ -350,6 +350,7 @@ export const CustomerChatWidget: React.FC = () => {
                   value={messageText}
                   onChange={(e) => handleCustomerTypingInput(e.target.value)}
                   onKeyDown={(e) => {
+                    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
                       void handleSendMessage(e);

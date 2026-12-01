@@ -11,7 +11,7 @@ export function Empty({ title, text }: { title: string; text: string }) {
       <span>
         <ClipboardList size={23} />
       </span>
-      <h3>{title}</h3>
+      <p className="empty-title">{title}</p>
       <p>{text}</p>
     </div>
   );

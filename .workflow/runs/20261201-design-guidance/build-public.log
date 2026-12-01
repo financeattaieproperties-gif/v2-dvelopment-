@@ -1,0 +1,68 @@
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 3261 modules transformed.
+rendering chunks...
+computing gzip size...
+.workflow/runs/20261201-design-guidance/public-build/index.html                                                        5.78 kB │ gzip:   1.53 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/project_exterior_elevation_1793995966183-CXWEU93L.jpg    156.93 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/manrope-DIRNzeTG.ttf                                     164.70 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/stitch_hero_kabul_panorama-BtMLKx6E.jpg                  173.28 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/stitch_villa_exterior-KszPIkna.jpg                       176.07 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/category_houses_villa_1794037428658-C0VYvbus.jpg         216.65 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/category_commercial_plaza_1794037429778-B-tWWnxo.jpg     225.24 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/vazirmatn-0qjqtwYS.ttf                                   241.32 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/category_master_projects_1794037429266-D9ZsPlak.jpg      248.83 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/inter-VF2RPR_K.ttf                                       876.57 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/index-BGigICsQ.css                                       205.30 kB │ gzip:  30.70 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/check-0KzxodGz.js                                          0.16 kB │ gzip:   0.16 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/chevron-down-DNg2pHd-.js                                   0.16 kB │ gzip:   0.16 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/x-ZTtFXgce.js                                              0.19 kB │ gzip:   0.17 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/arrow-left-DtMVjTVo.js                                     0.20 kB │ gzip:   0.18 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/columns-2-BZ2LYnn-.js                                      0.24 kB │ gzip:   0.21 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/move-horizontal-H0C9OpU3.js                                0.25 kB │ gzip:   0.20 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/circle-x-C7Y0_1oO.js                                       0.26 kB │ gzip:   0.21 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/upload-CAUXJI4P.js                                         0.27 kB │ gzip:   0.22 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/message-circle-B1urAj2y.js                                 0.28 kB │ gzip:   0.23 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/compass-fMExFflW.js                                        0.29 kB │ gzip:   0.23 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/phone-D3RCYWZy.js                                          0.36 kB │ gzip:   0.25 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/file-text-CQgfDPDP.js                                      0.42 kB │ gzip:   0.27 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/sliders-horizontal-Bn6qWMbo.js                             0.46 kB │ gzip:   0.26 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/sparkles-DDrCFYji.js                                       0.55 kB │ gzip:   0.32 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/external-link-B24qsKYE.js                                  0.67 kB │ gzip:   0.36 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/NotFoundPage-r8vlVfd-.js                                   0.92 kB │ gzip:   0.48 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/MapSkeleton-D9Vt8hMz.js                                    1.12 kB │ gzip:   0.56 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/AgentsPage-0lqJ914q.js                                     1.34 kB │ gzip:   0.68 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/ContactPage-C4ROX2YX.js                                    1.86 kB │ gzip:   0.81 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/Breadcrumbs-DClVZUUy.js                                    1.94 kB │ gzip:   0.85 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/ImageGallery-C_nGHbg0.js                                   3.86 kB │ gzip:   1.48 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/AgentDetailPage-Biq6wZ6b.js                                4.02 kB │ gzip:   1.54 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/CareersPage-CCp37sj-.js                                    4.30 kB │ gzip:   1.75 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/useTranslation-Bs8SUh8q.js                                 4.42 kB │ gzip:   2.00 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/ProjectCard-MtTvEmvi.js                                    4.90 kB │ gzip:   1.86 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/AnimatePresence-D3RwwPaQ.js                                4.96 kB │ gzip:   2.31 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/CareersDirectoryContent-utL_7NTI.js                        5.89 kB │ gzip:   2.08 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/ProjectsPage-CEgWQHzF.js                                   7.12 kB │ gzip:   2.48 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/AgentsDirectoryContent-CP9FxfBQ.js                         7.18 kB │ gzip:   2.38 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/calendar-DLehwBHm.js                                       7.33 kB │ gzip:   2.60 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/ApartmentWalkthroughVideo-DVBs2pvX.js                     10.47 kB │ gzip:   3.74 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/createLucideIcon-D1Rbj1GU.js                              11.93 kB │ gzip:   4.68 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/CareerDetailPage-B4z7ykYR.js                              12.78 kB │ gzip:   3.39 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/ProjectDetailPage-Dw6BFr1D.js                             13.57 kB │ gzip:   4.62 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/CustomerChatWidget-yd2QXb6H.js                            13.90 kB │ gzip:   5.05 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/AboutPage-SrO6qBAK.js                                     17.43 kB │ gzip:   5.18 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/PhotoApartmentExplorer-DxREha0W.js                        24.47 kB │ gzip:   6.71 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/Button-wDkpUPGr.js                                        28.76 kB │ gzip:   9.36 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/PremiumProjectExplorer-mrFKJ4ya.js                        30.26 kB │ gzip:   7.33 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/PropertiesPage-Cu-38GPr.js                                31.41 kB │ gzip:   8.90 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/PropertyDetailPage-DhE43-Ss.js                            34.42 kB │ gzip:   8.68 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/DualPaneElevationXRayView-AcB05D08.js                     53.23 kB │ gzip:  13.39 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/GoogleWorkspacePage-BJPhBrTf.js                           66.95 kB │ gzip:  15.47 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/AttaieGoogleMap-BVf4s-Gf.js                               75.87 kB │ gzip:  23.15 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/map-pin-AiOqXnm7.js                                       91.45 kB │ gzip:  30.31 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/react-BdBtg9mp.js                                        138.03 kB │ gzip:  46.38 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/Footer-CTa-oCX2.js                                       167.80 kB │ gzip:  49.48 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/ContactSectionContent-BL__3Oiz.js                        199.17 kB │ gzip:  52.06 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/ProjectUnitsSection-BwOUcLyX.js                          407.55 kB │ gzip: 115.06 kB
+.workflow/runs/20261201-design-guidance/public-build/assets/index-DlZaDTgY.js                                      1,041.94 kB │ gzip: 321.31 kB
+
+✓ built in 5.77s

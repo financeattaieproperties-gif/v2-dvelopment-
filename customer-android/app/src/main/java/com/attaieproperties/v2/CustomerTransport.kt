@@ -23,6 +23,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.ByteString.Companion.decodeBase64
 import org.json.JSONObject
+import org.json.JSONTokener
 import java.io.IOException
 import java.security.KeyStore
 import java.util.UUID
@@ -79,7 +80,14 @@ internal class CustomerTransport(private val http: OkHttpClient) {
         url: HttpUrl, method: String = "GET", token: String? = null,
         body: RequestBody? = null, idempotencyKey: String? = null,
         firebase: Boolean = false
-    ): JSONObject = suspendCancellableCoroutine { continuation ->
+    ): JSONObject = requestValue(url, method, token, body, idempotencyKey, firebase) as? JSONObject
+        ?: throw IOException("The service returned an invalid response.")
+
+    suspend fun requestValue(
+        url: HttpUrl, method: String = "GET", token: String? = null,
+        body: RequestBody? = null, idempotencyKey: String? = null,
+        firebase: Boolean = false
+    ): Any = suspendCancellableCoroutine { continuation ->
         val request = Request.Builder().url(url).method(method, body)
             .header("Accept", "application/json").apply {
                 token?.let { header("Authorization", "Bearer " + it) }
@@ -96,9 +104,9 @@ internal class CustomerTransport(private val http: OkHttpClient) {
                 try {
                     response.use {
                         val raw = it.body?.string().orEmpty()
-                        val payload = try { JSONObject(raw) } catch (_: Exception) { null }
+                        val payload = try { JSONTokener(raw).nextValue() } catch (_: Exception) { null }
                         if (!it.isSuccessful) {
-                            val error = payload?.optJSONObject("error")
+                            val error = (payload as? JSONObject)?.optJSONObject("error")
                             val code = if (firebase) error?.text("message")?.substringBefore(" : ") else error?.text("code")
                             val safeMessage = if (firebase) firebaseMessage(code) else error?.text("message")
                             throw CustomerApiException(

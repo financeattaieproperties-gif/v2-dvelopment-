@@ -1,0 +1,16 @@
+{
+  "engine": "Microsoft Excel native COM",
+  "sheetCount": 3,
+  "total": 94250.0,
+  "deposit": 18850.0,
+  "installmentBalance": 75400.0,
+  "finalInstallment": 6283.369999999995,
+  "scheduleDifference": 0.0,
+  "images": 2,
+  "printArea": "$A$1:$N$120",
+  "horizontalPageBreaks": 1,
+  "verticalPageBreaks": 0,
+  "tests": "Live area, project, installment count 1/7/12, 0%/100% deposit, partial receipt, blank required input; restored defaults; no Excel formula errors.",
+  "workbook": "C:\\Users\\RoheenAhmadi\\OneDrive\\Desktop\\PROJECTS\\ATTAIEWEBV2MAINDOMAIN\\v2-dvelopment-\\outputs\\contract-concept-20261130\\Attaie_Apartment_PreSale_Contract.xlsx",
+  "pdf": "C:\\Users\\RoheenAhmadi\\OneDrive\\Desktop\\PROJECTS\\ATTAIEWEBV2MAINDOMAIN\\v2-dvelopment-\\outputs\\contract-concept-20261130\\print-verification.pdf"
+}

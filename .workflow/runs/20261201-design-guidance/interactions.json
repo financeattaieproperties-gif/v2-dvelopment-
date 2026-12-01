@@ -1,0 +1,38 @@
+[
+  {
+    "check": "Admin password target, keyboard toggle, preserved value and text clearance",
+    "status": "passed",
+    "hitArea": {
+      "x": 300.109375,
+      "y": 449.703125,
+      "width": 44,
+      "height": 44
+    }
+  },
+  {
+    "check": "admin dashboard canonical palette",
+    "status": "passed",
+    "tokens": {
+      "blue": "#0072BC",
+      "green": "#14A850",
+      "onPrimary": "#FFFFFF"
+    }
+  },
+  {
+    "check": "staff dashboard canonical palette",
+    "status": "passed",
+    "tokens": {
+      "blue": "#0072BC",
+      "green": "#14A850",
+      "onPrimary": "#FFFFFF"
+    }
+  },
+  {
+    "check": "Public mobile menu keyboard activation and Dari/RTL switch",
+    "status": "passed"
+  },
+  {
+    "check": "Customer language switch and labeled input in RTL",
+    "status": "passed"
+  }
+]

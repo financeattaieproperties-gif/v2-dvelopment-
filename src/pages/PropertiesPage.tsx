@@ -549,7 +549,7 @@ function PropertiesContent() {
           <div
             role="group"
             aria-label={t('propertyBrowse.views')}
-            className="inline-flex items-center gap-1 rounded-xl bg-neutral-100 p-1 border border-brand-navy/10"
+            className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl bg-neutral-100 p-1 border border-brand-navy/10"
           >
             {[
               { id: 'grid' as const, label: t('propertyBrowse.grid'), icon: LayoutGrid },
@@ -601,7 +601,7 @@ function PropertiesContent() {
           <div className="flex-1 min-w-0">
             {/* Error state with retry */}
             {error && (
-              <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 flex items-center justify-between gap-4">
+              <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 flex flex-wrap items-center justify-between gap-4">
                 <span>{t(error)}</span>
                 <button
                   type="button"

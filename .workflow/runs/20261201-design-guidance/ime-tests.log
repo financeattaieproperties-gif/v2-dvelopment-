@@ -1,0 +1,22 @@
+✔ public chat: Enter submits once (5.2298ms)
+✔ public chat: IME candidate confirmation does not submit or cancel composition (0.538ms)
+✔ public chat: Safari composition confirmation (229) does not submit (0.4056ms)
+✔ public chat: ordinary typing does not submit (0.3484ms)
+✔ public chat: Shift+Enter remains a newline (1.1957ms)
+✔ admin chat: Enter submits once (0.4936ms)
+✔ admin chat: IME candidate confirmation does not submit or cancel composition (0.3277ms)
+✔ admin chat: Safari composition confirmation (229) does not submit (0.3391ms)
+✔ admin chat: ordinary typing does not submit (0.3316ms)
+✔ admin chat: Shift+Enter remains a newline (0.4752ms)
+✔ SEO keyword input: Enter submits once (0.7706ms)
+✔ SEO keyword input: IME candidate confirmation does not submit or cancel composition (0.1423ms)
+✔ SEO keyword input: Safari composition confirmation (229) does not submit (0.1369ms)
+✔ SEO keyword input: ordinary typing does not submit (0.0968ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1046.3036

@@ -265,7 +265,7 @@ const Navbar = () => {
                         }
                       }}
                       className={cn(
-                        'p-1 rounded-full transition-colors cursor-pointer -ms-1.5',
+                        'inline-flex w-11 h-11 items-center justify-center rounded-full transition-colors cursor-pointer',
                         active ? 'text-brand-gold' : 'text-brand-navy/70 hover:text-brand-gold',
                       )}
                     >
@@ -345,7 +345,7 @@ const Navbar = () => {
           <button
             onClick={toggleLanguage}
             className="flex items-center gap-1.5 p-2 text-sm font-medium text-brand-navy/70 transition-colors hover:text-brand-gold whitespace-nowrap"
-            aria-label={t('nav.switchLanguage')}
+            aria-label={`${t('nav.switchLanguage')}: ${t('nav.langToggle')}`}
           >
             <Globe size={17} strokeWidth={2.2} />
             {t('nav.langToggle')}
@@ -405,7 +405,7 @@ const Navbar = () => {
                         aria-label={t('nav.toggleAboutSubmenu')}
                         aria-expanded={mobileAboutExpanded}
                         onClick={() => setMobileAboutExpanded((v) => !v)}
-                        className="p-1.5 text-neutral-600 hover:text-brand-gold"
+                        className="inline-flex w-11 h-11 items-center justify-center text-neutral-600 hover:text-brand-gold"
                       >
                         <ChevronDown
                           size={18}
@@ -470,7 +470,7 @@ const Navbar = () => {
                 </a>
                 <button
                   onClick={toggleLanguage}
-                  aria-label={t('nav.switchLanguage')}
+                  aria-label={`${t('nav.switchLanguage')}: ${t('nav.langToggle')}`}
                   className="w-full flex items-center justify-center gap-2 py-2.5 border border-neutral-300 rounded-lg text-brand-navy font-medium hover:border-brand-gold hover:text-brand-gold transition-colors"
                 >
                   <Globe size={16} /> {t('nav.langToggle')}

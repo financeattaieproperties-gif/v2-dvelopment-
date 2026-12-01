@@ -1,0 +1,1331 @@
+{
+  "axeVersion": "4.14.1",
+  "results": [
+    {
+      "app": "customer",
+      "route": "/customer/",
+      "name": "home",
+      "variant": "desktop",
+      "width": 1440,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 258,
+        "viewport": 1440,
+        "scrollWidth": 1440,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Find your next property",
+          "No properties found.",
+          "Signature projects"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Skip to content",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">Skip to content</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Visit website",
+            "class": "c-external c-text-link",
+            "width": 110.25,
+            "height": 17,
+            "html": "<a class=\"c-external c-text-link\" href=\"/\">Visit website<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-up-right c-directional\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path></svg></a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "A",
+          "label": "Welcome",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) none 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Search",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Advanced filters",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "All properties",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Buy",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "customer-home-desktop.png",
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/",
+      "name": "home",
+      "variant": "mobile",
+      "width": 390,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 245,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Find your next property",
+          "No properties found.",
+          "Signature projects"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Skip to content",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">Skip to content</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "A",
+          "label": "Welcome",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) none 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Search",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Advanced filters",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "All properties",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Buy",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/",
+      "name": "home",
+      "variant": "mobile-rtl",
+      "width": 390,
+      "languageRequested": "fa",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "fa-AF",
+        "dir": "rtl",
+        "bodyTextLength": 240,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "scrollBehavior": "auto",
+        "headings": [
+          "ملک بعدی خود را پیدا کنید",
+          "ملکی پیدا نشد.",
+          "پروژه‌های شاخص"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "رفتن به محتوا",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">رفتن به محتوا</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "A",
+          "label": "خوش آمدید",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) none 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "جستجو",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "فیلترهای پیشرفته",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "همهٔ ملک‌ها",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "خرید",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "customer-home-mobile-rtl.png",
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/",
+      "name": "home",
+      "variant": "mobile-dark",
+      "width": 390,
+      "languageRequested": "en",
+      "colorScheme": "dark",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 245,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Find your next property",
+          "No properties found.",
+          "Signature projects"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Skip to content",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">Skip to content</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "A",
+          "label": "Welcome",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) none 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Search",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Advanced filters",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "All properties",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Buy",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/",
+      "name": "home",
+      "variant": "text-200",
+      "width": 320,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 200,
+      "axe": {
+        "passes": 37,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 245,
+        "viewport": 320,
+        "scrollWidth": 320,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Find your next property",
+          "No properties found.",
+          "Signature projects"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Skip to content",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">Skip to content</a>"
+          },
+          {
+            "tag": "INPUT",
+            "label": "Search by title, city or district",
+            "class": "",
+            "width": 37.453125,
+            "height": 44,
+            "html": "<input autocomplete=\"off\" placeholder=\"Search by title, city or district\" maxlength=\"100\" value=\"\" name=\"q\">"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "A",
+          "label": "Welcome",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) none 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Search",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Advanced filters",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "All properties",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Buy",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "customer-home-text-200.png",
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/login",
+      "name": "login",
+      "variant": "desktop",
+      "width": 1440,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 152,
+        "viewport": 1440,
+        "scrollWidth": 1440,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Sign in"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Skip to content",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">Skip to content</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Visit website",
+            "class": "c-external c-text-link",
+            "width": 110.25,
+            "height": 17,
+            "html": "<a class=\"c-external c-text-link\" href=\"/\">Visit website<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-up-right c-directional\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path></svg></a>"
+          },
+          {
+            "tag": "A",
+            "label": "Forgot password?",
+            "class": "c-text-link c-inline-end",
+            "width": 472,
+            "height": 17,
+            "html": "<a class=\"c-text-link c-inline-end\" href=\"/customer/reset-password\" data-discover=\"true\">Forgot password?</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Create account",
+            "class": "c-text-link",
+            "width": 105.859375,
+            "height": 23.046875,
+            "html": "<a class=\"c-text-link\" href=\"/customer/register\" data-discover=\"true\">Create account</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Forgot password?",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Sign in",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Continue with Google",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Create account",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "customer-login-desktop.png",
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/login",
+      "name": "login",
+      "variant": "mobile",
+      "width": 390,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 138,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Sign in"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Skip to content",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">Skip to content</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Forgot password?",
+            "class": "c-text-link c-inline-end",
+            "width": 324,
+            "height": 17,
+            "html": "<a class=\"c-text-link c-inline-end\" href=\"/customer/reset-password\" data-discover=\"true\">Forgot password?</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Create account",
+            "class": "c-text-link",
+            "width": 105.859375,
+            "height": 23.046875,
+            "html": "<a class=\"c-text-link\" href=\"/customer/register\" data-discover=\"true\">Create account</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Forgot password?",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Sign in",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Continue with Google",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Create account",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/login",
+      "name": "login",
+      "variant": "mobile-rtl",
+      "width": 390,
+      "languageRequested": "fa",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "fa-AF",
+        "dir": "rtl",
+        "bodyTextLength": 137,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "scrollBehavior": "auto",
+        "headings": [
+          "ورود"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "رفتن به محتوا",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">رفتن به محتوا</a>"
+          },
+          {
+            "tag": "A",
+            "label": "رمز عبور را فراموش کرده‌اید؟",
+            "class": "c-text-link c-inline-end",
+            "width": 324,
+            "height": 24.484375,
+            "html": "<a class=\"c-text-link c-inline-end\" href=\"/customer/reset-password\" data-discover=\"true\">رمز عبور را فراموش کرده‌اید؟</a>"
+          },
+          {
+            "tag": "A",
+            "label": "ساخت حساب",
+            "class": "c-text-link",
+            "width": 80.84375,
+            "height": 23.046875,
+            "html": "<a class=\"c-text-link\" href=\"/customer/register\" data-discover=\"true\">ساخت حساب</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "رمز عبور را فراموش کرده‌اید؟",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ورود",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "ادامه با گوگل",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "ساخت حساب",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "customer-login-mobile-rtl.png",
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/login",
+      "name": "login",
+      "variant": "mobile-dark",
+      "width": 390,
+      "languageRequested": "en",
+      "colorScheme": "dark",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 138,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Sign in"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Skip to content",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">Skip to content</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Forgot password?",
+            "class": "c-text-link c-inline-end",
+            "width": 324,
+            "height": 17,
+            "html": "<a class=\"c-text-link c-inline-end\" href=\"/customer/reset-password\" data-discover=\"true\">Forgot password?</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Create account",
+            "class": "c-text-link",
+            "width": 105.859375,
+            "height": 23.046875,
+            "html": "<a class=\"c-text-link\" href=\"/customer/register\" data-discover=\"true\">Create account</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Forgot password?",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Sign in",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Continue with Google",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Create account",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/login",
+      "name": "login",
+      "variant": "text-200",
+      "width": 320,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 200,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 138,
+        "viewport": 320,
+        "scrollWidth": 320,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Sign in"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Skip to content",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">Skip to content</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Forgot password?",
+            "class": "c-text-link c-inline-end",
+            "width": 254,
+            "height": 35,
+            "html": "<a class=\"c-text-link c-inline-end\" href=\"/customer/reset-password\" data-discover=\"true\">Forgot password?</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Forgot password?",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Sign in",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Continue with Google",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Create account",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "customer-login-text-200.png",
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/search",
+      "name": "search",
+      "variant": "desktop",
+      "width": 1440,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 158,
+        "viewport": 1440,
+        "scrollWidth": 1440,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Search"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Skip to content",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">Skip to content</a>"
+          },
+          {
+            "tag": "A",
+            "label": "Visit website",
+            "class": "c-external c-text-link",
+            "width": 110.25,
+            "height": 17,
+            "html": "<a class=\"c-external c-text-link\" href=\"/\">Visit website<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-up-right c-directional\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path></svg></a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) none 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Search",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Advanced filters",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "All properties",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Buy",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Rent",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "customer-search-desktop.png",
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/search",
+      "name": "search",
+      "variant": "mobile",
+      "width": 390,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 144,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Search"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Skip to content",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">Skip to content</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) none 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Search",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Advanced filters",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "All properties",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Buy",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Rent",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/search",
+      "name": "search",
+      "variant": "mobile-rtl",
+      "width": 390,
+      "languageRequested": "fa",
+      "colorScheme": "light",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "fa-AF",
+        "dir": "rtl",
+        "bodyTextLength": 142,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "scrollBehavior": "auto",
+        "headings": [
+          "جستجو"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "رفتن به محتوا",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">رفتن به محتوا</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) none 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "جستجو",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "فیلترهای پیشرفته",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "همهٔ ملک‌ها",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "خرید",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "اجاره",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "customer-search-mobile-rtl.png",
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/search",
+      "name": "search",
+      "variant": "mobile-dark",
+      "width": 390,
+      "languageRequested": "en",
+      "colorScheme": "dark",
+      "textScalePercent": 100,
+      "axe": {
+        "passes": 37,
+        "incomplete": [],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 144,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Search"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Skip to content",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">Skip to content</a>"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) none 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Search",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Advanced filters",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "All properties",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Buy",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Rent",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "javascriptErrors": []
+    },
+    {
+      "app": "customer",
+      "route": "/customer/search",
+      "name": "search",
+      "variant": "text-200",
+      "width": 320,
+      "languageRequested": "en",
+      "colorScheme": "light",
+      "textScalePercent": 200,
+      "axe": {
+        "passes": 37,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "violations": []
+      },
+      "layout": {
+        "title": "Attaie Properties",
+        "language": "en",
+        "dir": "ltr",
+        "bodyTextLength": 144,
+        "viewport": 320,
+        "scrollWidth": 320,
+        "scrollBehavior": "auto",
+        "headings": [
+          "Search"
+        ],
+        "smallTargets": [
+          {
+            "tag": "A",
+            "label": "Skip to content",
+            "class": "c-skip",
+            "width": 1,
+            "height": 1,
+            "html": "<a class=\"c-skip\" href=\"#customer-main\">Skip to content</a>"
+          },
+          {
+            "tag": "INPUT",
+            "label": "Search by title, city or district",
+            "class": "",
+            "width": 37.453125,
+            "height": 44,
+            "html": "<input autocomplete=\"off\" placeholder=\"Search by title, city or district\" maxlength=\"100\" value=\"\" name=\"q\">"
+          }
+        ],
+        "activeAnimations": []
+      },
+      "overflowingElements": [],
+      "focusSamples": [
+        {
+          "tag": "INPUT",
+          "label": "",
+          "outline": "rgb(23, 26, 31) none 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Search",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Advanced filters",
+          "outline": "rgb(41, 143, 206) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "All properties",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Buy",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "label": "Rent",
+          "outline": "rgb(23, 26, 31) solid 3px",
+          "boxShadow": "none"
+        }
+      ],
+      "overflowContents": [],
+      "screenshot": "customer-search-text-200.png",
+      "javascriptErrors": []
+    }
+  ]
+}

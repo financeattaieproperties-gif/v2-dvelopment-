@@ -1,0 +1,18 @@
+[
+  {
+    "config": "tsconfig.json",
+    "diagnostics": 0
+  },
+  {
+    "config": "admin-panel/tsconfig.json",
+    "diagnostics": 0
+  },
+  {
+    "config": "apps/staff/tsconfig.json",
+    "diagnostics": 0
+  },
+  {
+    "config": "apps/customer/tsconfig.json",
+    "diagnostics": 0
+  }
+]

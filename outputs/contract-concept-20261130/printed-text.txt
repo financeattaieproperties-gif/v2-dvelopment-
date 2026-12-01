@@ -1,0 +1,126 @@
+Area basis: Net saleable    Currency: USD    Extras: 0.00    Discount: 0.00
+Mock specification: standard finishes; final drawings, inclusions and approved specification to be agreed.
+Concept draft with mock data. Confirm title, permits, authority and final commercial terms before signing.
+Bedrooms / bathrooms
+3 / 2
+Parking spaces
+1
+Expected handover
+31 Dec 2027
+Area (m²)
+145.00
+Rate per m²
+650.00
+Total contract price
+94,250.00
+A-0804
+Building / block
+A
+Floor
+8
+Construction delivery, approved drawings, quality checks and handover coordination.
+04   APARTMENT / PROJECT DETAILS
+Skyline Residences (Mock)  /  Mock development site, Kabul, Afghanistan
+Title: MOCK-TITLE-001     Permit: MOCK-PERMIT-001
+Apartment / unit
+Construction license / ID
+MOCK-CON-001
+Officer contact
++93 7XX XXX XXX
+Construction responsibility
+Mock residential address, Kabul, Afghanistan
+03   CONSTRUCTION COMPANY / RESPONSIBLE OFFICER
+Construction company
+Mock Construction Co.
+Senior / responsible officer
+Demo Site Director
+Identification type and number
+Tazkira / MOCK-ID-001
+Contact number
++93 7XX XXX XXX
+Residential / registered address
+Signing authority reference
+MOCK-AUTH-001
+02   BUYER
+Full legal name
+Demo Buyer
+Father / parent name
+Demo Parent
+REFERENCE  AP-PS-2026-001 DATE  30 Nov 2026
+Concept / mock data
+Attaie Properties  /  Skyline Residences (Mock)
+PAGE 1 OF 2
+01   SELLER / COMPANY
+Company / seller
+Attaie Properties
+Authorized representative
+Demo Seller Representative / Authorized representative
+Corporate registration / license
+MOCK-REG-001
+Contact number
++93 7XX XXX XXX
+Registered address
+Mock office address, Kabul, Afghanistan
+Attaie Properties
+SR
+Skyline Residences (Mock)
+MOCK PROJECT WORDMARK
+APARTMENT PRE-SALE AGREEMENT
+
+
+Concept wording only. Complete and review the final terms before execution.
+WITNESS 1 WITNESS 2
+Demo Witness One
+Signature / ID / date
+Demo Witness Two
+Signature / ID / date
+Signature / date / stamp
+Demo Buyer
+Signature / date / stamp
+Demo Site Director
+Signature / date / stamp
+08   SIGNATURES / COMPANY STAMPS
+SELLER / COMPANY BUYER CONSTRUCTION OFFICER
+Demo Seller Representative
+Pay to: Attaie Properties / Mock Bank / MOCK-ACCOUNT-001. Quote AP-PS-2026-001 on each payment.
+07   DRAFT TERMS / PARTY ACKNOWLEDGMENT
+Delivery follows the agreed specification and expected handover date. Any change to design, area or delivery must be 
+recorded in writing by the parties.
+Taxes, registration costs, service charges and transfer conditions must be agreed in writing. No ownership transfer is 
+evidenced by this unsigned concept.
+Delay, default, cancellation, refunds and dispute procedures remain subject to separately approved written terms. No penalty 
+or refund rate is assumed.
+12 15 Dec 2027 6,283.37 Installment 12
+INSTALLMENTS TOTAL 75,400.00 USD
+10 15 Oct 2027 6,283.33 Installment 10
+11 15 Nov 2027 6,283.33 Installment 11
+8 15 Aug 2027 6,283.33 Installment 8
+9 15 Sep 2027 6,283.33 Installment 9
+6 15 Jun 2027 6,283.33 Installment 6
+7 15 Jul 2027 6,283.33 Installment 7
+4 15 Apr 2027 6,283.33 Installment 4
+5 15 May 2027 6,283.33 Installment 5
+2 15 Feb 2027 6,283.33 Installment 2
+3 15 Mar 2027 6,283.33 Installment 3
+PAYMENT EVENT
+1 15 Jan 2027 6,283.33 Installment 1
+Concept / mock data
+Attaie Properties  /  Skyline Residences (Mock)
+PAGE 2 OF 2
+05   PURCHASE PRICE / PAYMENT TERMS
+Total price
+94,250.00
+Down payment
+18,850.00
+Installment balance
+75,400.00
+Down payment due 01 Dec 2026 (20.0% of price). Currency: USD
+12 installments, every 1 month(s). Final installment includes rounding adjustment.
+06   AGREED INSTALLMENT SCHEDULE
+NO. DUE DATE AMOUNT
+Skyline Residences (Mock)
+MOCK PROJECT WORDMARK
+PAYMENTS, TERMS & SIGNATURES
+REFERENCE  AP-PS-2026-001 DATE  30 Nov 2026
+Attaie Properties
+SR

@@ -138,7 +138,7 @@ export function OverviewWorkspace({
                     fontSize: 11,
                     fontWeight: 600,
                     background: color === "red" ? "var(--ap-canvas)" : "var(--ap-positive-soft)",
-                    color: color === "red" ? "var(--ap-muted)" : "var(--ap-positive)",
+                    color: color === "red" ? "var(--ap-muted)" : "var(--staff-positive-text)",
                     marginInlineEnd: 6,
                   }}
                 >
