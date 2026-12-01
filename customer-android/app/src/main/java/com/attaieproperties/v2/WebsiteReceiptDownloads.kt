@@ -53,7 +53,7 @@ internal class WebsiteReceiptDownloads(
                             if (uri == null) return@withContext false
                             check(uri.scheme == "content" && file.isFile && file.length() in 1..MAX_RECEIPT_BYTES.toLong())
                             file.inputStream().use { input ->
-                                checkNotNull(activity.contentResolver.openOutputStream(uri)).use(input::copyTo)
+                                checkNotNull(activity.contentResolver.openOutputStream(uri)).use { output -> input.copyTo(output) }
                             }
                             true
                         } finally { file.delete() }
@@ -126,7 +126,13 @@ internal class WebsiteReceiptDownloads(
                     preparingFile = false
                     if (prepared) {
                         pendingFile = name
-                        saveDocument.launch("Attaie-receipt.html")
+                        try {
+                            saveDocument.launch("Attaie-receipt.html")
+                        } catch (_: RuntimeException) {
+                            pendingFile = null
+                            withContext(Dispatchers.IO) { receiptFile(name).delete() }
+                            notify("No document picker is available. Enable Files and retry.\nانتخاب‌گر سند در دسترس نیست؛ برنامه فایل‌ها را فعال و دوباره تلاش کنید.")
+                        }
                     } else notify("Could not prepare receipt. Please retry its download.\nآماده‌سازی رسید ممکن نشد؛ دوباره دانلود کنید.")
                 }
             } catch (_: Exception) {
