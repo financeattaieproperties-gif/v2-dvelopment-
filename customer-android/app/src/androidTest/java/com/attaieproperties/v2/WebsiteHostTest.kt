@@ -182,6 +182,95 @@ class WebsiteHostTest {
         }
     }
 
+    @Test fun spaWorkspaceNavigationDispatchesOnceAndReturnsToPublicContext() {
+        val monitor = blockIntent(IntentFilter(Intent.ACTION_VIEW).apply {
+            addCategory(Intent.CATEGORY_BROWSABLE)
+            addCategory(Intent.CATEGORY_DEFAULT)
+            addDataScheme("https")
+        })
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                loadFixture(scenario, """
+                    <button onclick="history.pushState({fixture:true}, '', '/workspace')">
+                      Open fictional workspace
+                    </button>
+                """.trimIndent())
+                onView(withId(R.id.website_content)).perform(click())
+                waitUntil("SPA workspace browser-backed dispatch") { monitor.hits >= 1 }
+                waitUntil("SPA workspace returns to public website context") {
+                    evaluate(scenario,
+                        "location.pathname === '/' && document.body.dataset.fixture === 'website-host'"
+                    ) == "true"
+                }
+                instrumentation.waitForIdleSync()
+                assertEquals("A SPA route change must not open duplicate browser tabs", 1, monitor.hits)
+                scenario.onActivity { activity ->
+                    assertEquals(WebsiteDestination.IN_APP,
+                        policy.destination(activity.findViewById<WebView>(R.id.website_content).url.orEmpty()))
+                }
+            }
+        } finally {
+            instrumentation.removeMonitor(monitor)
+        }
+    }
+
+    @Test fun navigatingAwayFromUnfinishedBlobPreparationAllowsAFreshReceiptAttempt() {
+        val monitor = blockIntent(IntentFilter(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            addCategory(Intent.CATEGORY_DEFAULT)
+            addDataType("text/html")
+        })
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                var supported = false
+                scenario.onActivity {
+                    supported = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+                }
+                assumeTrue("Receipt retry requires origin-aware WebMessage support", supported)
+                loadFixture(scenario, """
+                    <a id="interrupted" download="fictional-interrupted.html">Prepare fictional receipt</a>
+                    <script>
+                      window.fixtureReceiptFetchStarted = false;
+                      const realFetch = window.fetch.bind(window);
+                      window.fetch = function(url, options) {
+                        if (String(url).startsWith('blob:')) {
+                          window.fixtureReceiptFetchStarted = true;
+                          return new Promise(function() {});
+                        }
+                        return realFetch(url, options);
+                      };
+                      document.getElementById('interrupted').href = URL.createObjectURL(
+                        new Blob(['Fictional interrupted receipt'], {type:'text/html'})
+                      );
+                    </script>
+                """.trimIndent())
+                onView(withId(R.id.website_content)).perform(click())
+                waitUntil("The first Blob preparation really started") {
+                    evaluate(scenario, "window.fixtureReceiptFetchStarted === true") == "true"
+                }
+                assertEquals("The unresolved preparation must not request a document", 0, monitor.hits)
+
+                // A new public document destroys the old pending fetch realm. Its fresh fetch is native.
+                loadFixture(scenario, """
+                    <a id="retry" download="fictional-retry.html">Save fresh fictional receipt</a>
+                    <script>
+                      document.getElementById('retry').href = URL.createObjectURL(
+                        new Blob(['<!DOCTYPE html><html><body>Fictional retry receipt</body></html>'],
+                          {type:'text/html'})
+                      );
+                    </script>
+                """.trimIndent())
+                onView(withId(R.id.website_content)).perform(click())
+                waitUntil("Fresh receipt can request its save picker after interrupted preparation") {
+                    monitor.hits >= 1
+                }
+                assertEquals("The fresh receipt is cancelled by the monitor without an external write", 1, monitor.hits)
+            }
+        } finally {
+            instrumentation.removeMonitor(monitor)
+        }
+    }
+
     private fun blockIntent(filter: IntentFilter): Instrumentation.ActivityMonitor =
         instrumentation.addMonitor(
             filter,

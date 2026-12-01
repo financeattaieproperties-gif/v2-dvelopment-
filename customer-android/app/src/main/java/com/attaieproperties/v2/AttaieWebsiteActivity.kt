@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Message
 import android.os.Parcel
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -57,6 +58,8 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
     private lateinit var errorMessage: TextView
     private var website: WebView? = null
     private var lastPublicUrl = ""
+    private var lastBrowserUrl = ""
+    private var lastBrowserLaunch = 0L
     private var fileResult: ValueCallback<Array<Uri>>? = null
     private var fullscreen: View? = null
     private var fullscreenResult: WebChromeClient.CustomViewCallback? = null
@@ -186,6 +189,7 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
 
                 override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
                     if (url == null) return
+                    receiptDownloads.cancelPreparation()
                     if (policy.destination(url) != WebsiteDestination.IN_APP) {
                         view.stopLoading()
                         route(url)
@@ -196,6 +200,25 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
                     progress.visibility = View.VISIBLE
                     errorPanel.visibility = View.GONE
                     view.visibility = View.VISIBLE
+                }
+
+                override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                    if (url == null || url == "about:blank") return
+                    when (policy.destination(url)) {
+                        WebsiteDestination.IN_APP -> lastPublicUrl = url
+                        else -> {
+                            receiptDownloads.cancelPreparation()
+                            route(url)
+                            view.post {
+                                if (view === website && view.url?.let(policy::destination) != WebsiteDestination.IN_APP) {
+                                    val history = view.copyBackForwardList()
+                                    val previous = if (history.currentIndex > 0) history.getItemAtIndex(history.currentIndex - 1).url else null
+                                    if (previous?.let(policy::destination) == WebsiteDestination.IN_APP) view.goBack()
+                                    else view.loadUrl(lastPublicUrl)
+                                }
+                            }
+                        }
+                    }
                 }
 
                 override fun onPageFinished(view: WebView, url: String?) {
@@ -306,7 +329,15 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
 
     private fun route(url: String): Boolean = when (policy.destination(url)) {
         WebsiteDestination.IN_APP -> false
-        WebsiteDestination.CUSTOMER_PORTAL -> { openBrowser(url); true }
+        WebsiteDestination.CUSTOMER_PORTAL -> {
+            val now = SystemClock.uptimeMillis()
+            if (url != lastBrowserUrl || now - lastBrowserLaunch > 1000) {
+                lastBrowserUrl = url
+                lastBrowserLaunch = now
+                openBrowser(url)
+            }
+            true
+        }
         WebsiteDestination.EXTERNAL -> {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)) }
             catch (_: ActivityNotFoundException) { toast("No app can open this link. / برنامه‌ای برای باز کردن لینک یافت نشد.") }
