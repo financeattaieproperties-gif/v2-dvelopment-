@@ -1,7 +1,8 @@
-import { Bell, BellRing, Download, LogOut, Smartphone } from "lucide-react";
+import { Bell, BellRing, Download, LogOut, Smartphone, Trash2, UserRound } from "lucide-react";
 import type { Session } from "../../../../packages/staff-contracts/types";
 import { clearOfflineSnapshot } from "../../../../packages/staff-contracts/offline-cache.mjs";
 import { type Translate, client, initials, panelSpec } from "../staffConfig";
+import { canUseRuntimeOfflineCache } from "../runtimeDataCleanup";
 import { StaffPhotoUpload } from "./StaffPhotoUpload";
 import { BiometricSecurityCard, PasswordForm } from "./StaffAdminModals";
 
@@ -62,7 +63,7 @@ export function ProfileWorkspace({
         ) : (
           <span className="avatar large gold">{initials(session.user.name)}</span>
         )}
-        <h2>{session.user.name}</h2>
+        <h2 className="staff-section-title"><UserRound size={21} aria-hidden="true" />{session.user.name}</h2>
         <p>{t(roleLabel)}</p>
         <p>{t("All times in Kabul · UTC+04:30")}</p>
         <div style={{ width: "100%", marginTop: 12, textAlign: "start" }}>
@@ -101,7 +102,7 @@ export function ProfileWorkspace({
                 }
               }}
             >
-              {t("Remove photo")}
+              <Trash2 size={16} aria-hidden="true" />{t("Remove photo")}
             </button>
           )}
         </div>
@@ -112,7 +113,7 @@ export function ProfileWorkspace({
             client
               .logout()
               .then(() => {
-                clearOfflineSnapshot(panelSpec.panelId);
+                if (canUseRuntimeOfflineCache(panelSpec.panelId)) clearOfflineSnapshot(panelSpec.panelId);
                 setOfflineSavedAt(null);
                 setJustSignedOut(true);
                 setSession(null);
@@ -128,7 +129,7 @@ export function ProfileWorkspace({
       <PasswordForm
         t={t}
         done={() => {
-          clearOfflineSnapshot(panelSpec.panelId);
+          if (canUseRuntimeOfflineCache(panelSpec.panelId)) clearOfflineSnapshot(panelSpec.panelId);
           setOfflineSavedAt(null);
           setJustSignedOut(true);
           setSession(null);

@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const out = path.join(root, 'test-results/unslop-fixes-20261130');
 const dist = path.join(root, process.argv.includes('--public-assets') ? 'public' : 'dist');
 await fs.mkdir(out, { recursive: true });
-const fixturePath = path.join(root, 'apps/staff/src/preview.ts');
+const fixturePath = path.join(root, 'tests/staff/fixtures/preview-client.ts');
 const fixtureModule = { exports: {} };
 const fixtureCode = ts.transpileModule(await fs.readFile(fixturePath, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
 new Function('require', 'module', 'exports', fixtureCode)(createRequire(fixturePath), fixtureModule, fixtureModule.exports);

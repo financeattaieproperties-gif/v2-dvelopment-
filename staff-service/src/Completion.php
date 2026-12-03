@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace Staff;
 require_once __DIR__.'/CompletionRules.php';
+require_once __DIR__.'/InventoryRules.php';
 use InvalidArgumentException;
 trait Completion {
     private function taskAssigneeScope(array $assignee): void {
@@ -33,6 +34,7 @@ trait Completion {
         if (in_array($view,['overview','tasks','team'],true)) {
             $this->permission('core.tasks.read_own'); $scope='t.assignee_id=?'; $params=[$this->uid()];
             if ($view==='team') { $this->permission('core.tasks.assign'); $scope='t.assigned_by=?'; }
+            if (!$this->isGlobalRole()) { $scope.=' AND t.branch_id=? AND EXISTS (SELECT 1 FROM core_branches task_branch WHERE task_branch.id=t.branch_id AND task_branch.active=1)'; $params[]=$this->requireUserBranchId(); }
             $data['tasks']=array_map([$this,'taskDto'],$this->query("SELECT t.*,u.name AS assigned_by_name,ua.name AS assignee_name FROM core_management_tasks t JOIN core_users u ON u.id=t.assigned_by LEFT JOIN core_users ua ON ua.id=t.assignee_id WHERE $scope ORDER BY t.id DESC LIMIT 100",$params));
         }
         if ($this->hasPermission('inventory.read') && in_array($view,['overview','tasks','team','projects','contracts','finance','deliverables'],true)) {
@@ -99,6 +101,7 @@ trait Completion {
         if ($route==='files'||$route==='uploads') return $this->uploadPrivate($b);
         if ($route==='profile/photo') return $this->updateProfilePhoto($b);
         if ($route==='marketing/entries') return $this->marketingCreate($b);
+        if ($route==='marketing/direct-submissions') return $this->directMarketingSubmission($b);
         if (preg_match('#^marketing/entries/(\d+)$#',$route,$m)) return $this->marketingAdvance((int)$m[1],$b);
         if ($route==='engineering/deliverables') return $this->engineeringCreate($b);
         if (preg_match('#^engineering/deliverables/(\d+)/(versions|review)$#',$route,$m)) return $this->engineeringChange((int)$m[1],$m[2],$b);
@@ -169,6 +172,7 @@ trait Completion {
         elseif ($f['purpose']==='engineering') $allowed=$allowed||$role==='ceo';
         elseif ($f['purpose']==='marketing') $allowed=$allowed||in_array($role,['marketing_manager','editor'],true);
         elseif ($f['purpose']==='avatar') $allowed=true;
+        elseif ($f['purpose']==='task') $allowed=$this->canDownloadTaskFile($id);
         if (!$allowed) throw new HttpError(404,'File not found.');
         header('Content-Type: '.$f['mime']); header('X-Content-Type-Options: nosniff'); header('Cache-Control: private, no-store');
         header('Content-Disposition: '.(str_starts_with($f['mime'],'image/')?'inline':'attachment').'; filename="'.preg_replace('/[^a-zA-Z0-9._-]/','_',$f['file_name']).'"'); echo $f['content']; exit;
@@ -204,16 +208,17 @@ trait Completion {
         $kept=[];
         $seen=[];
         foreach ($units as $u) {
-            $number=Domain::text($u['unitNumber']??null,40); if (isset($seen[$number])) throw new InvalidArgumentException('Duplicate unit number.'); $seen[$number]=true;
-            $kind=$u['kind']??'apartment'; $floor=(int)($u['floor']??-1); if (!in_array($kind,['apartment','shop','supermarket'],true)||!in_array($floor,$kind==='apartment'?$residential:$commercial,true)) throw new InvalidArgumentException('Unit kind does not match selected floor.');
+            $identity=InventoryRules::unit($u,$floors,$corridors,$commercial,$residential);
+            $number=$identity['unitNumber']; if (isset($seen[$number])) throw new InvalidArgumentException('Duplicate unit number.'); $seen[$number]=true;
+            $kind=$identity['kind']; $floor=$identity['floor']; $secondary=$identity['secondaryFloor'];
             $unitArea=CompletionRules::money($u['areaSqm']??0); $price=CompletionRules::money($u['pricePerSqm']??0); if ($unitArea<=0||$price<=0) throw new InvalidArgumentException('Unit area and price must be positive.');
-            $corridor=(string)($u['corridor']??'A'); if ($kind==='apartment'&&(!preg_match('/^[A-Z]$/D',$corridor)||ord($corridor)-65 >= $corridors)) throw new InvalidArgumentException('Invalid corridor.');
+            $corridor=$identity['corridor'];
             $old=empty($u['id'])?null:$this->record('inv_apartments',(int)$u['id'],true);
             if ($old&&(int)$old['project_id']!==$id) throw new InvalidArgumentException('Unit belongs to another project.');
-            if ($old&&$old['status']!=='available') { if ($old['unit_number']!==$number||(int)$old['floor']!==$floor||CompletionRules::money($old['area_sqm'])!==$unitArea||CompletionRules::money($old['price_per_sqm'])!==$price) throw new HttpError(409,'Committed unit identity and pricing cannot change.'); $kept[]=(int)$old['id']; continue; }
-            $values=[$number,$code.'-'.$number,$floor,max(0,(int)($u['rooms']??0)),$unitArea/100,(string)($u['direction']??''),$price/100,round($unitArea*$price/10000,2),in_array($u['currency']??'USD',['USD','AFN'],true)?($u['currency']??'USD'):'USD',$kind,$corridor,CompletionRules::money($u['roofAreaSqm']??0)/100,(int)!empty($u['isVip'])];
-            if ($old) { $this->execute('UPDATE inv_apartments SET unit_number=?,serial_number=?,floor=?,rooms=?,area_sqm=?,direction=?,price_per_sqm=?,total_price=?,currency=?,kind=?,corridor=?,roof_area_sqm=?,is_vip=?,version=version+1 WHERE id=?',[...$values,$old['id']]); $kept[]=(int)$old['id']; }
-            else { $this->execute("INSERT INTO inv_apartments(project_id,unit_number,serial_number,floor,rooms,area_sqm,direction,price_per_sqm,total_price,currency,kind,corridor,roof_area_sqm,is_vip,boundary_north,boundary_south,boundary_east,boundary_west) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','','','')",[$id,...$values]); $kept[]=(int)$this->db->lastInsertId(); }
+            if ($old&&$old['status']!=='available') { if ($old['unit_number']!==$number||(int)$old['floor']!==$floor||$old['kind']!==$kind||(isset($old['secondary_floor'])?(int)$old['secondary_floor']:null)!==$secondary||CompletionRules::money($old['area_sqm'])!==$unitArea||CompletionRules::money($old['price_per_sqm'])!==$price) throw new HttpError(409,'Committed unit identity and pricing cannot change.'); $kept[]=(int)$old['id']; continue; }
+            $values=[$number,$code.'-'.$number,$floor,$secondary,max(0,(int)($u['rooms']??0)),$unitArea/100,(string)($u['direction']??''),$price/100,round($unitArea*$price/10000,2),in_array($u['currency']??'USD',['USD','AFN'],true)?($u['currency']??'USD'):'USD',$kind,$corridor,CompletionRules::money($u['roofAreaSqm']??0)/100,(int)!empty($u['isVip'])];
+            if ($old) { $this->execute('UPDATE inv_apartments SET unit_number=?,serial_number=?,floor=?,secondary_floor=?,rooms=?,area_sqm=?,direction=?,price_per_sqm=?,total_price=?,currency=?,kind=?,corridor=?,roof_area_sqm=?,is_vip=?,version=version+1 WHERE id=?',[...$values,$old['id']]); $kept[]=(int)$old['id']; }
+            else { $this->execute("INSERT INTO inv_apartments(project_id,unit_number,serial_number,floor,secondary_floor,rooms,area_sqm,direction,price_per_sqm,total_price,currency,kind,corridor,roof_area_sqm,is_vip,boundary_north,boundary_south,boundary_east,boundary_west) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','','','')",[$id,...$values]); $kept[]=(int)$this->db->lastInsertId(); }
         }
         foreach ($this->query('SELECT id FROM inv_apartments WHERE project_id=?',[$id]) as $old) if (!in_array((int)$old['id'],$kept,true)) throw new InvalidArgumentException('Existing units must be preserved.');
         $this->execute('DELETE FROM inv_project_sales_agents WHERE project_id=?',[$id]);
@@ -231,7 +236,7 @@ trait Completion {
             foreach ($this->query('SELECT * FROM inv_project_sellers WHERE project_id=? ORDER BY id',[$id]) as $s) $sellers[]=array_merge(json_decode($s['details_json']??'{}',true)?:[],['name'=>$s['name'],'fatherName'=>$s['father_name'],'grandfatherName'=>$s['grandfather_name'],'tazkiraNumber'=>$s['tazkira_number'],'phone'=>$s['phone'],'address'=>$s['address'],'sharePercentage'=>(float)$s['share_percentage'],'photo3x4Url'=>$s['photo_3x4_url']]);
             $c=$this->one('SELECT * FROM inv_construction_companies WHERE project_id=?',[$id]); if ($c) $company=array_merge(json_decode($c['details_json']??'{}',true)?:[],['companyName'=>$c['company_name'],'licenseNumber'=>$c['license_number'],'representativeName'=>$c['representative_name'],'representativeFatherName'=>$c['representative_father_name'],'representativeTazkira'=>$c['representative_tazkira'],'phone'=>$c['phone'],'address'=>$c['address'],'representativePhotoUrl'=>$c['representative_photo_url']]);
         }
-        $units=array_map(fn($a)=>['id'=>(int)$a['id'],'projectId'=>$id,'unitNumber'=>$a['unit_number'],'serialNumber'=>$a['serial_number'],'floor'=>(int)$a['floor'],'rooms'=>(int)$a['rooms'],'areaSqm'=>(float)$a['area_sqm'],'direction'=>$a['direction'],'boundaryNorth'=>$a['boundary_north'],'boundarySouth'=>$a['boundary_south'],'boundaryEast'=>$a['boundary_east'],'boundaryWest'=>$a['boundary_west'],'pricePerSqm'=>(float)$a['price_per_sqm'],'totalPrice'=>(float)$a['total_price'],'currency'=>$a['currency'],'status'=>$a['status'],'kind'=>$a['kind'],'corridor'=>$a['corridor'],'roofAreaSqm'=>(float)$a['roof_area_sqm'],'isVip'=>(bool)$a['is_vip'],'version'=>(int)$a['version']],$this->query('SELECT * FROM inv_apartments WHERE project_id=? ORDER BY floor,unit_number',[$id]));
+        $units=array_map(fn($a)=>['id'=>(int)$a['id'],'projectId'=>$id,'unitNumber'=>$a['unit_number'],'serialNumber'=>$a['serial_number'],'floor'=>(int)$a['floor'],'secondaryFloor'=>isset($a['secondary_floor'])?(int)$a['secondary_floor']:null,'rooms'=>(int)$a['rooms'],'areaSqm'=>(float)$a['area_sqm'],'direction'=>$a['direction'],'boundaryNorth'=>$a['boundary_north'],'boundarySouth'=>$a['boundary_south'],'boundaryEast'=>$a['boundary_east'],'boundaryWest'=>$a['boundary_west'],'pricePerSqm'=>(float)$a['price_per_sqm'],'totalPrice'=>(float)$a['total_price'],'currency'=>$a['currency'],'status'=>$a['status'],'kind'=>$a['kind'],'corridor'=>$a['corridor'],'roofAreaSqm'=>(float)$a['roof_area_sqm'],'isVip'=>(bool)$a['is_vip'],'version'=>(int)$a['version']],$this->query('SELECT * FROM inv_apartments WHERE project_id=? ORDER BY floor,unit_number',[$id]));
         return ['id'=>$id,'branchId'=>(int)$r['branch_id'],'code'=>$r['code'],'name'=>$r['name'],'location'=>$r['location'],'description'=>$r['description'],'floors'=>(int)$r['floors'],'totalAreaSqm'=>(float)$r['total_area_sqm'],'commercialFloors'=>json_decode($r['commercial_floors_json']??'[]',true),'residentialFloors'=>json_decode($r['residential_floors_json']??'[]',true),'corridorCount'=>(int)$r['corridor_count'],'coverPhotoUrl'=>$r['cover_photo_url'],'status'=>$r['status'],'sellers'=>$sellers,'constructionCompany'=>$company,'apartments'=>$units,'assignedSalesAgentIds'=>array_map('intval',array_column($this->query('SELECT sales_agent_id FROM inv_project_sales_agents WHERE project_id=?',[$id]),'sales_agent_id')),'assignedTeamLeaderId'=>$r['assigned_team_leader_id']===null?null:(int)$r['assigned_team_leader_id'],'version'=>(int)$r['version'],'createdAt'=>Domain::iso($r['created_at'])];
     }
     private function issueAgreement(array $b): array {
@@ -409,7 +414,7 @@ trait Completion {
             $this->permission('marketing.edit_and_post'); if ($r['editor_id']&&(int)$r['editor_id']!==$this->uid()) throw new HttpError(404,'Entry not found.');
             if ($action==='schedule_editing') { $date=Domain::text($b['editingDeadlineAt']??null,10); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$date)) throw new InvalidArgumentException('Choose editing date.'); $this->execute("UPDATE mkt_production_entries SET editing_deadline_at=?,editor_id=?,stage='editing_scheduled',version=version+1 WHERE id=?",[$date,$this->uid(),$id]); }
             elseif ($action==='ready_for_post') $this->execute("UPDATE mkt_production_entries SET content_type=?,stage='ready_for_post',version=version+1 WHERE id=?",[Domain::text($b['contentType']??null,120),$id]);
-            else { $photos=$b['photos']??[]; if (!is_array($photos)||count(array_unique($photos))!==5) throw new InvalidArgumentException('Exactly five distinct photos required.'); foreach ($photos as $photo) $this->fileReference($photo,'marketing'); $platform=$b['platform']??''; if (!in_array($platform,['Facebook','YouTube','Instagram'],true)) throw new InvalidArgumentException('Choose social platform.'); $serial=Domain::text($b['serialNumber']??null,80); $note=Domain::text($b['propertyInfoNote']??null); $this->execute("UPDATE mkt_production_entries SET serial_number=?,property_info_note=?,photos_json=?,platform=?,stage='posted',version=version+1 WHERE id=?",[$serial,$note,json_encode($photos),$platform,$id]); $out=$this->marketingDto($this->record('mkt_production_entries',$id)); $this->execute('INSERT INTO mkt_submission_outbox(entry_id,payload_json) VALUES (?,?)',[$id,json_encode($out)]); }
+            else { $photos=$b['photos']??[]; if (!is_array($photos)||count(array_unique($photos))!==5) throw new InvalidArgumentException('Exactly five distinct photos required.'); foreach ($photos as $photo) $this->fileReference($photo,'marketing'); $platform=$b['platform']??''; if (!in_array($platform,['Facebook','YouTube','Instagram'],true)) throw new InvalidArgumentException('Choose social platform.'); $serial=Domain::text($b['serialNumber']??null,80); $note=Domain::text($b['propertyInfoNote']??null); $this->execute("UPDATE mkt_production_entries SET serial_number=?,property_info_note=?,photos_json=?,platform=?,stage='posted',version=version+1 WHERE id=?",[$serial,$note,json_encode($photos),$platform,$id]); $this->enqueueMarketingSubmission($id); }
         }
         $this->audit('marketing.'.$action,$id); return ['entry'=>$this->marketingDto($this->record('mkt_production_entries',$id))];
     }

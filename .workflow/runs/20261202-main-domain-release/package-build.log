@@ -1,0 +1,97 @@
+Target: https://attaieproperties.com
+Source packaging audit passed: empty catalog, complete PHP source, separate SQL inputs.
+
+/fonts/dm-sans-300.ttf referenced in /fonts/dm-sans-300.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/fonts/dm-sans-400.ttf referenced in /fonts/dm-sans-400.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/liquid-wave.svg referenced in /assets/liquid-wave.svg didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/fonts/dm-sans-600.ttf referenced in /fonts/dm-sans-600.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/fonts/dm-sans-500.ttf referenced in /fonts/dm-sans-500.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/fonts/dm-sans-700.ttf referenced in /fonts/dm-sans-700.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/fonts/dm-sans-800.ttf referenced in /fonts/dm-sans-800.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/fonts/dm-sans-italic-400.ttf referenced in /fonts/dm-sans-italic-400.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/fonts/tajawal-500.ttf referenced in /fonts/tajawal-500.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/fonts/tajawal-400.ttf referenced in /fonts/tajawal-400.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/fonts/tajawal-700.ttf referenced in /fonts/tajawal-700.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 20.4s of this 21.6s build (94%).
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin vite:css transform (92%, 19.9s, 3 calls)
+  - plugin @tailwindcss/vite:generate:build transform (92%, 19.9s, 3 calls)
+These rows add up to more than the total. Callbacks can overlap, so the same time counts for more than one row.
+1 callback is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+  - plugin vite:asset load (6 calls)
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+Manual upload contract passed: { publicFiles: 31, privateFiles: 10, customerPathsAligned: true }
+UPLOAD-WEBSITE-CONTENTS.zip verified (250 entries).
+UPLOAD-PRIVATE-OUTSIDE-WEBROOT.zip verified (27 entries).
+Prepared C:\Users\RoheenAhmadi\OneDrive\Desktop\PROJECTS\ATTAIEWEBV2MAINDOMAIN\v2-dvelopment-\releases\manual-production-dashboard-completion-20261202-release. Firebase public key configured: true. No upload or database operation occurred.

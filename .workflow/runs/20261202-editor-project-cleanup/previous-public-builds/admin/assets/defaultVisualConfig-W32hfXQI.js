@@ -1,0 +1,1 @@
+var e={schemaVersion:1,revision:`initial_v1`,updatedAt:new Date().toISOString(),landingHero:{imageUrl:null,focalPoint:{x:.5,y:.5}},projects:{}};export{e as DEFAULT_VISUAL_CONFIG};

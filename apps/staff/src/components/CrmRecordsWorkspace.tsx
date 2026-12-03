@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Bell,
   Building2,
-  ClipboardList,
   Clock3,
   Download,
   FileText,
@@ -22,7 +21,7 @@ import type {
   Lead,
   Role,
 } from "../../../../packages/staff-contracts/types";
-import { taskState } from "../../../../packages/staff-contracts/workflow.mjs";
+import { WorkspaceTaskRow } from "./WorkspaceTaskRow";
 import {
   type ModalState,
   type Page,
@@ -660,37 +659,16 @@ export function CrmRecordsWorkspace({
           ))}
         {(page === "tasks" || page === "team") &&
           (data?.tasks.length ? (
-            <div className="task-list">
+            <ul className="workspace-task-list" role="list">
               {data.tasks.map((task) => {
                 const assigneeName =
                   task.assigneeName ||
                   data.assignees?.find((u) => u.id === task.assigneeId)?.name;
                 return (
-                  <button
-                    className="task-row"
-                    key={task.id}
-                    onClick={() => setModal({ kind: "task", item: task })}
-                  >
-                    <span className="task-check">
-                      <ClipboardList size={17} />
-                    </span>
-                    <span className="task-row-title">
-                      <strong>{task.title}</strong>
-                      <small>
-                        {page === "team" && assigneeName
-                          ? `${t("Assigned to")}: ${assigneeName} · ${t("Assigned by")}: ${task.assignedBy}`
-                          : task.assignedBy}{" "}
-                        · {format(task.deadlineAt)}
-                        {task.projectName ? ` · ${task.projectName}` : ""}
-                      </small>
-                    </span>
-                    {badge(task.priority)}
-                    {badge(taskState(task, data.serverTime))}
-                    <ArrowUpRight size={17} />
-                  </button>
+                  <li key={task.id}><WorkspaceTaskRow task={task} language={language} serverTime={data.serverTime} assigneeName={page === "team" ? assigneeName : undefined} format={format} onOpen={() => setModal({ kind: "task", item: task })} /></li>
                 );
               })}
-            </div>
+            </ul>
           ) : (
             <Empty
               title={t("No records to show")}

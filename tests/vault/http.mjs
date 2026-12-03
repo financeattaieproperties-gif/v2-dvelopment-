@@ -33,7 +33,7 @@ try {
   for (const directory of [store, sessions, adminSessions, path.join(web, 'api'), path.join(web, 'staff-api')]) {
     fs.mkdirSync(directory, { recursive: true });
   }
-  for (const name of ['vault.php', 'bootstrap.php']) {
+  for (const name of ['vault.php', 'vault-policy.php', 'bootstrap.php']) {
     fs.copyFileSync(`public/api/${name}`, path.join(web, 'api', name));
   }
   const config = fs.readFileSync('public/api/db.example.php', 'utf8')
@@ -57,6 +57,7 @@ try {
   const staffSession = (id, version = 1, lastSeen = Math.floor(Date.now() / 1000)) =>
     `user_id|i:${id};auth_version|i:${version};last_seen|i:${lastSeen};csrf|s:10:"staff-csrf";`;
   fs.writeFileSync(path.join(sessions, 'sess_staffok'), staffSession(1));
+  fs.writeFileSync(path.join(sessions, 'sess_staffceo'), staffSession(4));
   fs.writeFileSync(path.join(sessions, 'sess_staffexpired'), staffSession(1, 1, 100));
   fs.writeFileSync(path.join(sessions, 'sess_staffrevoked'), staffSession(1, 2));
   fs.writeFileSync(path.join(sessions, 'sess_staffinactive'), staffSession(2));
@@ -67,7 +68,7 @@ try {
   const port = listener.address().port;
   await new Promise(resolve => listener.close(resolve));
   const origin = `http://127.0.0.1:${port}`;
-  server = spawn(php, [...phpArgs, '-d', 'upload_max_filesize=25M', '-d', 'post_max_size=30M', '-S', `127.0.0.1:${port}`, '-t', web], { env });
+  server = spawn(php, [...phpArgs, '-d', 'upload_max_filesize=500M', '-d', 'post_max_size=512M', '-S', `127.0.0.1:${port}`, '-t', web], { env });
   server.stderr.on('data', chunk => { logs += chunk; });
   for (let tries = 0; ; tries++) {
     try { await fetch(origin); break; }
@@ -80,6 +81,7 @@ try {
   const admin = { Cookie: 'PHPSESSID=adminok' };
   const staffWrite = { ...staff, 'X-CSRF-Token': 'staff-csrf' };
   const adminWrite = { ...admin, 'X-CSRF-Token': 'admin-csrf' };
+  const ceoWrite = { ...staffWrite, Cookie: 'attaie_staff_session=staffceo' };
   const vault = (query = '', headers = {}, method = 'GET', body) =>
     fetch(`${origin}/api/vault.php${query}`, { method, headers, body });
   const json = (method, headers, body) => vault('', { ...headers, 'Content-Type': 'application/json' }, method, JSON.stringify(body));
@@ -149,7 +151,8 @@ try {
   await read(await vault(`${fileQuery}&preview=1`, admin), 415);
   fixture('seed-edge-cases');
   await read(await vault('?folder_id=800', admin), 409);
-  await read(await json('DELETE', adminWrite, { type: 'folder', id: 800 }), 409);
+  await read(await json('DELETE', adminWrite, { type: 'folder', id: 800 }), 403);
+  await read(await json('DELETE', ceoWrite, { type: 'folder', id: 800 }), 409);
   await read(await vault('?download_id=800', admin), 404);
   const legacyName = 'vault_abc.123.pdf';
   const pdf = '%PDF-1.4\n%%EOF';
@@ -159,7 +162,8 @@ try {
   assert.equal(preview.headers.get('content-type'), 'application/pdf');
   assert.match(preview.headers.get('content-security-policy'), /sandbox/);
   assert.equal(await preview.text(), pdf);
-  await read(await json('DELETE', adminWrite, { id: 800 }), 200);
+  await read(await json('DELETE', adminWrite, { id: 800, role: 'ceo' }), 403);
+  await read(await json('DELETE', ceoWrite, { id: 800 }), 200);
 
   fixture('fail-writes');
   const rejectedUpload = await read(await json('POST', staffWrite, {
@@ -167,7 +171,8 @@ try {
   }), 503);
   assert.equal(rejectedUpload.error, 'The vault could not complete this request');
   assert.equal(fs.readdirSync(store).length, 1);
-  await read(await json('DELETE', staffWrite, { type: 'folder', id: folder.id }), 503);
+  await read(await json('DELETE', staffWrite, { type: 'folder', id: folder.id }), 403);
+  await read(await json('DELETE', ceoWrite, { type: 'folder', id: folder.id }), 503);
   assert.equal(fs.readdirSync(store).length, 1);
   assert.equal(await (await vault(fileQuery, staff)).text(), 'Vault document');
   fixture('resume-writes');
@@ -175,15 +180,24 @@ try {
   await read(await json('POST', adminWrite, {
     action: 'upload_base64', original_name: 'unsafe.html', content_base64: Buffer.from('<html>unsafe</html>').toString('base64'),
   }), 415);
-  const oversized = new FormData();
-  oversized.append('file', new Blob([new Uint8Array(20 * 1024 * 1024 + 1)]), 'large.bin');
-  await read(await vault('', adminWrite, 'POST', oversized), 413);
+  // Multipart files above the former 20 MiB ceiling now reach private storage.
+  const large = new FormData();
+  large.append('file', new Blob([new Uint8Array(20 * 1024 * 1024 + 1)]), 'large.bin');
+  const { file: largeFile } = await read(await vault('', adminWrite, 'POST', large), 201);
+  assert.equal(largeFile.file_size, 20 * 1024 * 1024 + 1);
+  await read(await json('DELETE', ceoWrite, { id: largeFile.id }), 200);
+  // The legacy JSON path stays bounded instead of allocating a 500 MiB decode.
+  await read(await json('POST', adminWrite, {
+    action: 'upload_base64', original_name: 'too-large.bin', content_base64: Buffer.alloc(20 * 1024 * 1024 + 1).toString('base64'),
+  }), 413);
   await read(await json('DELETE', staff, { type: 'folder', id: folder.id }), 403);
-  await read(await json('DELETE', staffWrite, { type: 'folder', id: folder.id }), 200);
+  await read(await json('DELETE', staffWrite, { type: 'folder', id: folder.id, role: 'ceo' }), 403);
+  await read(await json('DELETE', adminWrite, { type: 'folder', id: folder.id }), 403);
+  await read(await json('DELETE', ceoWrite, { type: 'folder', id: folder.id }), 200);
   assert.deepEqual(fs.readdirSync(store), []);
   await read(await vault(fileQuery, admin), 404);
   await read(await vault(`?folder_id=${nested.id}`, admin), 404);
-  await read(await json('DELETE', staffWrite, { type: 'folder', id: folder.id }), 404);
+  await read(await json('DELETE', ceoWrite, { type: 'folder', id: folder.id }), 404);
   console.log('Vault HTTP/MySQL workflow passed');
 } catch (error) {
   console.error(logs);

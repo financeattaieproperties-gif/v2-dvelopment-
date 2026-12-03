@@ -332,7 +332,7 @@ export default function Login() {
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button type="button" onClick={() => setEditingServer(false)} style={{ background: 'none', border: 'none', color: V1.slate, fontSize: 11, cursor: 'pointer' }}>Cancel</button>
-                      <button type="button" onClick={saveServer} style={{ background: V1.blue, border: 'none', color: 'var(--ap-ink)', fontSize: 11, fontWeight: 600, padding: '4px 9px', borderRadius: 5, cursor: 'pointer' }}>Save</button>
+                      <button type="button" onClick={saveServer} style={{ background: V1.blue, border: 'none', color: 'var(--ap-on-primary)', fontSize: 11, fontWeight: 600, padding: '4px 9px', minHeight: 44, borderRadius: 5, cursor: 'pointer' }}>Save</button>
                     </div>
                   </div>
                 </div>

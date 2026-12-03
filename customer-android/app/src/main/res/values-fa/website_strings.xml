@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="website_loading">وب‌سایت در حال باز شدن است…</string>
+    <string name="website_loading_detail">خانه‌ها، پروژه‌ها و خدمات عطایی پراپرتیز.</string>
+    <string name="website_error_title">اتصال برقرار نشد</string>
+    <string name="website_error_detail">اتصال انترنت خود را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="website_security_title">اتصال تأیید نشد</string>
+    <string name="website_security_detail">اتصال امن برقرار نشد. بعداً دوباره تلاش کنید یا وب‌سایت را در مرورگر باز کنید.</string>
+    <string name="website_retry">تلاش دوباره</string>
+    <string name="website_open_browser">باز کردن وب‌سایت در مرورگر</string>
+</resources>

@@ -7,11 +7,11 @@ export const requiredPublicFiles = [
   'index.html','.htaccess','.user.ini','admin/index.html','customer/index.html',
   'customer-api/index.php','customer-api/paths.php','staff-api/index.php','staff-api/paths.php',
   ...['dashboard','management','callcenter','ceo','sales-leader','sales','finance','marketing','engineering'].map(role => `${role}/index.html`),
-  'api/db.php','api/bootstrap.php','api/get-properties.php','api/get-property.php','api/get-project-units.php',
+  'api/db.php','api/bootstrap.php','api/vault.php','api/vault-policy.php','api/get-properties.php','api/get-property.php','api/get-project-units.php',
   'api/submit-lead.php','api/inquiry-service.php','api/admin/leads.php','api/admin-login.php','api/admin-logout.php','api/admin/csrf.php',
 ];
 export const requiredPrivateFiles = [
-  'website-db.example.php','config.example.php','app/src/App.php','app/src/FirebaseAuth.php',
+  'website-db.example.php','config.example.php','app/src/App.php','app/src/FirebaseAuth.php','app/src/TaskExchange.php','app/src/InventoryRules.php','app/src/DirectSubmission.php','app/src/ProjectDeletion.php',
   'customer/src/Bootstrap.php','customer/src/Http.php','customer/config.example.php',
 ];
 const walk = directory => fs.readdirSync(directory, {withFileTypes:true}).flatMap(entry => entry.isDirectory()

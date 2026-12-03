@@ -239,7 +239,7 @@ export default function ImageUpload({ value, onChange, purpose }: Props) {
               type="button"
               onClick={isElectron ? openNativeDialog : () => inputRef.current?.click()}
               style={{
-                padding: '0.5rem 1.4rem', background: 'var(--ap-primary)', color: 'var(--ap-ink)',
+                padding: '0.5rem 1.4rem', background: 'var(--ap-primary)', color: 'var(--ap-on-primary)',
                 border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600,
               }}
             >

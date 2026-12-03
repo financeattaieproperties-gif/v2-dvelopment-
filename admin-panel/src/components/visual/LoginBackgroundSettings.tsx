@@ -129,7 +129,7 @@ export const LoginBackgroundSettings: React.FC = () => {
           style={{
             padding: '0.55rem 1.15rem',
             background: 'var(--ap-primary)',
-            color: 'var(--ap-ink)',
+            color: 'var(--ap-on-primary)',
             border: 'none',
             borderRadius: 7,
             fontWeight: 600,

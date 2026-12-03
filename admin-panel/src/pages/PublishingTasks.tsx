@@ -89,7 +89,7 @@ const S = {
   btnApprove: {
     padding: '0.5rem 0.95rem',
     background: V1.blue,
-    color: 'var(--ap-ink)',
+    color: 'var(--ap-on-primary)',
     border: 'none',
     borderRadius: 6,
     fontWeight: 600,
@@ -100,7 +100,7 @@ const S = {
   btnPublish: {
     padding: '0.5rem 1rem',
     background: V1.blue,
-    color: V1.ink,
+    color: 'var(--ap-on-primary)',
     border: 'none',
     borderRadius: 6,
     fontWeight: 600,
@@ -199,9 +199,9 @@ export default function PublishingTasks() {
     <div>
       <div style={S.header}>
         <div>
-          <h1 style={S.title}>Website Publishing Tasks (Isolated Submission DB)</h1>
+          <h1 style={S.title}>Publishing tasks</h1>
           <p style={S.subtitle}>
-            Review completed Marketing &amp; Production posts from the isolated 3rd Submission Database and publish approved listings to the Website.
+            Review submitted marketing content and publish approved listings to the website.
           </p>
         </div>
         <button
@@ -225,8 +225,7 @@ export default function PublishingTasks() {
 
       <div style={S.isolationBanner}>
         <div>
-          <strong>Three-Database Isolation Boundary (UDR-003 / UDR-004):</strong> This view reads only from the isolated{' '}
-          <code>Submission Database</code> and writes approved listings into the <code>Website Database</code>. No connection to the Internal Office CRM Database exists.
+          <strong>Review before publishing:</strong> Approve submitted content before publishing it to the public website.
         </div>
         <span
           style={{
@@ -240,7 +239,7 @@ export default function PublishingTasks() {
             whiteSpace: 'nowrap',
           }}
         >
-          Submission DB → Website DB
+          Submitted → Published
         </span>
       </div>
 

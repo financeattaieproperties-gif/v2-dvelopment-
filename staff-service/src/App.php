@@ -6,6 +6,9 @@ require_once __DIR__ . '/FirebaseAuth.php';
 require_once __DIR__ . '/Completion.php';
 require_once __DIR__ . '/LeadPropertyClaims.php';
 require_once __DIR__ . '/CustomerReview.php';
+require_once __DIR__ . '/TaskExchange.php';
+require_once __DIR__ . '/DirectSubmission.php';
+require_once __DIR__ . '/ProjectDeletion.php';
 use PDO;
 use RuntimeException;
 use InvalidArgumentException;
@@ -18,6 +21,9 @@ final class App {
     use Completion;
     use LeadPropertyClaims;
     use CustomerReview;
+    use TaskExchange;
+    use DirectSubmission;
+    use ProjectDeletion;
     private PDO $db;
     private array $config;
     private array $user = [];
@@ -60,7 +66,7 @@ final class App {
             header('Vary: Origin');
             header('Access-Control-Allow-Origin: ' . $requestOrigin);
             header('Access-Control-Allow-Credentials: true');
-            header('Access-Control-Allow-Methods: GET, POST, PATCH, OPTIONS');
+            header('Access-Control-Allow-Methods: GET, POST, PATCH, DELETE, OPTIONS');
             header('Access-Control-Allow-Headers: Content-Type, X-CSRF-Token, Idempotency-Key');
         }
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
@@ -111,7 +117,7 @@ final class App {
         }
         if (!$this->user && !(($route==='session' && $method==='GET') || ($route==='auth/login' && $method==='POST'))) throw new HttpError(401,'Please sign in.');
         if ($method !== 'GET') {
-            if (!in_array($method, ['POST','PATCH'], true)) throw new HttpError(405, 'Method not allowed.');
+            if (!in_array($method, ['POST','PATCH'], true) && !($method==='DELETE' && preg_match('#^inventory/projects/[1-9][0-9]*$#D',$route))) throw new HttpError(405, 'Method not allowed.');
             if (!in_array($_SERVER['HTTP_ORIGIN'] ?? '', $this->allowedOrigins(), true)) throw new HttpError(403, 'Origin is not allowed.');
             if (!hash_equals($_SESSION['csrf'], $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')) throw new HttpError(403, 'Session token expired. Refresh and try again.');
         }
@@ -119,9 +125,12 @@ final class App {
         if ($route === 'auth/login' && $method === 'POST') return $this->login($this->body());
         if (!$this->user) throw new HttpError(401, 'Please sign in.');
         if ($route === 'auth/logout' && $method === 'POST') { $_SESSION=[]; session_destroy(); setcookie(session_name(), '', ['expires'=>1,'path'=>'/','secure'=>session_get_cookie_params()['secure'],'httponly'=>true,'samesite'=>session_get_cookie_params()['samesite'] ?? 'Strict']); return ['success'=>true]; }
+        if ($route==='marketing/direct-submissions' && $method!=='POST') throw new HttpError(405,'Direct submissions require POST.');
+        if (preg_match('#^inventory/projects/[1-9][0-9]*$#D',$route) && $method!=='DELETE') throw new HttpError(405,'Project deletion requires DELETE.');
         $customerReview = $this->customerReviewRoute($route, $method);
         if ($customerReview !== null) return $customerReview;
         if ($method === 'GET') {
+            if (preg_match('#^tasks/(\d+)/enhancement$#D',$route,$m)) return $this->taskEnhancementRead((int)$m[1]);
             if (preg_match('#^files/([a-f0-9]{32})$#D',$route,$m)) $this->downloadPrivate($m[1]);
             if ($route === 'dashboard') return $this->workspace();
             if (preg_match('#^leads/(\d+)$#', $route, $m)) return $this->leadDetails((int)$m[1]);
@@ -131,6 +140,8 @@ final class App {
         }
         $body = $this->body();
         return $this->mutate($route, $body, function () use ($route,$body,$method) {
+            if ($method==='DELETE' && preg_match('#^inventory/projects/([1-9][0-9]*)$#D',$route,$m)) return $this->deleteInventoryProject((int)$m[1],$body);
+            if ($method === 'POST' && preg_match('#^tasks/(\d+)/(progress|attachments)$#D',$route,$m)) return $m[2] === 'progress' ? $this->taskProgress((int)$m[1],$body) : $this->taskAttachment((int)$m[1],$body);
             $module=$this->moduleWrite($route,$body); if ($module!==null) return $module;
             if ($route === 'call-drafts' && $method === 'POST') return $this->createDraft($body);
             if (preg_match('#^leads/(\d+)/submit-entry$#',$route,$m) && $method === 'POST') return $this->submitEntry((int)$m[1],$body);
@@ -145,7 +156,7 @@ final class App {
     }
     private function body(): array {
         if (!str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) throw new HttpError(415, 'JSON is required.');
-        $limit=preg_match('#/v1/(files|uploads)$#',parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH))?11534336:2097152;
+        $limit=preg_match('#/v1/(files|uploads|tasks/[0-9]+/attachments)$#',parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH))?11534336:2097152;
         if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0)>$limit) throw new HttpError(413, 'Request is too large.');
         $raw=file_get_contents('php://input', false, null, 0, $limit+1);
         if (strlen($raw)>$limit) throw new HttpError(413, 'Request is too large.');
@@ -211,6 +222,7 @@ final class App {
         $followups=in_array($view,['overview','leaderboard','followups'],true) ? $this->query($base.$bucketSql." AND (l.customer_name LIKE ? ESCAPE '!' OR l.serial LIKE ? ESCAPE '!') ORDER BY f.completed_at IS NOT NULL, f.scheduled_at,f.id LIMIT 25 OFFSET $offset",[...$bucketParams,$like,$like]) : [];
         $leads=in_array($view,['overview','leaderboard','leads'],true) ? $this->query("SELECT l.* FROM cc_leads l WHERE $access AND (l.customer_name LIKE ? ESCAPE '!' OR l.serial LIKE ? ESCAPE '!' OR l.phone LIKE ? ESCAPE '!') ORDER BY l.id DESC LIMIT 25 OFFSET $offset",[$like,$like,$like]) : [];
         $taskScope=$view==='team' ? ($this->isManager() ? ($this->isGlobalRole() ? '1=1' : 't.branch_id='.$this->requireUserBranchId()) : 't.assigned_by='.$this->uid()) : 't.assignee_id='.$this->uid();
+        if (!$this->isGlobalRole()) $taskScope='('.$taskScope.') AND t.branch_id='.$this->requireUserBranchId().' AND EXISTS (SELECT 1 FROM core_branches task_branch WHERE task_branch.id=t.branch_id AND task_branch.active=1)';
         $tasks=in_array($view,['overview','tasks','team'],true) && $this->hasPermission('core.tasks.read_own') ? $this->query("SELECT t.*,u.name AS assigned_by_name,ua.name AS assignee_name FROM core_management_tasks t JOIN core_users u ON u.id=t.assigned_by LEFT JOIN core_users ua ON ua.id=t.assignee_id WHERE $taskScope AND t.title LIKE ? ESCAPE '!' ORDER BY t.completed_at IS NOT NULL,t.deadline_at,t.id LIMIT 25 OFFSET $offset",[$like]) : [];
         $customers=$view==='customers' ? $this->query("SELECT c.id,c.name,c.phone,COUNT(l.id) AS lead_count,MAX(l.id) AS latest_lead_id FROM cc_customers c JOIN cc_leads l ON l.customer_id=c.id WHERE $access AND (c.name LIKE ? ESCAPE '!' OR c.phone LIKE ? ESCAPE '!') GROUP BY c.id,c.name,c.phone ORDER BY c.id DESC LIMIT 25 OFFSET $offset",[$like,$like]) : [];
         $recentMap=[]; if ($customers) { $ids=array_column($customers,'latest_lead_id'); foreach($this->query('SELECT id,requirements FROM cc_leads WHERE id IN ('.implode(',',array_fill(0,count($ids),'?')).')',$ids) as $row) $recentMap[$row['id']]=$row['requirements']; }
@@ -218,7 +230,8 @@ final class App {
         $counts=$this->one("SELECT SUM(f.completed_at IS NULL AND f.scheduled_at<=?) AS due,SUM(f.completed_at IS NULL AND f.deadline_at<?) AS overtime,SUM(f.completed_at IS NOT NULL AND f.late_seconds>0) AS completedLate FROM cc_followup_tasks f WHERE $mine",[$this->now,$this->now]);
         $counts['due']=(int)$counts['due']-(int)$counts['overtime'];
         $counts['newLeads']=(int)$this->one("SELECT COUNT(*) AS n FROM cc_leads l WHERE $access AND l.status='draft'")['n'];
-        $counts['tasks']=(int)$this->one("SELECT COUNT(*) AS n FROM core_management_tasks WHERE assignee_id=? AND status IN ('todo','in_progress')",[$this->uid()])['n'];
+        $taskCountBranch=$this->isGlobalRole() ? '' : ' AND branch_id='.$this->requireUserBranchId().' AND EXISTS (SELECT 1 FROM core_branches task_branch WHERE task_branch.id=core_management_tasks.branch_id AND task_branch.active=1)';
+        $counts['tasks']=(int)$this->one("SELECT COUNT(*) AS n FROM core_management_tasks WHERE assignee_id=? AND status IN ('todo','in_progress')$taskCountBranch",[$this->uid()])['n'];
         $roles=$this->isManager() ? "('manager','callcenter','sales_leader','sales','marketing_manager','editor','videographer','finance_manager','architect','graphic_designer','visual_designer_3d','ceo')" : "('callcenter','sales','sales_leader')";
         $branchScope=$this->isGlobalRole() ? '' : ' AND branch_id='.$this->requireUserBranchId();
         $assignees=$this->query("SELECT id,name,role,department_code,team_leader_id,branch_id,active FROM core_users WHERE active=1 AND role IN $roles$branchScope ORDER BY name LIMIT 100");
@@ -355,12 +368,12 @@ final class App {
     }
     private function updateTask(int $id,array $body): array {
         $this->permission('core.tasks.read_own');
-        $task=$this->one('SELECT * FROM core_management_tasks WHERE id=? AND assignee_id=? FOR UPDATE',[$id,$this->uid()]);
-        if (!$task) throw new HttpError(404,'Task not found.'); $this->version($task,$body);
+        $task=$this->exchangeTask($id,true);
+        if ((int)$task['assignee_id']!==$this->uid()) throw new HttpError(404,'Task not found.'); $this->version($task,$body);
         if (in_array($task['status'],['completed','cancelled'],true)) throw new HttpError(409,'This task is already completed.');
         if (!in_array($body['status'] ?? '',['in_progress','completed'],true)) throw new InvalidArgumentException('Choose In progress or Completed.');
         if (array_diff(array_keys($body),['version','status'])) throw new InvalidArgumentException('Task assignment fields cannot be changed here.');
-        $this->execute('UPDATE core_management_tasks SET status=?,completed_at=?,version=version+1 WHERE id=?',[$body['status'],$body['status']==='completed' ? $this->now : null,$id]);
+        $this->execute('UPDATE core_management_tasks SET status=?,completed_at=?,progress_percent=?,progress_updated_at=?,progress_updated_by=?,version=version+1 WHERE id=?',[$body['status'],$body['status']==='completed' ? $this->now : null,$body['status']==='completed' ? 100 : (int)$task['progress_percent'],$this->now,$this->user['name'],$id]);
         $this->audit('task.'.$body['status'],$id); return ['success'=>true];
     }
     private function createDepartment(array $body): array {
@@ -429,10 +442,13 @@ final class App {
         $hash=hash('sha256',$route.'|'.json_encode($body));
         $this->db->beginTransaction();
         try {
+            if (preg_match('#^inventory/projects/[1-9][0-9]*$#D',$route)) $this->authorizeProjectDeletion();
+            $this->authorizeTaskMutation($route,$body);
+            if ($route==='marketing/direct-submissions') $this->authorizeDirectSubmission();
             $this->execute('INSERT IGNORE INTO core_idempotency_keys(actor_id,request_key,body_hash,created_at) VALUES (?,?,?,?)',[$this->uid(),$key,$hash,$this->now]);
             $record=$this->one('SELECT body_hash,result_json FROM core_idempotency_keys WHERE actor_id=? AND request_key=? FOR UPDATE',[$this->uid(),$key]);
             if (!hash_equals($record['body_hash'],$hash)) throw new HttpError(409,'Request key was already used for different data.');
-            if ($record['result_json']!==null) { $this->db->commit(); return json_decode($record['result_json'],true,64,JSON_THROW_ON_ERROR); }
+            if ($record['result_json']!==null) { $result=json_decode($record['result_json'],true,64,JSON_THROW_ON_ERROR); if ($route==='marketing/direct-submissions') $this->authorizeDirectSubmission($result); $this->db->commit(); if ($route==='marketing/direct-submissions') $this->flushSubmissionOutbox(); return $result; }
             $result=$operation(); $this->execute('UPDATE core_idempotency_keys SET result_json=? WHERE actor_id=? AND request_key=?',[json_encode($result,JSON_THROW_ON_ERROR),$this->uid(),$key]);
             $this->db->commit(); $this->flushSubmissionOutbox(); return $result;
         } catch (\Throwable $e) { if ($this->db->inTransaction()) $this->db->rollBack(); throw $e; }
@@ -475,7 +491,7 @@ final class App {
     private function publicUser(array $row): array { return ['id'=>(int)$row['id'],'name'=>$row['name'],'role'=>$row['role'],'username'=>$row['username'] ?? '','departmentCode'=>$row['department_code']??null,'teamLeaderId'=>empty($row['team_leader_id'])?null:(int)$row['team_leader_id'],'branchId'=>empty($row['branch_id'])?null:(int)$row['branch_id'],'photoUrl'=>$row['photo_url']??null,'active'=>(bool)($row['active'] ?? 1)]; }
     private function leadDto(array $r): array { return ['property'=>!empty($r['property_kind']) && !empty($r['property_id']) ? ['kind'=>$r['property_kind'],'id'=>(int)$r['property_id']] : null,'projectId'=>empty($r['project_id']) ? null : (int)$r['project_id'],'apartmentId'=>empty($r['apartment_id']) ? null : (int)$r['apartment_id'],'id'=>(int)$r['id'],'serial'=>$r['serial'],'customerId'=>$r['customer_id']===null ? null : (int)$r['customer_id'],'customerName'=>$r['customer_name'],'phone'=>$r['phone'],'requirements'=>$r['requirements'],'status'=>$r['status'],'originAgentId'=>(int)$r['origin_agent_id'],'assigneeId'=>(int)$r['assignee_id'],'callAt'=>Domain::iso($r['call_at']),'source'=>$r['source'],'version'=>(int)$r['version']]; }
     private function followupDto(array $r): array { return ['id'=>(int)$r['id'],'leadId'=>(int)$r['lead_id'],'serial'=>$r['serial'],'customerName'=>$r['customer_name'],'phone'=>$r['phone'],'requirements'=>$r['requirements'],'assigneeId'=>(int)$r['assignee_id'],'scheduledAt'=>Domain::iso($r['scheduled_at']),'completedAt'=>Domain::iso($r['completed_at']),'outcome'=>$r['outcome'] ?? null,'notes'=>$r['notes'],'version'=>(int)$r['version']]; }
-    private function taskDto(array $r): array { return ['id'=>(int)$r['id'],'title'=>$r['title'],'instructions'=>$r['instructions'],'priority'=>$r['priority'],'assigneeId'=>(int)$r['assignee_id'],'assigneeName'=>$r['assignee_name'] ?? null,'assignedBy'=>$r['assigned_by_name'],'deadlineAt'=>Domain::iso($r['deadline_at']),'status'=>$r['status'],'completedAt'=>Domain::iso($r['completed_at']),'version'=>(int)$r['version']]; }
+    private function taskDto(array $r): array { if (!$this->taskBranchActive() || !TaskExchangeRules::canRead($r,$this->user)) throw new HttpError(404,'Task not found.'); return ['id'=>(int)$r['id'],'title'=>$r['title'],'instructions'=>$r['instructions'],'priority'=>$r['priority'],'assigneeId'=>(int)$r['assignee_id'],'assigneeName'=>$r['assignee_name'] ?? null,'assignedBy'=>$r['assigned_by_name'],'assignedById'=>(int)$r['assigned_by'],'enhancement'=>$this->taskEnhancement($r),'deadlineAt'=>Domain::iso($r['deadline_at']),'status'=>$r['status'],'completedAt'=>Domain::iso($r['completed_at']),'version'=>(int)$r['version']]; }
     private function query(string $sql,array $params=[]): array { $s=$this->db->prepare($sql); $s->execute($params); return $s->fetchAll(); }
     private function one(string $sql,array $params=[]): ?array { return $this->query($sql,$params)[0] ?? null; }
     private function execute(string $sql,array $params=[]): void { $s=$this->db->prepare($sql); $s->execute($params); }

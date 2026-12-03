@@ -41,6 +41,48 @@ export function normalizePhone(raw) {
   return `+${number}`;
 }
 
+/** Validate required fields for a new CRM lead inquiry (customer name, phone, inquiry type, and details). */
+export function validateNewLeadEntry({
+  customerName,
+  phone,
+  inquiryType,
+  projectId,
+  requirements,
+}) {
+  const cleanName = String(customerName ?? "").trim();
+  if (!cleanName) {
+    throw new Error("Customer name is required.");
+  }
+  const normalizedPhone = normalizePhone(phone);
+  const cleanType =
+    inquiryType === "project"
+      ? "project"
+      : inquiryType === "general"
+        ? "general"
+        : "";
+  if (!cleanType) {
+    throw new Error("Select whether the inquiry is project-related or general.");
+  }
+  const numericProjectId = projectId ? Number(projectId) : undefined;
+  if (
+    cleanType === "project" &&
+    (!numericProjectId || !Number.isInteger(numericProjectId) || numericProjectId < 1)
+  ) {
+    throw new Error("Select a pre-sale project for a project-related inquiry.");
+  }
+  const cleanRequirements = String(requirements ?? "").trim();
+  if (!cleanRequirements) {
+    throw new Error("Enter the customer inquiry details.");
+  }
+  return {
+    customerName: cleanName,
+    phone: normalizedPhone,
+    inquiryType: cleanType,
+    projectId: cleanType === "project" ? numericProjectId : undefined,
+    requirements: cleanRequirements,
+  };
+}
+
 export function formatDateSuffix(dateInput = new Date().toISOString()) {
   const date = new Date(dateInput);
   if (Number.isNaN(date.getTime())) throw new Error("Invalid date for serial.");

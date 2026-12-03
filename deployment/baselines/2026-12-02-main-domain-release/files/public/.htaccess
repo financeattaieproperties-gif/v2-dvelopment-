@@ -1,0 +1,70 @@
+Options -Indexes +FollowSymLinks
+DirectoryIndex index.html index.php
+RewriteEngine On
+
+AddType application/javascript .js .mjs
+AddType text/css .css
+AddType font/woff2 .woff2
+AddType font/woff .woff
+AddType image/svg+xml .svg
+
+<IfModule mod_php.c>
+  php_value upload_max_filesize 500M
+  php_value post_max_size 512M
+  php_value memory_limit 256M
+</IfModule>
+<IfModule mod_php8.c>
+  php_value upload_max_filesize 500M
+  php_value post_max_size 512M
+  php_value memory_limit 256M
+</IfModule>
+<IfModule lsapi_module>
+  php_value upload_max_filesize 500M
+  php_value post_max_size 512M
+  php_value memory_limit 256M
+</IfModule>
+
+# Block direct HTTP access to SQL files, bootstrap, and database config files
+<FilesMatch "^(db\.php|db\.example\.php|bootstrap\.php|\.user\.ini|.*\.sql|.*\.migrated)$">
+  Require all denied
+</FilesMatch>
+
+# Dynamic XML Sitemap (includes all live properties, projects, and agents)
+RewriteRule ^sitemap\.xml$ /sitemap.php [L]
+
+# Serve existing files and directories directly
+RewriteRule ^uploads/vault(?:/|$) - [F,L,NC]
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Do not rewrite missing /api/* endpoints to HTML
+RewriteRule ^api/ - [L]
+
+# V2 staff API and dashboard routing
+RewriteRule ^customer-api/v1(?:/.*)?$ /customer-api/index.php [L]
+RewriteRule ^customer(?:/.*)?$ /customer/index.html [L]
+RewriteRule ^staff-api/v1(?:/.*)?$ /staff-api/index.php [L]
+RewriteRule ^dashboard(?:/.*)?$ /dashboard/index.html [L]
+RewriteRule ^management(?:/.*)?$ /management/index.html [L]
+RewriteRule ^callcenter(?:/.*)?$ /callcenter/index.html [L]
+RewriteRule ^ceo(?:/.*)?$ /ceo/index.html [L]
+RewriteRule ^sales-leader(?:/.*)?$ /sales-leader/index.html [L]
+RewriteRule ^sales(?:/.*)?$ /sales/index.html [L]
+RewriteRule ^finance(?:/.*)?$ /finance/index.html [L]
+RewriteRule ^marketing(?:/.*)?$ /marketing/index.html [L]
+RewriteRule ^engineering(?:/.*)?$ /engineering/index.html [L]
+
+# Admin CRM SPA fallback — routes under /admin/* serve /admin/index.html
+RewriteRule ^admin(?:/.*)?$ /admin/index.html [L]
+
+# Block direct HTTP access to private applicant files
+RewriteRule ^uploads/private_applications/ - [F,L]
+
+# Dynamic SEO & OpenGraph pre-rendering for Property, Project, Agent, and Career detail pages
+RewriteRule ^(properties|projects|agents|careers)/[0-9]+/?$ /seo.php [L]
+
+# Public Website SPA fallback — all other routes serve /index.html
+RewriteRule ^ /index.html [L]
+
+

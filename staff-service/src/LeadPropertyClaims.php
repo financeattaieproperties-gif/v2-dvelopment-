@@ -15,8 +15,10 @@ trait LeadPropertyClaims {
             if (!$unit) throw new HttpError(404,'Property not found.');
             $projectId=(int)$unit['project_id'];$apartmentId=$id;
         } else $projectId=$id;
-        $project=$this->one('SELECT id,branch_id FROM inv_projects WHERE id=?',[$projectId]);
+        // Match deletion's project-then-unit lock order; references below have no FK.
+        $project=$this->one('SELECT id,branch_id FROM inv_projects WHERE id=? FOR UPDATE',[$projectId]);
         if (!$project) throw new HttpError(404,'Property not found.');
+        if ($kind==='unit' && !$this->one('SELECT id FROM inv_apartments WHERE id=? AND project_id=? FOR UPDATE',[$id,$projectId])) throw new HttpError(404,'Property not found.');
         if (isset($body['projectId']) && (int)$body['projectId']!==$projectId) throw new \InvalidArgumentException('Unit belongs to another project.');
         if (isset($body['apartmentId']) && (int)$body['apartmentId']!==$apartmentId) throw new \InvalidArgumentException('Property selection is inconsistent.');
         $branch=(int)($this->user['branch_id'] ?? 0);

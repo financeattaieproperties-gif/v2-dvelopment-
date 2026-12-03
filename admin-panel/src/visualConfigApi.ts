@@ -1,108 +1,63 @@
-import type { VisualConfig, ExplorerProject, LandingHeroConfig } from '../../shared/visual-config';
+import type { VisualConfig, LandingHeroConfig } from '../../shared/visual-config';
 
 const STORAGE_KEY = 'attaie_visual_config_draft';
 const BASE_URL = import.meta.env.VITE_API_URL
   ? import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '') + '/visual-config'
   : '/visual-config';
 
+function rememberDraft(config: VisualConfig): void {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); }
+  catch { /* The server response remains authoritative when local storage is unavailable. */ }
+}
+
+async function confirmedResponse(response: Response): Promise<{ revision?: string }> {
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(data?.error || `HTTP ${response.status}`);
+  if (!data || typeof data !== 'object') throw new Error('The server returned an invalid visual configuration response.');
+  return data;
+}
+
 export const visualConfigApi = {
   /**
    * Loads the current draft (or published) visual configuration.
    */
   async getConfig(): Promise<VisualConfig> {
-    try {
-      const res = await fetch(`${BASE_URL}/admin.php`, {
-        credentials: 'include',
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.projects) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-          return data;
-        }
-      }
-    } catch {
-      // Endpoint may not be reachable in some dev environments; use storage fallback
-    }
-
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        // Fallback below
-      }
-    }
-
-    // Default seed
-    const { DEFAULT_VISUAL_CONFIG } = await import('../../src/lib/defaultVisualConfig');
-    return DEFAULT_VISUAL_CONFIG;
+    const response = await fetch(`${BASE_URL}/admin.php`, { credentials: 'include' });
+    const data = await confirmedResponse(response) as VisualConfig;
+    if (!data.projects || typeof data.projects !== 'object') throw new Error('The server returned an invalid visual configuration.');
+    rememberDraft(data);
+    return data;
   },
 
   /**
    * Saves changes to draft visual configuration.
    */
   async saveDraft(config: VisualConfig): Promise<{ success: boolean; revision: string }> {
-    const updated = {
-      ...config,
-      updatedAt: new Date().toISOString(),
-      revision: `rev_${Date.now()}`,
-    };
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-
-    try {
-      const res = await fetch(`${BASE_URL}/admin.php`, {
-        method: 'PUT',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updated),
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || `HTTP ${res.status}`);
-      }
-
-      const data = await res.json();
-      return { success: true, revision: data.revision || updated.revision };
-    } catch {
-      // In local dev without PHP server running, local persistence succeeds
-      return { success: true, revision: updated.revision };
-    }
+    const updated = { ...config, updatedAt: new Date().toISOString(), revision: `rev_${Date.now()}` };
+    // Preserve the user's local draft even if the server rejects the save.
+    rememberDraft(updated);
+    const response = await fetch(`${BASE_URL}/admin.php`, {
+      method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updated),
+    });
+    const data = await confirmedResponse(response);
+    return { success: true, revision: data.revision || updated.revision };
   },
 
   /**
    * Publishes the current draft to the public site.
    */
   async publish(config: VisualConfig): Promise<{ success: boolean; revision: string }> {
-    const published = {
-      ...config,
-      updatedAt: new Date().toISOString(),
-      revision: `pub_${Date.now()}`,
-    };
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(published));
-    sessionStorage.setItem('attaie_visual_preview_config', JSON.stringify(published));
-
-    try {
-      const res = await fetch(`${BASE_URL}/admin.php`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(published),
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || `HTTP ${res.status}`);
-      }
-
-      const data = await res.json();
-      return { success: true, revision: data.revision || published.revision };
-    } catch {
-      return { success: true, revision: published.revision };
-    }
+    const published = { ...config, updatedAt: new Date().toISOString(), revision: `pub_${Date.now()}` };
+    const response = await fetch(`${BASE_URL}/admin.php`, {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(published),
+    });
+    const data = await confirmedResponse(response);
+    rememberDraft(published);
+    try { sessionStorage.setItem('attaie_visual_preview_config', JSON.stringify(published)); }
+    catch { /* Publishing already succeeded; local preview storage is optional. */ }
+    return { success: true, revision: data.revision || published.revision };
   },
 
   /**

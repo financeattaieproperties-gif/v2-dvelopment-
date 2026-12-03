@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { CircleCheck, ClipboardList, Clock3, FilePenLine, Layers3, Upload } from 'lucide-react';
 import { readUpload } from './readUpload';
 import type {
   EngineeringDeliverable,
@@ -171,6 +172,7 @@ export function EngineeringWorkspace({
   const kpiCards = [
     {
       label: t('Assigned'),
+      icon: ClipboardList,
       value: assignedCount,
       delta: `${new Set(visibleDeliverables.map((item) => item.projectId)).size} ${t('linked')}`,
       deltaBg: 'var(--ap-canvas)',
@@ -179,6 +181,7 @@ export function EngineeringWorkspace({
     },
     {
       label: t('Pending CEO review'),
+      icon: Clock3,
       value: pendingReviewCount,
       delta: t('In queue'),
       deltaBg: 'var(--ap-primary-soft)',
@@ -187,6 +190,7 @@ export function EngineeringWorkspace({
     },
     {
       label: t('Approved'),
+      icon: CircleCheck,
       value: approvedCount,
       delta: assignedCount > 0 ? `${Math.round((approvedCount / assignedCount) * 100)}% ${t('of assigned')}` : t('No assigned work'),
       deltaBg: approvedCount > 0 ? 'var(--ap-positive-soft)' : 'var(--ap-canvas)',
@@ -195,6 +199,7 @@ export function EngineeringWorkspace({
     },
     {
       label: t('Revision requested'),
+      icon: FilePenLine,
       value: revisionCount,
       delta: revisionCount > 0 ? t('Action needed') : t('Clear'),
       deltaBg: revisionCount > 0 ? '#FEF2F2' : 'var(--ap-canvas)',
@@ -236,7 +241,8 @@ export function EngineeringWorkspace({
           >
             {t('Engineering and design')} • {canReview ? t('Deliverable Review') : `Role: ${actorRole.replace(/_/g, ' ')}`}
           </p>
-          <h2 style={{ color: 'var(--ap-ink)', fontSize: 20, fontWeight: 600, marginTop: 4 }}>
+          <h2 className="staff-section-title" style={{ color: 'var(--ap-ink)', fontSize: 20, fontWeight: 600, marginTop: 4 }}>
+            <Layers3 size={22} aria-hidden="true" />
             {t('Project deliverables')}
           </h2>
         </div>
@@ -280,7 +286,8 @@ export function EngineeringWorkspace({
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>
+              <span className="staff-inline-label" style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>
+                <kpi.icon size={18} aria-hidden="true" />
                 {kpi.label}
               </span>
               <span
@@ -386,9 +393,9 @@ export function EngineeringWorkspace({
               type="submit"
               className="button"
               data-testid="submit-deliverable-version-btn"
-              style={{ background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: '1px solid var(--ap-primary)', borderRadius: 8, padding: '8px 16px', fontWeight: 600 }}
+              style={{ background: 'var(--ap-primary)', color: 'var(--ap-on-primary, #FFFFFF)', border: '1px solid var(--ap-primary)', borderRadius: 8, padding: '8px 16px', fontWeight: 600 }}
             >
-              {t('Submit Version to Manager Review')}
+              <Upload size={17} aria-hidden="true" />{t('Submit Version to Manager Review')}
             </button>
           </div>
         </form>
@@ -439,7 +446,9 @@ export function EngineeringWorkspace({
                     key={key}
                     type="button"
                     onClick={() => setStatusFilter(key)}
+                    aria-pressed={active}
                     style={{
+                      display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44,
                       background: active ? 'var(--ap-primary-soft)' : '#FFFFFF',
                       color: active ? 'var(--ap-primary)' : 'var(--ap-muted)',
                       border: active ? '1px solid var(--ap-primary)' : '1px solid var(--ap-border)',
@@ -449,7 +458,7 @@ export function EngineeringWorkspace({
                       fontWeight: 600,
                     }}
                   >
-                    {label}
+                    {key === 'approved' ? <CircleCheck size={15} aria-hidden="true" /> : key === 'revision_requested' ? <FilePenLine size={15} aria-hidden="true" /> : key === 'submitted' ? <Clock3 size={15} aria-hidden="true" /> : <ClipboardList size={15} aria-hidden="true" />}{label}
                   </button>
                 );
               })}

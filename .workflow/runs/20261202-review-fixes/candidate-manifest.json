@@ -1,0 +1,567 @@
+{
+  "frozenAt": "2026-12-02T09:44:01.558Z",
+  "baselineCommit": "089c78707d084bad02e7ab9acf1aa03f384bd29b",
+  "candidateSha256": "073e8e54ea81df6c91deb8eab59c47d6064d5a2c217cce5c477cdc2dd858cefa",
+  "files": [
+    {
+      "file": "apps/staff/src/api.ts",
+      "sha256": "95d1ceb123718096f94822f45dbea0781c487b17a80ccefa4578d825251011ca"
+    },
+    {
+      "file": "apps/staff/src/architectural.css",
+      "sha256": "fde0cdddaff58bb7728bab9084b7b889d57575735e0f6871a82cfc66dd1f64de"
+    },
+    {
+      "file": "apps/staff/src/assets/logo.png",
+      "sha256": "d127f017df964f4b730e51b58e9ff506d32183833da2d0f17a19214eb3ff97ea"
+    },
+    {
+      "file": "apps/staff/src/auth/biometric.ts",
+      "sha256": "b73f8f882641e128f7f3f5d81867b243b3e19d2ab3d60dbdce950417ca7690d2"
+    },
+    {
+      "file": "apps/staff/src/auth/firebase.mjs",
+      "sha256": "200d9cbed33ab3ab14d9164cbad204ed4ab80afae5bf7bd19f52d3077df2e705"
+    },
+    {
+      "file": "apps/staff/src/callcenter-theme.css",
+      "sha256": "b5c9358f202f6b4be0cb276e1e0c35a95e541c912296d095fbf7a82ba978dd25"
+    },
+    {
+      "file": "apps/staff/src/components/AgentConversionChart.tsx",
+      "sha256": "45ce6ddc8619f2180bb70cf3d2377b56099278417a58b967307bda3c853c84d3"
+    },
+    {
+      "file": "apps/staff/src/components/AgreementVerification.tsx",
+      "sha256": "6db64ad3f3daf0fbf684852e8f0f8a0143a1e2e2db4b97cd2c504c94c05dc98b"
+    },
+    {
+      "file": "apps/staff/src/components/AttaieLogoEntrance.tsx",
+      "sha256": "9c44ba2a1074d04b84f9cd848e60231b2273654a48de83d98742beb4bf96c119"
+    },
+    {
+      "file": "apps/staff/src/components/CrmRecordsWorkspace.tsx",
+      "sha256": "32dc14edcb5a8eba9056b9fd7d79041417b8b47091cc5ba819ea6db178dff012"
+    },
+    {
+      "file": "apps/staff/src/components/CustomerReviewWorkspace.tsx",
+      "sha256": "706090523eb72b648386ee3c23568115063b03a3db5e4a072ea9ecdc676787fa"
+    },
+    {
+      "file": "apps/staff/src/components/DepartmentRosterStrip.tsx",
+      "sha256": "5c10727d86c92719f2284a3e215a39a89dcadea3533e911510e92f41148ab94b"
+    },
+    {
+      "file": "apps/staff/src/components/DigitalVault.tsx",
+      "sha256": "afdffe9a2937a6418be98ff94030de8f55687159d2b1ae52314dc7cb9a0cd426"
+    },
+    {
+      "file": "apps/staff/src/components/EngineeringWorkspace.tsx",
+      "sha256": "77a39ad91b27c3428823a7756e48ddd7dbfa1b77e37f96f7435a01dc0519f558"
+    },
+    {
+      "file": "apps/staff/src/components/FinanceWorkspace.tsx",
+      "sha256": "873cd880a391e1d1fb7eca85c0b030cb2117364b22b0b2bc19e791acb8292f09"
+    },
+    {
+      "file": "apps/staff/src/components/GoogleWorkspaceIntegration.tsx",
+      "sha256": "4b85e9144d23c5f940ac35a79337f966bd6c2699922ff421501cab554942c856"
+    },
+    {
+      "file": "apps/staff/src/components/HrContractsWorkspace.tsx",
+      "sha256": "58ca2d260ddbd268aec1af43e021c36cb6e8e37d26207fad775320448a5cea95"
+    },
+    {
+      "file": "apps/staff/src/components/HrProjectPreparation.tsx",
+      "sha256": "d157290c9f04798cd7701e96149b50882eac0255a5fbe683dee1792fe85e35d6"
+    },
+    {
+      "file": "apps/staff/src/components/LeadConversionFunnelChart.tsx",
+      "sha256": "c0fcc32c1fa4c64b3d0a23a196f0c12fe29d9cbadf7acf87f785352e9499ce7a"
+    },
+    {
+      "file": "apps/staff/src/components/MarketingWorkspace.tsx",
+      "sha256": "4e3abb998ef75647a1c6b3af67c6ecc53bde6066c03207d3b53efc358f851d56"
+    },
+    {
+      "file": "apps/staff/src/components/MobileWorkspaceNavigation.tsx",
+      "sha256": "096eddf3ce2ed1a36ab55e4bb88c3bf887981fba049fbaf780bef185584828b7"
+    },
+    {
+      "file": "apps/staff/src/components/OverviewAnalyticsStrip.tsx",
+      "sha256": "8b55251c15ea2a5eb2799f28af09df16ff3fbffe110403484919b17b10afb754"
+    },
+    {
+      "file": "apps/staff/src/components/OverviewWorkspace.tsx",
+      "sha256": "cf8e6438fce8b51f92813fb921c6fd62576d3c6591eab66ee26e02de92a229d5"
+    },
+    {
+      "file": "apps/staff/src/components/ProfileWorkspace.tsx",
+      "sha256": "c94f42c44934c57f6b621f088bf0ea285f285a40c742f2d334e2efad18ad1e91"
+    },
+    {
+      "file": "apps/staff/src/components/ProjectInventoryWizard.css",
+      "sha256": "1e22875fbf8f158d7fd44e3d8ba965404decbadc3f8c6cec33b357f52dd3e1b3"
+    },
+    {
+      "file": "apps/staff/src/components/ProjectInventoryWizard.tsx",
+      "sha256": "d7be72060d751294de7c5409a348947af56fe77d0a39341294012fa41fc33922"
+    },
+    {
+      "file": "apps/staff/src/components/ProjectOccupancyChart.tsx",
+      "sha256": "aad3d167ec2e2e62831399c14af2efbb2e72d82b424b8a4e4efce75098804e2b"
+    },
+    {
+      "file": "apps/staff/src/components/SalesMobileCards.tsx",
+      "sha256": "5b5fe400ec782638075d148fe93581e75eae32e28ce8be37a0fcf687016f0434"
+    },
+    {
+      "file": "apps/staff/src/components/StaffAdminModals.tsx",
+      "sha256": "fcbda2669bfea9fa076ee08da7fa6b18d2c2ace6854c3099f50c7555f5229c56"
+    },
+    {
+      "file": "apps/staff/src/components/StaffLeadModals.tsx",
+      "sha256": "701ebe1b2ef8aee78a6a1fcfacf916f5f0fd0ffe73954dd074f9a1743656ecae"
+    },
+    {
+      "file": "apps/staff/src/components/StaffLoginView.tsx",
+      "sha256": "c311132f12174501fa6e7f04ae6d9b8ff85587a2fe6882b45d800c23d518be5d"
+    },
+    {
+      "file": "apps/staff/src/components/StaffPhotoUpload.tsx",
+      "sha256": "462bef15ef82eaa044212f2678ef869edbaf0603c687297f21f49065b5a40238"
+    },
+    {
+      "file": "apps/staff/src/components/StaffUiPrimitives.tsx",
+      "sha256": "f9e71181604a9e6e6c4e19ab42cac3de59d6c5206f78ca461c0be7c4860279f7"
+    },
+    {
+      "file": "apps/staff/src/components/WeeklyLeaderboardPage.tsx",
+      "sha256": "7a8f6e04fa5b4bd09aa81c62962577957dbfd1b68f64fcffec0dd44a12eb1943"
+    },
+    {
+      "file": "apps/staff/src/components/WorkspaceTaskRow.tsx",
+      "sha256": "877806d438e7616003d7d1781678a29533a9763503bd8a5abdf7b539bd00afd0"
+    },
+    {
+      "file": "apps/staff/src/components/readUpload.ts",
+      "sha256": "891ee278476ef36792a780c654ef967327330ec7d57dbf40ebedf3c10daff520"
+    },
+    {
+      "file": "apps/staff/src/components/staff-documents.css",
+      "sha256": "a25884e53b511d31304b53c09509f0b23753d48d31461c7961fd8553dd3647c1"
+    },
+    {
+      "file": "apps/staff/src/components/ui/circle-menu.tsx",
+      "sha256": "b3b8b380daedb5492a8609b0a1d294794710800456e7e082f9b23add20b511f6"
+    },
+    {
+      "file": "apps/staff/src/components/ui/date-range-picker.tsx",
+      "sha256": "4cc9fca4f553d5f8faa2c74f068f4ea411e7100724ca60345c424e0185ece9e4"
+    },
+    {
+      "file": "apps/staff/src/components/ui/loaders-liquid-progress.tsx",
+      "sha256": "1b628ae3372a6bcde739cc0cc606d0578b3dc7e4ad03df4f2249e8cf8807913b"
+    },
+    {
+      "file": "apps/staff/src/devAnnotate.ts",
+      "sha256": "4f2d8b1f0ea8140019e956f216d78fc0d3b95da2c8e1e7d545256ad0f0aa1a14"
+    },
+    {
+      "file": "apps/staff/src/env.d.ts",
+      "sha256": "86bad47f2243b503a4dfc854ccf2d99a4ca3a561a047b2e688f74d43e23efc18"
+    },
+    {
+      "file": "apps/staff/src/financeMetrics.ts",
+      "sha256": "69f8907c1f179d00802655db7fad10bc8f033b4cb188a58d77c874e173bedf17"
+    },
+    {
+      "file": "apps/staff/src/hooks/useBatteryStatus.ts",
+      "sha256": "65c39970343836500e89279954def2698a185fa8d183fd5be5e387219a170d75"
+    },
+    {
+      "file": "apps/staff/src/hooks/useLeadNotifications.ts",
+      "sha256": "961594f8f2096f0acd68b7833a38e6c3106b4556d8aa9202c39fe84e4b4f05c1"
+    },
+    {
+      "file": "apps/staff/src/hooks/useLowBatteryWarning.ts",
+      "sha256": "293b216d638b74c52476ac0eb7e2b8c90d098a54000f5e142820105facf5f135"
+    },
+    {
+      "file": "apps/staff/src/hooks/useOnlineStatus.ts",
+      "sha256": "d75b84e66ee169b113fa6b16327f154d51b1f42697952a2080895c27ad5f9a8a"
+    },
+    {
+      "file": "apps/staff/src/hooks/usePWAInstall.ts",
+      "sha256": "499c2f43440f67b66e82cd97fb92274aabc41aff1c7764c00f736f04664ea010"
+    },
+    {
+      "file": "apps/staff/src/i18n/en.json",
+      "sha256": "8465663ecb71e3d5fdb9712c59f9736d4f5bb13508accb1642866d84892d2fb3"
+    },
+    {
+      "file": "apps/staff/src/i18n/fa.json",
+      "sha256": "63476a4618f7bf2c0ac6fafc9d5c36191b4fa13485c1e852009b6071b6d03faa"
+    },
+    {
+      "file": "apps/staff/src/main.tsx",
+      "sha256": "6d5d748170274e44ee95d8f619553f7cb6bccb08a41c750309f1e869233d6b30"
+    },
+    {
+      "file": "apps/staff/src/preview.ts",
+      "sha256": "463968c89fa4c0f0a8f9f1329bfc8b60076f10ba6c81085e057f7a44b11734b6"
+    },
+    {
+      "file": "apps/staff/src/pwa/leadNotificationService.ts",
+      "sha256": "eeaede126a087371b2c2978c25e29f266b3244980932d28fb8dc09a3e08b6115"
+    },
+    {
+      "file": "apps/staff/src/pwa/register.ts",
+      "sha256": "d3e6d17d14e1bc5df8377919f3a9843bbef01dda6af06840a4f96592ff5282e0"
+    },
+    {
+      "file": "apps/staff/src/staffConfig.ts",
+      "sha256": "e8ccfebdbec8bb376998e10b76090c0a4157aa140fe8554028338358dd3536f5"
+    },
+    {
+      "file": "apps/staff/src/styles.css",
+      "sha256": "8520ff4ebeb8a244484c518ab3b7ce5168205fa65643949bcd0af0a8595dd9c9"
+    },
+    {
+      "file": "apps/staff/src/taskEnhancements.ts",
+      "sha256": "45d49607add8fa3d1cddf9fe5ccbe33809c39553f68a7e41d3b7279343e8fa6e"
+    },
+    {
+      "file": "deployment/CURRENT-BASELINE.json",
+      "sha256": "2e8c7b19d60b666558d0898d11f222080cace4ec3bae3fb5227318abd17244fe"
+    },
+    {
+      "file": "deployment/baselines/2026-12-02-review-fixes-r2/manifest.json",
+      "sha256": "44bdec52fec4c0a0f52d83210e097698f9d9cedee86d090d52fa9430dca2df08"
+    },
+    {
+      "file": "docs/api/staff-task-exchange.md",
+      "sha256": "c572aaddd84e421a701471076c7e5e2afe9de152c635e0f5f3bf5f0afff6841b"
+    },
+    {
+      "file": "docs/deployment/compatibility.md",
+      "sha256": "205df87e993944a738dc75bf750aaf3558494c7d42485885ed41680254ca2045"
+    },
+    {
+      "file": "packages/staff-contracts/__tests__/panels-and-roles.test.ts",
+      "sha256": "c5e84cefa3fb4ad3b28ebc1415f4990ea6b00915c7ad352fdc09aa2a5532f4c4"
+    },
+    {
+      "file": "packages/staff-contracts/__tests__/seo-environment.test.ts",
+      "sha256": "afc6db8f9a98eee6881ca63b8090868473bb199df62d3926edb2c7aadead64cc"
+    },
+    {
+      "file": "packages/staff-contracts/__tests__/workflow.test.ts",
+      "sha256": "4e783cdaa8a78ff81b348be3b87d94372be6fe714a295ed6e7b94a0fb44209ee"
+    },
+    {
+      "file": "packages/staff-contracts/branch-policy.mjs",
+      "sha256": "919fc6b1fdb64ec0183e6d5bb8eba1770e28aab688f513a8038cdb3013a967e3"
+    },
+    {
+      "file": "packages/staff-contracts/documents.mjs",
+      "sha256": "a3fef8bfe641fc2863381388b30ce585181da4cf51a70b5d6b2be2c0f4d85cef"
+    },
+    {
+      "file": "packages/staff-contracts/inventory.mjs",
+      "sha256": "bb7109df78509eab80cc29ca8ae8dea85e0c3db0b79b11fde700ac8ab6716e5f"
+    },
+    {
+      "file": "packages/staff-contracts/observed-metrics.mjs",
+      "sha256": "518519a444ba89156d44ffd02b49afdd6301fd107ac8e65ed4f72aff999f6a37"
+    },
+    {
+      "file": "packages/staff-contracts/offline-cache.mjs",
+      "sha256": "fea492b9f7dbee01dd39d1b10e567d9610fbae0f40c773677f9269e007cc1a54"
+    },
+    {
+      "file": "packages/staff-contracts/role-preference.mjs",
+      "sha256": "0c23af221db11c53a2c6a5ea5396ac7426fa87954a73ef225fd177f5c35833f2"
+    },
+    {
+      "file": "packages/staff-contracts/types.ts",
+      "sha256": "039226bdc0cd49c637f03365d43181a16e163360c4bde43c33140f4d899664ce"
+    },
+    {
+      "file": "packages/staff-contracts/workflow.mjs",
+      "sha256": "63c0d34a1e9f828a9ccab27ce528f02b1f7225dfbad4809ad8d3f64b1d1a5cbf"
+    },
+    {
+      "file": "public/.user.ini",
+      "sha256": "04bb6b06e01c9c01bbea59126bdcfa592077d344689bb46145613626e7a647a6"
+    },
+    {
+      "file": "public/api/vault-policy.php",
+      "sha256": "255baf9d08a519b009443e0970a23a1167ed22d11347d849b7c7a6f20a394a7d"
+    },
+    {
+      "file": "public/api/vault.php",
+      "sha256": "36094bb48c7af4f428b5943bedd5643e1455d3282bdd0579f2acd40c994442e8"
+    },
+    {
+      "file": "scripts/manual-staging-contract.mjs",
+      "sha256": "07310d8ef0c72f7391b4d5583266455045c6f4d998c2caf1c43ace285b8f7a01"
+    },
+    {
+      "file": "scripts/package-dashboard-completion.mjs",
+      "sha256": "80ba99f8631c260ec7b49eee0d91a4538eee4bc12ec59078c7a809d71fcec38f"
+    },
+    {
+      "file": "shared/DigitalVault.tsx",
+      "sha256": "55fd2a001fa8b78e127e26b9ac25bfb38fd3b2bc12a055d6f6ea51a01db27d63"
+    },
+    {
+      "file": "shared/alabaster-dashboard.css",
+      "sha256": "af42a520e9b9dc663e5ae7af01356a7f9dff13f905a7432bb933a6891f63fb9e"
+    },
+    {
+      "file": "shared/googleCalendarSyncService.ts",
+      "sha256": "d399cead9be2cdbc27a8beff1b656526c77322163417687a03df0e4e915b840e"
+    },
+    {
+      "file": "shared/googleSheetsExportService.ts",
+      "sha256": "8de4b061bd9cfbf87b552c20eb261edfce448c5c53954b0bc45de50b28386e15"
+    },
+    {
+      "file": "shared/googleWorkspaceAuth.ts",
+      "sha256": "5659b8b7ea8518475ffb2f1707955e7a7aa8abd8999f9e8bd582436b949a2ae9"
+    },
+    {
+      "file": "shared/googleWorkspaceCore.ts",
+      "sha256": "ed499640d8f7f93c0de08616b408621eb6e549b84d8c57d21dfbde936900e706"
+    },
+    {
+      "file": "shared/visual-config.ts",
+      "sha256": "d449c830fac8883c28f2dec9e60707b627f72abccf2aa4d17b57bf0663105833"
+    },
+    {
+      "file": "staff-service/database/120-task-exchange-duplex.sql",
+      "sha256": "f1755f93f59997af0a164343c39021a5a9da58168ecd8e3be69b4e0a9f6efe07"
+    },
+    {
+      "file": "staff-service/src/App.php",
+      "sha256": "aeaa45b69b4f44977ef1a9fee739674ba159f2532243fdda091a7f7e7d50df70"
+    },
+    {
+      "file": "staff-service/src/Completion.php",
+      "sha256": "94364911ae6b5bf9ad9d45e2ecee4062b888d9ea43270489f2908834954074b1"
+    },
+    {
+      "file": "staff-service/src/CompletionRules.php",
+      "sha256": "042f33fa64e05bd7e45bf4f4d5dc7e2e36ffe4209f941bb18240dbc75b0a351d"
+    },
+    {
+      "file": "staff-service/src/CustomerReview.php",
+      "sha256": "da50892a28d65fee812121acbf4eeed594b64f687740ee1062e5bdee6f1693cb"
+    },
+    {
+      "file": "staff-service/src/Domain.php",
+      "sha256": "5be1754338d43f3142f8a03c750515b0bcd53c641601af8138e02f818e5f6f94"
+    },
+    {
+      "file": "staff-service/src/FirebaseAuth.php",
+      "sha256": "046ebb78407b3a766cf26c3e55d009d28bf8158bc68479eeef809312c9896530"
+    },
+    {
+      "file": "staff-service/src/InventoryRules.php",
+      "sha256": "0a07493713de0a7836a9bdbb70c78928dc91c96a2563ead1b4cec4a7e9844595"
+    },
+    {
+      "file": "staff-service/src/LeadPropertyClaims.php",
+      "sha256": "52dc1156fb78c5d8f30bda21c86094d443735b6c7ce45c00e4103d9731b917f2"
+    },
+    {
+      "file": "staff-service/src/TaskExchange.php",
+      "sha256": "175901d787e5475dfa254db100f510e0fa80c814ac0b83eaa6d1ec12adbf917b"
+    },
+    {
+      "file": "staff-service/tests/task-exchange-database.php",
+      "sha256": "8a7e0748866eb4f7fa6d5dcbcb9f75e811894202ea29465850bc2e74e1d6d98c"
+    },
+    {
+      "file": "staff-service/tests/task-exchange-http-fixture.php",
+      "sha256": "dae924e0d3a58557dfc048dc2a7556b48b1a60b2c9257b56841bf60a145c8b8e"
+    },
+    {
+      "file": "staff-service/tests/task-exchange-http.mjs",
+      "sha256": "171b7260eb9e6538ce26fba5a5e2cb1ffdba33b62a39965ace552a01554ab927"
+    },
+    {
+      "file": "staff-service/tests/task-exchange-rules.php",
+      "sha256": "69d288884418459469283f7c1860fe13ea638fc4dbfe3aacbcb2b7050974534b"
+    },
+    {
+      "file": "tests/deployment/manual-staging-contract.test.mjs",
+      "sha256": "9e898f96ed522280bc86e95527722cc9fc402ccf0f2e479a56a270dd3f2c1561"
+    },
+    {
+      "file": "tests/deployment/website-package-schema.php",
+      "sha256": "82f128cef43c73e96bca55ebfa3dd654a74540314381f737ff10b5f29216d1ad"
+    },
+    {
+      "file": "tests/staff/browser/all-panels-roles.mjs",
+      "sha256": "a057b4cd4e8a3dd0ad3cbc1b8c9de8558ee1ecbca4b2dcbdb75b96b2d0c0e3d5"
+    },
+    {
+      "file": "tests/staff/browser/callcenter-theme.mjs",
+      "sha256": "46d23f24ffdac77e9bc309f640570c3ca9b929b5c92b43930c4265dbe6772f29"
+    },
+    {
+      "file": "tests/staff/browser/completion-ui.mjs",
+      "sha256": "a5c8e7ebef48cf7c4ea80dbe539662dc7376ddde317cfdf050a6028d58e0643c"
+    },
+    {
+      "file": "tests/staff/browser/mobile-workspace-navigation.mjs",
+      "sha256": "4c9d0e8248f1ea98a4cc440a44b22097db00259ebfe37bc56efa300e2657010d"
+    },
+    {
+      "file": "tests/staff/browser/production-login.mjs",
+      "sha256": "dfdb713c36251f714e55aa7c1ba21dfea10fa58bc08384a2ae367edd921b58d2"
+    },
+    {
+      "file": "tests/staff/browser/retry-entry.mjs",
+      "sha256": "13b3dafa29df1639813ec781c04d1048a51f946d8b3beac951fe668baec7f069"
+    },
+    {
+      "file": "tests/staff/browser/review-fixes.fixture.tsx",
+      "sha256": "d57f589b44b2d49cbf252e8a8e28236c89f15d1e9381ba8a8c38afc7d491c5af"
+    },
+    {
+      "file": "tests/staff/browser/review-fixes.mjs",
+      "sha256": "aa3f3992ba8bbe2b805cad410ddf5c79b0c39a98f380b003a4d74ce4e7a14af4"
+    },
+    {
+      "file": "tests/staff/browser/server-workflow.mjs",
+      "sha256": "05e5012f4d6084747f1adcfaa08d74b0df0913c002170d2b625b6d68ff6c771c"
+    },
+    {
+      "file": "tests/staff/browser/workflow.mjs",
+      "sha256": "4d6dbbe21fefd5d358c8bc0144e08bc0a86cdc26e78e14e304e3befeb861f9fa"
+    },
+    {
+      "file": "tests/staff/domain/component-handler-harness.mjs",
+      "sha256": "0cf3c229099fa036c37e1a0141913b7f14968f008965a9af6d7c6ce7cb8d931a"
+    },
+    {
+      "file": "tests/staff/domain/conversion-rate-chart.test.mjs",
+      "sha256": "efc4d4f2042480b8d2bec997066c51c24d9c3f7563bcb5829ed9249647aef204"
+    },
+    {
+      "file": "tests/staff/domain/deployment-locator.test.mjs",
+      "sha256": "f4b9d720f2e5b6c578947d9373512452aa4a4e043f0f9e4526a1ebe851543f65"
+    },
+    {
+      "file": "tests/staff/domain/digital-vault-permissions.test.mjs",
+      "sha256": "efdceb28a9f51a414e23c733c87f3555d3fb6ad3db1367473a523c7718599eec"
+    },
+    {
+      "file": "tests/staff/domain/finance-tracker.test.mjs",
+      "sha256": "86f158fa2194099d61c039ab310470434734d3b8e81d8d6d05ae3665a58bfb1b"
+    },
+    {
+      "file": "tests/staff/domain/firebase-api.test.mjs",
+      "sha256": "2f3293e034a1f63b0857c65e27b5a7211c23dc00aafda2c19819630c6587e37e"
+    },
+    {
+      "file": "tests/staff/domain/firebase-client.test.mjs",
+      "sha256": "aa62c606608affec252c7f81b2c36656225b04299fda095935924b69322de02d"
+    },
+    {
+      "file": "tests/staff/domain/inventory-wizard.test.mjs",
+      "sha256": "743311d3e262cbcfb035f0b06a36dee6e4c7bab656f7502f4bc5c1694f1f5321"
+    },
+    {
+      "file": "tests/staff/domain/lead-conversion-funnel.test.mjs",
+      "sha256": "c8242a902660cd2fa20ab72d43c610cba4fd44fba52b81593808ee014ce192d8"
+    },
+    {
+      "file": "tests/staff/domain/lead-notifications.test.mjs",
+      "sha256": "d89077c2aec5bf8a20db5fe2a7067e5a9db65d1648049ad4f6b02b032e297f34"
+    },
+    {
+      "file": "tests/staff/domain/login-styles.test.mjs",
+      "sha256": "946cbe79edd181fb9fcfb1b8aacf3c72969d8febf03f27c74b721686ca01f2ae"
+    },
+    {
+      "file": "tests/staff/domain/logo-playback.test.mjs",
+      "sha256": "e93189a22266782800350a087eee7079edbf2ae774a4e4963934abc87308e074"
+    },
+    {
+      "file": "tests/staff/domain/master-workflow.test.mjs",
+      "sha256": "4d9318540376e3ff2b0ee9615db6ed57ba63a18a5a39c1de96cdf17bc81dd434"
+    },
+    {
+      "file": "tests/staff/domain/new-lead-validation.test.mjs",
+      "sha256": "9bc71b53227b9ece4bbfc38d869e27110989eb948036882d0ecb549bcc17f4b2"
+    },
+    {
+      "file": "tests/staff/domain/observed-metrics.test.mjs",
+      "sha256": "d073d7d833735f6d8dbc9e0b06d11dc9338c2dd335eee052dde4a707620da49e"
+    },
+    {
+      "file": "tests/staff/domain/offline-cache.test.mjs",
+      "sha256": "a4be66952efdb73d8c256adedc158a90ed69f30cc3397147eaa19641505a55b6"
+    },
+    {
+      "file": "tests/staff/domain/preview-client.test.mjs",
+      "sha256": "f6f1bc0a8b154b8a16241b6e93821edd41d8361be335e5b04ec9e1c40b1cd0ec"
+    },
+    {
+      "file": "tests/staff/domain/role-branch-model.test.mjs",
+      "sha256": "53b654401d20b0ef2ad0d4e6a7858c000f15d8cbf70d179abdb1203744c9e05e"
+    },
+    {
+      "file": "tests/staff/domain/role-preference.test.mjs",
+      "sha256": "391cb597788be8d10d0515d46b669190a13fa2dd2ba7b6d1fd885e0c06a436eb"
+    },
+    {
+      "file": "tests/staff/domain/sales-worker-context.test.mjs",
+      "sha256": "13d97d696fca66d74caff05ad68f53898629cfe0dadb67e219579c0c94d19739"
+    },
+    {
+      "file": "tests/staff/domain/schema.test.mjs",
+      "sha256": "3612194de0ace413cce77dd1c8f60fff9dd43c77048de6a8145f9ddd6d90620d"
+    },
+    {
+      "file": "tests/staff/domain/task-enhancements.test.mjs",
+      "sha256": "887d695748b3778d90446168d88a71160ccfdaa8a8ed3376338db66e7ee2ab8c"
+    },
+    {
+      "file": "tests/staff/domain/unslop-workspaces.test.mjs",
+      "sha256": "e6c8e494945b3ad30631495c12d5d610bcdb81cf4a75f30a2cf0e319d19fc69c"
+    },
+    {
+      "file": "tests/staff/domain/workflow.test.mjs",
+      "sha256": "27efd8274f784d46d3e57e1951a261a39502471328a656816d3fe40ee1a68ff3"
+    },
+    {
+      "file": "tests/vault/browser.fixture.tsx",
+      "sha256": "a911536482448a5a4f0cfa5710bb540dda85f8ee2593e04fb909fad7df069c0c"
+    },
+    {
+      "file": "tests/vault/browser.mjs",
+      "sha256": "ec03f4d3da162df2f50ec736b65184ccc6707e45df6b52b33c36066dfcbfa5cc"
+    },
+    {
+      "file": "tests/vault/electron.mjs",
+      "sha256": "0ef337185b4c964f921022f870267e5f1e1b899b566f4ee7f666e99c6e4c8f3e"
+    },
+    {
+      "file": "tests/vault/fixture.php",
+      "sha256": "cb056c0a0c3b7d0f2cb0289383b13d7bc19dde9138f47706ebb7f46600ac14d8"
+    },
+    {
+      "file": "tests/vault/http.mjs",
+      "sha256": "11b55ee5518c2c7b74de886765ae510ee05b050de4e19cae6b844b988cc6ab28"
+    },
+    {
+      "file": "tests/vault/policy.php",
+      "sha256": "6596ca53fa1fe7edc6f88110a63ff913df51d491281ce2ba62b71aa7164a9112"
+    }
+  ]
+}

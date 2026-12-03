@@ -366,7 +366,7 @@ export default function Overview() {
   const kpis = [
     {
       id: 'props',
-      label: 'Portfolio Units',
+      label: 'Properties',
       subtitle: 'Recorded properties',
       value: properties.length,
       delta: `${availableProps} available`,
@@ -391,10 +391,10 @@ export default function Overview() {
     },
     {
       id: 'projects',
-      label: 'Master Projects',
-      subtitle: 'Tower Developments',
+      label: 'Projects',
+      subtitle: 'Active developments',
       value: activeProjects,
-      delta: `${projects.length} Total Masterplans`,
+      delta: `${projects.length} projects in total`,
       tone: V1.blue,
       toneBg: V1.blueSoft,
       toneBorder: 'var(--admin-info-border)',
@@ -411,7 +411,7 @@ export default function Overview() {
     },
     {
       id: 'leads',
-      label: 'Active Pipeline',
+      label: 'Customer inquiries',
       subtitle: 'Recorded inquiries',
       value: leads.length,
       delta: `${leads.filter((l) => l.stage === 'new' || !l.stage).length} new inquiries`,
@@ -432,8 +432,8 @@ export default function Overview() {
     },
     {
       id: 'visits',
-      label: 'VIP Site Tours',
-      subtitle: 'On-Site Client Inspections',
+      label: 'Site visits',
+      subtitle: 'Customer visit requests',
       value: visits.length,
       delta: `${pendingVisits} Confirmed & Pending`,
       tone: V1.green,
@@ -457,7 +457,7 @@ export default function Overview() {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '50vh', flexDirection: 'column', gap: 12 }}>
         <div style={{ width: 36, height: 36, border: `3px solid ${V1.border}`, borderTopColor: V1.blue, borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-        <p style={{ color: V1.slate, fontSize: '0.86rem', fontWeight: 600 }}>Syncing Attaie Executive Console…</p>
+        <p style={{ color: V1.slate, fontSize: '0.86rem', fontWeight: 600 }}>Loading website overview…</p>
         <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
       </div>
     );
@@ -492,7 +492,7 @@ export default function Overview() {
                 alignItems: 'center',
                 gap: 5,
                 background: V1.blue,
-                color: 'var(--ap-ink)',
+                color: 'var(--ap-on-primary)',
                 fontSize: '0.68rem',
                 fontWeight: 800,
                 letterSpacing: '0.08em',
@@ -502,7 +502,7 @@ export default function Overview() {
               }}
             >
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: V1.green, display: 'inline-block' }} />
-              Executive Command
+              Website Admin
             </span>
             <span style={{ fontSize: '0.78rem', color: V1.slate, fontWeight: 500 }}>
               Kabul UTC+04:30 · Attaie Enterprise CRM
@@ -510,10 +510,10 @@ export default function Overview() {
           </div>
 
           <h1 style={{ fontSize: '1.55rem', fontWeight: 800, color: V1.ink, margin: 0, letterSpacing: '-0.02em' }}>
-            Portfolio Cockpit &amp; Pipeline Engine
+            Website overview
           </h1>
           <p style={{ fontSize: '0.84rem', color: V1.slate, margin: '0.25rem 0 0' }}>
-            Real-time inventory occupancy, buyer lead velocity, and omnichannel conversion attribution.
+            Current properties, customer inquiries, site visits, and submitted listings.
           </p>
         </div>
 
@@ -537,7 +537,7 @@ export default function Overview() {
               transition: 'all 0.15s ease',
             }}
           >
-            <span>Triage Leads</span>
+            <span>Review inquiries</span>
             <span style={{ padding: '0.1rem 0.4rem', borderRadius: 4, background: V1.slateSoft, fontSize: '0.74rem', fontWeight: 700 }}>
               {leads.length}
             </span>
@@ -549,7 +549,7 @@ export default function Overview() {
             style={{
               padding: '0.52rem 1.15rem',
               background: V1.blue,
-              color: 'var(--ap-ink)',
+              color: 'var(--ap-on-primary)',
               border: `1px solid ${V1.blue}`,
               borderRadius: 7,
               fontWeight: 700,
@@ -837,7 +837,7 @@ export default function Overview() {
                       height: 32,
                       borderRadius: 6,
                       background: V1.blue,
-                      color: 'var(--ap-ink)',
+                      color: 'var(--ap-on-primary)',
                       fontSize: '0.74rem',
                       fontWeight: 800,
                       display: 'flex',

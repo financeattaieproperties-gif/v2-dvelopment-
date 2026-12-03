@@ -54,7 +54,14 @@ interface DigitalVaultProps {
   sessionKey?: string;
   requestHeaders?: (method: string) => Record<string, string> | Promise<Record<string, string>>;
   transport?: (url: string, options: RequestInit) => Promise<Response>;
+  canDelete?: boolean;
 }
+
+export function canDeleteVaultItems(role?: string | null): boolean {
+  return role === 'ceo';
+}
+
+export const MAX_VAULT_FILE_BYTES = 500 * 1024 * 1024;
 
 const previewTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf', 'video/mp4', 'video/webm']);
 
@@ -63,6 +70,7 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
   sessionKey,
   requestHeaders,
   transport = fetch,
+  canDelete = false,
 }) => {
   const [currentFolderId, setCurrentFolderId] = useState<number | null>(null);
   const [breadcrumbs, setBreadcrumbs] = useState<Breadcrumb[]>([]);
@@ -235,6 +243,9 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
     try {
       for (let i = 0; i < selectedFiles.length; i++) {
         const file = selectedFiles[i];
+        if (file.size > MAX_VAULT_FILE_BYTES) {
+          throw new Error(`"${file.name}" exceeds the 500 MB upload limit.`);
+        }
         setUploadProgressText(`Uploading (${i + 1}/${selectedFiles.length}): ${file.name}`);
 
         const formData = new FormData();
@@ -261,6 +272,10 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
   };
 
   const handleDelete = async (type: 'folder' | 'file', id: number, name: string) => {
+    if (!canDelete) {
+      notify('Only CEO can delete vault folders and files.', 'error');
+      return;
+    }
     const target = type === 'folder' ? `folder "${name}" and everything inside it` : `file "${name}"`;
     if (!window.confirm(`Are you sure you want to delete ${target}?`)) return;
 
@@ -367,7 +382,7 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
             </span>
           </div>
           <p style={{ fontSize: '13px', color: 'var(--ap-muted, #64748B)', margin: '4px 0 0 0' }}>
-            Shared organization drive for documents, images, and videos. Files can be up to 20 MB.
+            Shared organization drive for documents, images, and videos. Files can be up to 500 MB.
           </p>
         </div>
 
@@ -599,19 +614,21 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      title="Delete folder"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete('folder', f.id, f.name);
-                      }}
-                      style={{ background: 'none', border: 'none', color: 'var(--ap-muted, #94A3B8)', cursor: 'pointer', padding: '4px', borderRadius: '4px' }}
-                      onMouseOver={(e) => (e.currentTarget.style.color = '#DC2626')}
-                      onMouseOut={(e) => (e.currentTarget.style.color = 'var(--ap-muted, #94A3B8)')}
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    {canDelete && (
+                      <button
+                        type="button"
+                        title="Delete folder"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete('folder', f.id, f.name);
+                        }}
+                        style={{ background: 'none', border: 'none', color: 'var(--ap-muted, #94A3B8)', cursor: 'pointer', padding: '4px', borderRadius: '4px' }}
+                        onMouseOver={(e) => (e.currentTarget.style.color = '#DC2626')}
+                        onMouseOut={(e) => (e.currentTarget.style.color = 'var(--ap-muted, #94A3B8)')}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -738,23 +755,25 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                               <Download size={13} />
                             </button>
 
-                            <button
-                              type="button"
-                              onClick={() => handleDelete('file', file.id, file.original_name)}
-                              title="Delete file"
-                              style={{
-                                padding: '5px 8px',
-                                borderRadius: '6px',
-                                background: '#FEE2E2',
-                                color: '#DC2626',
-                                border: 'none',
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                              }}
-                            >
-                              <Trash2 size={13} />
-                            </button>
+                            {canDelete && (
+                              <button
+                                type="button"
+                                onClick={() => handleDelete('file', file.id, file.original_name)}
+                                title="Delete file"
+                                style={{
+                                  padding: '5px 8px',
+                                  borderRadius: '6px',
+                                  background: '#FEE2E2',
+                                  color: '#DC2626',
+                                  border: 'none',
+                                  cursor: 'pointer',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                }}
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>

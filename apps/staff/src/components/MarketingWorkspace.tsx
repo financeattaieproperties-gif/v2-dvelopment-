@@ -1,6 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Camera, CircleCheck, Film, Inbox, Send, Video } from 'lucide-react';
 import { readUpload } from './readUpload';
 import type {
+  DirectMarketingSubmissionInput,
   MarketingProductionEntry,
   Role,
   StaffUser,
@@ -18,6 +20,7 @@ export interface MarketingWorkspaceProps {
     address: string;
     propertyType: 'Villa' | 'Block' | 'Building' | 'Apartment';
   }) => Promise<unknown>;
+  onDirectSubmit?: (payload: DirectMarketingSubmissionInput, key: string) => Promise<unknown>;
   onAdvanceEntry: (
     entryId: number,
     action:
@@ -94,6 +97,7 @@ export function MarketingWorkspace({
   onUpload,
   onCreateEntry,
   onAdvanceEntry,
+  onDirectSubmit,
   onNotice,
   onError,
   t = (s: string) => s,
@@ -105,6 +109,7 @@ export function MarketingWorkspace({
   >('Villa');
   const [stageFilter, setStageFilter] = useState<'all' | MarketingProductionEntry['stage']>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [directOpen, setDirectOpen] = useState(false);
 
   // Editor "Mark Posted" drawer state
   const [postingEntryId, setPostingEntryId] = useState<number | null>(null);
@@ -114,6 +119,8 @@ export function MarketingWorkspace({
     'Facebook' | 'YouTube' | 'Instagram'
   >('Instagram');
   const [postPhotos, setPostPhotos] = useState<string[]>([]);
+  const [postingUploadBusy, setPostingUploadBusy] = useState(false);
+  const [postingBusy, setPostingBusy] = useState(false);
 
   // Manager / Marketing Manager "Schedule Filming" inline state per entry
   const [filmingDrafts, setFilmingDrafts] = useState<
@@ -189,6 +196,8 @@ export function MarketingWorkspace({
   };
 
   const handleCompletePosted = async (entryId: number) => {
+    if (!isEditor || postingBusy || postingUploadBusy) return;
+    setPostingBusy(true);
     try {
       await onAdvanceEntry(entryId, 'mark_posted', {
         version: entries.find(e => e.id === entryId)?.version,
@@ -203,7 +212,7 @@ export function MarketingWorkspace({
       );
     } catch (err) {
       onError((err as Error).message);
-    }
+    } finally { setPostingBusy(false); }
   };
 
   const radius = 44;
@@ -213,6 +222,7 @@ export function MarketingWorkspace({
   const kpiCards = [
     {
       label: t('Submitted'),
+      icon: Inbox,
       value: submittedCount,
       delta: `${entries.length} ${t('total')}`,
       deltaBg: 'var(--ap-canvas)',
@@ -221,6 +231,7 @@ export function MarketingWorkspace({
     },
     {
       label: t('Filming scheduled'),
+      icon: Video,
       value: filmingScheduledCount,
       delta: `${entries.filter((e) => e.stage === 'filming_completed').length} ${t('filmed')}`,
       deltaBg: 'var(--ap-primary-soft)',
@@ -229,6 +240,7 @@ export function MarketingWorkspace({
     },
     {
       label: t('Editing scheduled'),
+      icon: Film,
       value: editingScheduledCount,
       delta: `${entries.filter((e) => e.stage === 'ready_for_post').length} ${t('ready')}`,
       deltaBg: 'var(--ap-primary-soft)',
@@ -237,6 +249,7 @@ export function MarketingWorkspace({
     },
     {
       label: t('Sent for publishing'),
+      icon: Send,
       value: postedCount,
       delta: `${submissions.length} ${t('submissions')}`,
       deltaBg: postedCount > 0 ? 'var(--ap-positive-soft)' : 'var(--ap-canvas)',
@@ -278,11 +291,13 @@ export function MarketingWorkspace({
           >
             {t('Marketing and media')}
           </p>
-          <h2 style={{ color: 'var(--ap-ink)', fontSize: 20, fontWeight: 600, marginTop: 4 }}>
+          <h2 className="staff-section-title" style={{ color: 'var(--ap-ink)', fontSize: 20, fontWeight: 600, marginTop: 4 }}>
+            <Camera size={22} aria-hidden="true" />
             {t('Production pipeline')}
           </h2>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {isEditor && onDirectSubmit && <button type="button" className="button" data-testid="open-direct-submission-btn" aria-expanded={directOpen} onClick={() => setDirectOpen(value => !value)}><Send size={17} aria-hidden="true" />{t('Direct website submission')}</button>}
           <span
             style={{
               background: 'var(--ap-primary-soft)',
@@ -314,6 +329,8 @@ export function MarketingWorkspace({
         </div>
       </div>
 
+      {directOpen && isEditor && onDirectSubmit && <DirectWebsiteSubmissionForm actorRole={actorRole} onSubmit={onDirectSubmit} onUpload={onUpload} onNotice={onNotice} onError={onError} t={t} onCancel={() => setDirectOpen(false)} />}
+
       <p className="metric-snapshot-note">{t('Current records; historical snapshots are not available')}</p>
       {/* 4 KPI Cards */}
       <div
@@ -338,7 +355,8 @@ export function MarketingWorkspace({
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>
+              <span className="staff-inline-label" style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>
+                <kpi.icon size={18} aria-hidden="true" />
                 {kpi.label}
               </span>
               <span
@@ -398,7 +416,7 @@ export function MarketingWorkspace({
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Haji Mirwais"
+                  placeholder={t('Customer name')}
                   style={{ border: '1px solid var(--ap-border)', borderRadius: 8, background: '#FFFFFF', color: 'var(--ap-ink)' }}
                 />
               </div>
@@ -408,7 +426,7 @@ export function MarketingWorkspace({
                   required
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Street 10, Wazir Akbar Khan, Kabul"
+                  placeholder={t('Property Address')}
                   style={{ border: '1px solid var(--ap-border)', borderRadius: 8, background: '#FFFFFF', color: 'var(--ap-ink)' }}
                 />
               </div>
@@ -438,14 +456,14 @@ export function MarketingWorkspace({
               data-testid="submit-marketing-property-btn"
               style={{
                 background: 'var(--ap-primary)',
-                color: 'var(--ap-ink)',
+                color: 'var(--ap-on-primary, #FFFFFF)',
                 border: '1px solid var(--ap-primary)',
                 borderRadius: 8,
                 padding: '9px 16px',
                 fontWeight: 600,
               }}
             >
-              {t('Submit Property to Marketing Queue')}
+              <Send size={17} aria-hidden="true" />{t('Submit Property to Marketing Queue')}
             </button>
           </div>
         </form>
@@ -618,7 +636,9 @@ export function MarketingWorkspace({
                   key={key}
                   type="button"
                   onClick={() => setStageFilter(key)}
+                  aria-pressed={active}
                   style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44,
                     background: active ? 'var(--ap-primary-soft)' : '#FFFFFF',
                     color: active ? 'var(--ap-primary)' : 'var(--ap-muted)',
                     border: active ? '1px solid var(--ap-primary)' : '1px solid var(--ap-border)',
@@ -628,7 +648,7 @@ export function MarketingWorkspace({
                     fontWeight: 600,
                   }}
                 >
-                  {label}
+                  {key === 'filming_scheduled' ? <Video size={15} aria-hidden="true" /> : key === 'editing_scheduled' ? <Film size={15} aria-hidden="true" /> : key === 'posted' || key === 'ready_for_post' ? <Send size={15} aria-hidden="true" /> : <Inbox size={15} aria-hidden="true" />}{label}
                 </button>
               );
             })}
@@ -889,8 +909,8 @@ export function MarketingWorkspace({
                           type="button"
                           className="button"
                           data-testid={`open-mark-posted-btn-${entry.id}`}
-                          style={{ background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: '1px solid var(--ap-primary)', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 600 }}
-                          onClick={() => { setPostingEntryId(entry.id); setPostSerial(''); setPostNote(''); setPostPhotos([]); }}
+                          style={{ background: 'var(--ap-primary)', color: 'var(--ap-on-primary, #FFFFFF)', border: '1px solid var(--ap-primary)', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 600 }}
+                          onClick={() => { setPostingEntryId(entry.id); setPostSerial(''); setPostNote(''); setPostPhotos([]); setPostingUploadBusy(false); }}
                         >
                           {t('Complete & Mark Posted')}
                         </button>
@@ -958,118 +978,7 @@ export function MarketingWorkspace({
                 </button>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 16 }}>
-                <div className="field">
-                  <label style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Post Serial Number (Format: AP - 1765)')}</label>
-                  <input
-                    value={postSerial}
-                    onChange={(e) => setPostSerial(e.target.value)}
-                    placeholder="AP - 1766"
-                    style={{ border: '1px solid var(--ap-border)', borderRadius: 8, padding: '8px 10px', color: 'var(--ap-ink)' }}
-                  />
-                </div>
-
-                <div className="field">
-                  <label style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Social Platform')}</label>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-                    {(['Facebook', 'YouTube', 'Instagram'] as const).map((plat) => {
-                      const active = postPlatform === plat;
-                      return (
-                        <button
-                          key={plat}
-                          type="button"
-                          onClick={() => setPostPlatform(plat)}
-                          style={{
-                            background: active ? 'var(--ap-primary-soft)' : '#FFFFFF',
-                            color: active ? 'var(--ap-primary)' : 'var(--ap-muted)',
-                            border: active ? '1px solid var(--ap-primary)' : '1px solid var(--ap-border)',
-                            borderRadius: 8,
-                            padding: '8px 10px',
-                            fontSize: 12,
-                            fontWeight: 600,
-                          }}
-                        >
-                          {plat}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="field">
-                  <label style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Property Information Note (Pasted for Admin Website Publishing)')}</label>
-                  <textarea
-                    rows={3}
-                    value={postNote}
-                    onChange={(e) => setPostNote(e.target.value)}
-                    style={{ border: '1px solid var(--ap-border)', borderRadius: 8, padding: '8px 10px', color: 'var(--ap-ink)' }}
-                  />
-                </div>
-
-                <div className="field">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <label style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Five Property Photos (Exactly 5 Required)')}</label>
-                    <small style={{ color: postPhotos.length === 5 ? 'var(--ap-positive)' : 'var(--ap-muted)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
-                      {postPhotos.length} / 5 {t('photos uploaded')}
-                    </small>
-                  </div>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    multiple
-                    aria-label="Five property photos"
-                    onChange={async e => {
-                      const files = Array.from(e.target.files || []);
-                      setPostPhotos([]);
-                      if (files.length !== 5) { onError('Select exactly five property photos.'); return; }
-                      try { const urls = []; for (const file of files) { const uploaded = await onUpload(await readUpload(file), file.name, 'marketing_photo'); urls.push(uploaded.url); } setPostPhotos(urls); }
-                      catch (error) { onError((error as Error).message); }
-                    }}
-                    style={{ marginTop: 4 }}
-                  />
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(5, 1fr)',
-                      gap: 8,
-                      marginTop: 10,
-                    }}
-                  >
-                    {[0, 1, 2, 3, 4].map((slot) => {
-                      const url = postPhotos[slot];
-                      return (
-                        <div
-                          key={slot}
-                          style={{
-                            aspectRatio: '1 / 1',
-                            borderRadius: 8,
-                            border: url ? '1px solid var(--ap-positive)' : '1px dashed var(--ap-border)',
-                            background: url ? 'var(--ap-positive-soft)' : 'var(--ap-canvas)',
-                            overflow: 'hidden',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: 12,
-                            color: 'var(--ap-muted)',
-                            fontWeight: 600,
-                            fontVariantNumeric: 'tabular-nums',
-                          }}
-                        >
-                          {url ? (
-                            <img
-                              src={url}
-                              alt={`Property upload ${slot + 1}`}
-                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                            />
-                          ) : (
-                            `#${slot + 1}`
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
+              <MarketingPostFields postSerial={postSerial} setPostSerial={setPostSerial} postNote={postNote} setPostNote={setPostNote} postPlatform={postPlatform} setPostPlatform={setPostPlatform} postPhotos={postPhotos} setPostPhotos={setPostPhotos} onUpload={onUpload} onError={onError} t={t} disabled={postingBusy} onBusyChange={setPostingUploadBusy} />
             </div>
 
             <div
@@ -1100,7 +1009,7 @@ export function MarketingWorkspace({
               <button
                 type="button"
                 className="button"
-                disabled={postPhotos.length !== 5 || !postSerial.trim() || !postNote.trim()}
+                disabled={postingBusy || postingUploadBusy || postPhotos.length !== 5 || !postSerial.trim() || !postNote.trim()}
                 data-testid="confirm-mark-posted-btn"
                 onClick={() => handleCompletePosted(postingEntryId)}
                 style={{
@@ -1124,6 +1033,195 @@ export function MarketingWorkspace({
         <SubmissionsStatusView submissions={submissions} t={t} />
       </div>
     </section>
+  );
+}
+
+
+export function DirectWebsiteSubmissionForm({ actorRole, onSubmit, onUpload, onNotice, onError, onCancel, t = value => value }: {
+  actorRole: Role;
+  onSubmit: (payload: DirectMarketingSubmissionInput, key: string) => Promise<unknown>;
+  onUpload: MarketingWorkspaceProps['onUpload'];
+  onNotice: (message: string) => void; onError: (message: string) => void;
+  onCancel?: () => void; t?: (value: string) => string;
+}) {
+  const id = useId();
+  const [details, setDetails] = useState({ customerName: '', address: '', propertyType: 'Villa' as DirectMarketingSubmissionInput['propertyType'] });
+  const [postSerial, setPostSerial] = useState('');
+  const [postNote, setPostNote] = useState('');
+  const [postPlatform, setPostPlatform] = useState<DirectMarketingSubmissionInput['platform'] | ''>('');
+  const [postPhotos, setPostPhotos] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [photosBusy, setPhotosBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const saving = useRef(false);
+  const uploading = useRef(false);
+  const current = useRef(true);
+  const scope = useRef(0);
+  const requestKey = useRef({ body: '', key: crypto.randomUUID() });
+  useEffect(() => { current.current = true; scope.current++; return () => { current.current = false; scope.current++; }; }, [actorRole]);
+  if (actorRole !== 'editor') return null;
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (saving.current || uploading.current || actorRole !== 'editor') return;
+    setError(''); setNotice('');
+    const payload = { ...details, customerName: details.customerName.trim(), address: details.address.trim(), serialNumber: postSerial.trim(), propertyInfoNote: postNote.trim(), photos: postPhotos, platform: postPlatform };
+    if (!payload.customerName || !payload.address || !payload.serialNumber || !payload.propertyInfoNote || payload.photos.length !== 5 || !payload.platform) {
+      setError(t('Complete the post details, choose a submission channel, and upload exactly five photos.'));
+      return;
+    }
+    const body = JSON.stringify(payload);
+    if (requestKey.current.body !== body) requestKey.current = { body, key: crypto.randomUUID() };
+    const revision = scope.current;
+    saving.current = true; setBusy(true);
+    try {
+      await onSubmit(payload as DirectMarketingSubmissionInput, requestKey.current.key);
+      if (!current.current || scope.current !== revision) return;
+      setDetails({ customerName: '', address: '', propertyType: 'Villa' });
+      setPostSerial(''); setPostNote(''); setPostPlatform(''); setPostPhotos([]);
+      const success = t('Post sent to Website Admin for review.');
+      setNotice(success); onNotice(success);
+      requestKey.current = { body: '', key: crypto.randomUUID() };
+    } catch (err) {
+      if (!current.current || scope.current !== revision) return;
+      const message = err instanceof Error ? t(err.message) : t('Could not submit this post.');
+      setError(message); onError(message);
+    } finally { saving.current = false; if (current.current && scope.current === revision) setBusy(false); }
+  };
+  return <form onSubmit={submit} data-testid="direct-website-submission-form" aria-busy={busy || photosBusy} style={{ background: '#FFFFFF', border: '1px solid var(--ap-border)', borderRadius: 10, padding: 16, marginTop: 16 }}>
+    <h3 className="staff-section-title"><Send size={19} aria-hidden="true" />{t('Direct website submission')}</h3>
+    <p className="form-note">{t('Send a finished post directly to the Website Admin review queue. The filming and editing workflow remains available below.')}</p>
+    <fieldset disabled={busy || photosBusy} style={{ border: 0, padding: 0, margin: 0 }}>
+      <div className="form-grid">
+        <div className="field"><label htmlFor={`${id}-owner`}>{t('Customer / Owner Name')}</label><input id={`${id}-owner`} name="customerName" required maxLength={160} value={details.customerName} onChange={event => setDetails({ ...details, customerName: event.currentTarget.value })} /></div>
+        <div className="field"><label htmlFor={`${id}-address`}>{t('Property Address')}</label><input id={`${id}-address`} name="address" required maxLength={255} value={details.address} onChange={event => setDetails({ ...details, address: event.currentTarget.value })} /></div>
+        <div className="field"><label htmlFor={`${id}-type`}>{t('Property Type')}</label><select id={`${id}-type`} name="propertyType" value={details.propertyType} onChange={event => setDetails({ ...details, propertyType: event.currentTarget.value as DirectMarketingSubmissionInput['propertyType'] })}>{(['Villa', 'Block', 'Building', 'Apartment'] as const).map(type => <option key={type} value={type}>{t(type)}</option>)}</select></div>
+      </div>
+      <MarketingPostFields postSerial={postSerial} setPostSerial={setPostSerial} postNote={postNote} setPostNote={setPostNote} postPlatform={postPlatform} setPostPlatform={setPostPlatform} postPhotos={postPhotos} setPostPhotos={setPostPhotos} onUpload={onUpload} onError={message => { setError(message); onError(message); }} t={t} direct disabled={busy} onBusyChange={value => { uploading.current = value; setPhotosBusy(value); }} />
+    </fieldset>
+    {error && <p className="form-error" role="alert">{error}</p>}
+    {notice && <p className="form-note" role="status" aria-live="polite">{notice}</p>}
+    <div className="modal-actions">
+      {onCancel && <button type="button" className="button secondary" onClick={onCancel} disabled={busy || photosBusy}>{t('Cancel')}</button>}
+      <button type="submit" className="button" disabled={busy || photosBusy} data-testid="submit-direct-post-btn"><Send size={16} aria-hidden="true" />{t(busy ? 'Sending…' : photosBusy ? 'Uploading photos…' : 'Send to Website Admin')}</button>
+    </div>
+  </form>;
+}
+
+export function MarketingPhotoFields({ photos, onChange, onUpload, onError, t, disabled = false, onBusyChange }: {
+  photos: string[]; onChange: (urls: string[]) => void; onUpload: MarketingWorkspaceProps['onUpload'];
+  onError: (message: string) => void; t: (value: string) => string; disabled?: boolean; onBusyChange?: (busy: boolean) => void;
+}) {
+  const id = useId();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const operation = useRef(0);
+  const pending = useRef(false);
+  useEffect(() => () => { operation.current++; }, []);
+  return <div className="field">
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+      <label htmlFor={id} style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Five Property Photos (Exactly 5 Required)')}</label>
+      <small role="status" aria-live="polite" style={{ color: photos.length === 5 ? 'var(--ap-positive)' : 'var(--ap-muted)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{photos.length} / 5 {t('photos uploaded')}</small>
+    </div>
+    <input id={id} name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label={t('Five property photos')} aria-describedby={error ? `${id}-error` : undefined} disabled={disabled || busy} onChange={async event => {
+      if (pending.current || disabled) return;
+      const files = Array.from(event.currentTarget.files || []);
+      setError(''); onChange([]);
+      const reject = (message: string) => { setError(t(message)); onError(t(message)); };
+      if (files.length !== 5) { reject('Select exactly five property photos.'); return; }
+      if (files.some(file => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024)) { reject('Choose JPG, PNG or WebP photos up to 5 MB each.'); return; }
+      const revision = ++operation.current;
+      pending.current = true; setBusy(true); onBusyChange?.(true);
+      try {
+        const urls: string[] = [];
+        for (const file of files) {
+          if (operation.current !== revision) return;
+          const data = await readUpload(file);
+          if (operation.current !== revision) return;
+          const uploaded = await onUpload(data, file.name, 'marketing_photo');
+          if (operation.current !== revision) return;
+          urls.push(uploaded.url);
+        }
+        onChange(urls);
+      } catch (err) {
+        if (operation.current === revision) reject(err instanceof Error ? err.message : 'Could not upload property photos.');
+      } finally {
+        pending.current = false;
+        if (operation.current === revision) { setBusy(false); onBusyChange?.(false); }
+      }
+    }} />
+    {error && <small id={`${id}-error`} role="alert">{error}</small>}
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 8, marginTop: 10 }}>
+      {[0, 1, 2, 3, 4].map(slot => <div key={slot} style={{ aspectRatio: '1 / 1', borderRadius: 8, border: photos[slot] ? '1px solid var(--ap-positive)' : '1px dashed var(--ap-border)', background: photos[slot] ? 'var(--ap-positive-soft)' : 'var(--ap-canvas)', overflow: 'hidden', display: 'grid', placeItems: 'center', color: 'var(--ap-muted)', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{photos[slot] ? <img src={photos[slot]} alt={`${t('Property photo')} ${slot + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : `#${slot + 1}`}</div>)}
+    </div>
+  </div>;
+}
+
+interface MarketingPostFieldsProps {
+  postSerial: string; setPostSerial: (value: string) => void;
+  postNote: string; setPostNote: (value: string) => void;
+  postPlatform: DirectMarketingSubmissionInput['platform'] | ''; setPostPlatform: (value: DirectMarketingSubmissionInput['platform']) => void;
+  postPhotos: string[]; setPostPhotos: (value: string[]) => void;
+  onUpload: MarketingWorkspaceProps['onUpload']; onError: (message: string) => void;
+  t: (value: string) => string; disabled?: boolean; direct?: boolean; onBusyChange?: (busy: boolean) => void;
+}
+function MarketingPostFields({ postSerial, setPostSerial, postNote, setPostNote, postPlatform, setPostPlatform, postPhotos, setPostPhotos, onUpload, onError, t, disabled = false, direct = false, onBusyChange }: MarketingPostFieldsProps) {
+  const id = useId();
+  return (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 16 }}>
+                <div className="field">
+                  <label htmlFor={`${id}-serial`} style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Post Serial Number (Format: AP - 1765)')}</label>
+                  <input
+                    id={`${id}-serial`} name="serialNumber" required maxLength={80} disabled={disabled}
+                    value={postSerial}
+                    onChange={(e) => setPostSerial(e.target.value)}
+                    placeholder="AP - 1766"
+                    style={{ border: '1px solid var(--ap-border)', borderRadius: 8, padding: '8px 10px', color: 'var(--ap-ink)' }}
+                  />
+                </div>
+
+                <div className="field">
+                  <label style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t(direct ? 'Submission channel' : 'Social Platform')}</label>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                    {(['Facebook', 'YouTube', 'Instagram'] as const).map((plat) => {
+                      const active = postPlatform === plat;
+                      return (
+                        <button
+                          key={plat}
+                          type="button"
+                          disabled={disabled}
+                          aria-pressed={active}
+                          onClick={() => setPostPlatform(plat)}
+                          style={{
+                            background: active ? 'var(--ap-primary-soft)' : '#FFFFFF',
+                            color: active ? 'var(--ap-primary)' : 'var(--ap-muted)',
+                            border: active ? '1px solid var(--ap-primary)' : '1px solid var(--ap-border)',
+                            borderRadius: 8,
+                            padding: '8px 10px',
+                            fontSize: 12,
+                            fontWeight: 600,
+                          }}
+                        >
+                          {plat}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="field">
+                  <label htmlFor={`${id}-note`} style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Property Information Note (Pasted for Admin Website Publishing)')}</label>
+                  <textarea
+                    id={`${id}-note`} name="propertyInfoNote" required maxLength={4000} disabled={disabled}
+                    rows={3}
+                    value={postNote}
+                    onChange={(e) => setPostNote(e.target.value)}
+                    style={{ border: '1px solid var(--ap-border)', borderRadius: 8, padding: '8px 10px', color: 'var(--ap-ink)' }}
+                  />
+                </div>
+
+                <MarketingPhotoFields photos={postPhotos} onChange={setPostPhotos} onUpload={onUpload} onError={onError} t={t} disabled={disabled} onBusyChange={onBusyChange} />
+              </div>
   );
 }
 
@@ -1160,7 +1258,8 @@ export function SubmissionsStatusView({
           <p className="eyebrow" style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>
             {t('Publishing status — read only')}
           </p>
-          <h2 style={{ color: 'var(--ap-ink)', fontSize: 16, fontWeight: 600, marginTop: 2 }}>
+          <h2 className="staff-section-title" style={{ color: 'var(--ap-ink)', fontSize: 16, fontWeight: 600, marginTop: 2 }}>
+            <CircleCheck size={21} aria-hidden="true" />
             {t('Website publishing')}
           </h2>
         </div>

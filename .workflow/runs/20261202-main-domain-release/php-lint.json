@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "files": 77,
+  "php": "8.3",
+  "scope": "Packaged public/private PHP, syntax only"
+}

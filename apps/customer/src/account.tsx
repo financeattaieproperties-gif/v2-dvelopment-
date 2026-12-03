@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Bell, Check, LogOut } from 'lucide-react';
+import { Bell, Check, Inbox, LogOut, Send } from 'lucide-react';
 import { signOut } from 'firebase/auth';
 import { customerId, type Inquiry, type InquiryDetail, type InquiryMessage, type Language, type Notification, type Preferences, type Profile } from './api';
 import { VerificationRequired } from './auth';
@@ -15,7 +15,7 @@ export function InquiriesPage() {
   const page = usePage<Inquiry>('/inquiries');
   const data = page.data?.items.filter(inquiry => inquiry.direction === tab);
   return <div className="c-page"><Header title={t('Inquiries')} back="/dashboard" subtitle={t('Received inquiries are about your listings. Sent inquiries are requests you made about other properties.')} />
-    <nav className="c-tabs" aria-label={t('Inquiries')}>{(['received', 'sent'] as const).map(direction => <Link key={direction} to={`/inquiries?direction=${direction}`} aria-current={direction === tab ? 'page' : undefined}>{t(direction === 'sent' ? 'Sent' : 'Received')}</Link>)}</nav>
+    <nav className="c-tabs" aria-label={t('Inquiries')}>{(['received', 'sent'] as const).map(direction => { const Icon = direction === 'sent' ? Send : Inbox; return <Link key={direction} to={`/inquiries?direction=${direction}`} aria-current={direction === tab ? 'page' : undefined}><Icon size={17} aria-hidden="true" />{t(direction === 'sent' ? 'Sent' : 'Received')}</Link>; })}</nav>
     {page.pending && <Busy />}<ErrorNotice error={page.error} retry={page.reload} />
     {data?.length === 0 && page.data?.nextOffset == null && <Empty title="No inquiries yet." />}
     {!!data?.length && <div className="ap-ui-panel c-record-list">{data.map(inquiry => <Link className="c-record-row" to={`/inquiries/${customerId(inquiry.id)}`} key={inquiry.id}><span><strong dir="auto">{inquiry.listingTitle}</strong><small dir="auto">{inquiry.direction === 'received' ? inquiry.senderName : t('Sent')}</small></span><time dateTime={inquiry.createdAt}>{dateLabel(inquiry.updatedAt || inquiry.createdAt, language)}</time></Link>)}</div>}

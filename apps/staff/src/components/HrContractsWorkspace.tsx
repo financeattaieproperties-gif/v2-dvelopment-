@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { FileCheck2, Plus, Printer, X } from 'lucide-react';
 import QRCode from 'qrcode';
 import { reconcileInstallments } from '../../../../packages/staff-contracts/workflow.mjs';
 import { agreementVerificationUrl } from '../../../../packages/staff-contracts/documents.mjs';
@@ -255,7 +256,7 @@ export function HrContractsWorkspace({
           <p className="eyebrow" style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
             HR Department • Bilingual Pre-Sale Apartment Contracts
           </p>
-          <h2 style={{ color: 'var(--ap-ink)', marginTop: 2 }}>{t('Deal agreements and installments','قرارداد معاملات و اقساط')}</h2>
+          <h2 className="staff-section-title" style={{ color: 'var(--ap-ink)', marginTop: 2 }}><FileCheck2 size={22} aria-hidden="true" />{t('Deal agreements and installments','قرارداد معاملات و اقساط')}</h2>
         </div>
         {canIssue && (
           <div className="heading-actions">
@@ -263,14 +264,15 @@ export function HrContractsWorkspace({
               type="button"
               className="button"
               data-testid="open-hr-contract-wizard-btn"
-              style={{ background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: '1px solid var(--ap-primary)', borderRadius: 8 }}
+              style={{ background: 'var(--ap-primary)', color: 'var(--ap-on-primary, #FFFFFF)', border: '1px solid var(--ap-primary)', borderRadius: 8 }}
               onClick={() => {
                 setStep(1);
                 setDraftContract(null);
                 setShowWizard(!showWizard);
               }}
             >
-              {showWizard ? 'Close Contract Wizard' : '+ New Deal Contract (4-Step Wizard)'}
+              {showWizard ? <X size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
+              {showWizard ? t('Close contract form', 'بستن فورم قرارداد') : t('New deal agreement', 'قرارداد معامله جدید')}
             </button>
           </div>
         )}
@@ -391,7 +393,7 @@ export function HrContractsWorkspace({
                     type="button"
                     className="button"
                     data-testid="drawer-issue-contract-btn"
-                    style={{ background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: '1px solid var(--ap-primary)', borderRadius: 8, fontWeight: 600 }}
+                    style={{ background: 'var(--ap-primary)', color: 'var(--ap-on-primary, #FFFFFF)', border: '1px solid var(--ap-primary)', borderRadius: 8, fontWeight: 600 }}
                     onClick={() => handleSelectDealHandoff(selectedHandoff)}
                   >
                     {t('Issue Contract', 'صدور قرارداد')}
@@ -710,7 +712,7 @@ export function HrContractsWorkspace({
                   type="button"
                   className="button"
                   data-testid="issue-hr-contract-btn"
-                  style={{ background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: '1px solid var(--ap-primary)', borderRadius: 8 }}
+                  style={{ background: 'var(--ap-primary)', color: 'var(--ap-on-primary, #FFFFFF)', border: '1px solid var(--ap-primary)', borderRadius: 8 }}
                   onClick={() => void handleIssue()}
                   disabled={busy || totalPct !== 100 || !selectedApartment}
                 >
@@ -825,7 +827,7 @@ export function HrContractsWorkspace({
               className="button"
               onClick={() => window.print()}
             >
-              Print A4 Contract
+              <Printer size={17} aria-hidden="true" />{t('Print A4 contract', 'چاپ قرارداد A4')}
             </button>
           </div>
           {canIssue && onAmendContract && selectedContract.status !== 'draft' && selectedContract.status !== 'cancelled' && <details className="no-print panel">

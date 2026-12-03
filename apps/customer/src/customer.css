@@ -31,9 +31,14 @@ html[dir="rtl"] h1 { letter-spacing: normal; }
 .c-page { display: grid; gap: 24px; padding-block: clamp(26px, 5vw, 58px) 56px; }
 .c-page-heading, .c-section-heading, .c-account-summary, .c-inline-end { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; }
 .c-page-heading { align-items: end; }
+.c-page-heading > div { min-width: 0; }
+.c-heading-title { display: flex; align-items: center; gap: 14px; }
+.c-heading-title h1 { min-width: 0; overflow-wrap: anywhere; }
+.c-section-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; inline-size: 44px; block-size: 44px; border-radius: var(--ap-control-radius); background: var(--ap-primary-soft); color: var(--ap-ink); }
+.c-tabs svg, .c-status svg, .c-metric svg { flex-shrink: 0; }
 .c-page-heading p { margin-block-start: 8px; color: var(--ap-muted); }
 .c-back, .c-text-link { display: inline-flex; align-items: center; gap: 7px; color: var(--ap-ink); text-decoration: underline; text-underline-offset: 4px; font-size: .9rem; font-weight: 550; }
-.c-back { margin-block-end: 10px; min-height: 30px; }
+.c-back { margin-block-end: 10px; min-height: 44px; }
 html[dir="rtl"] .c-directional { transform: scaleX(-1); }
 .c-actions, .c-form-actions, .c-workspace-links, .c-evidence-file { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .c-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; line-height: 1.25; font-size: .875rem; font-weight: 620; }
@@ -84,7 +89,7 @@ input:is([type="radio"],[type="checkbox"]) { accent-color: var(--ap-primary); wi
 .c-search-input input:focus-visible { outline: none !important; }
 .c-advanced-search { padding: 16px; background: var(--ap-surface); border: 1px solid var(--ap-border); border-radius: var(--ap-radius); }
 .c-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.c-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 7px 13px; border-radius: var(--ap-control-radius); border: 1px solid var(--ap-border); font-size: .875rem; background: var(--ap-surface); }
+.c-tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 7px 13px; border-radius: var(--ap-control-radius); border: 1px solid var(--ap-border); font-size: .875rem; background: var(--ap-surface); }
 .c-tabs a[aria-current] { border-color: var(--ap-primary); background: var(--ap-primary-soft); font-weight: 650; }
 .c-discovery { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; }
 .c-property-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
@@ -126,7 +131,7 @@ html[dir="rtl"] .c-shell :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.4; 
 html[dir="rtl"] .c-shell :is(.c-status, .c-record-row time, .c-message time, .c-mobile-nav a) { font-size: max(13px, .81rem); }
 .c-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .c-metric { display: grid; gap: 7px; padding: clamp(10px, 2vw, 22px); }
-.c-metric span { font-size: .81rem; color: var(--ap-muted); }
+.c-metric span { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .81rem; color: var(--ap-muted); }
 .c-metric strong { font-size: clamp(1.25rem, 3vw, 2rem); justify-self: start; font-variant-numeric: tabular-nums; }
 .c-record-row { display: flex; min-height: 62px; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 15px; }
 .c-record-row + .c-record-row { border-block-start: 1px solid var(--ap-border); }
@@ -158,10 +163,11 @@ html[dir="rtl"] .c-shell :is(.c-status, .c-record-row time, .c-message time, .c-
 .c-message time, .c-record-row time { color: var(--ap-muted); font-size: .78rem; }
 .c-notifications .c-record-row > a { flex: 1; display: grid; gap: 4px; padding-block: 5px; }
 .c-unread { border-inline-start: 3px solid var(--ap-primary); background: var(--ap-primary-soft); }
-@media (max-width: 950px) {
-  .c-top-nav a { padding-inline: 7px; }
-  .c-top-nav a svg { display: none; }
+@media (max-width: 1100px) {
   .c-external { display: none; }
+}
+@media (max-width: 950px) {
+  .c-top-nav a { padding-inline: 7px; flex-direction: column; gap: 4px; font-size: .75rem; }
 }
 @media (max-width: 720px) {
   .c-shell-workspace { padding-block-end: calc(65px + env(safe-area-inset-bottom)); }

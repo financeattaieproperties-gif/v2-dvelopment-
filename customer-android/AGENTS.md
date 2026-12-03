@@ -17,3 +17,17 @@
 - Do not commit API secrets, service-account keys, signing keys, or customer personal data.
 - Work on a feature branch and review changes before merging into main.
 - Report build/test status accurately; scaffold presence does not prove a successful build.
+
+## Agent skills
+
+### Issue tracker
+
+Customer Android specs and issues use GitHub `financeattaieproperties-gif/v2-dvelopment-`. Before publishing a spec, planning tickets, triaging, or implementing an issue, read [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
+
+### Triage labels
+
+Before triaging or changing an issue's role, read [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
+
+### Domain docs
+
+This Android Studio root uses a single domain context. Before codebase exploration or recording terminology and architecture decisions, read [docs/agents/domain.md](docs/agents/domain.md).

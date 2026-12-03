@@ -97,7 +97,7 @@ const S = {
     alignItems: 'center',
     gap: '0.35rem',
     background: V1.blue,
-    color: 'var(--ap-ink)',
+    color: 'var(--ap-on-primary)',
     fontSize: '0.68rem',
     fontWeight: 700,
     padding: '0.18rem 0.55rem',
@@ -300,7 +300,7 @@ const S = {
   btnGold: {
     padding: '0.6rem 1.25rem',
     background: V1.blue,
-    color: 'var(--ap-ink)',
+    color: 'var(--ap-on-primary)',
     border: 'none',
     borderRadius: 8,
     fontWeight: 600,
@@ -707,7 +707,7 @@ export default function ChatInbox() {
         <div>
       {chatError && <p role="alert" style={{padding:'0.85rem',border:'1px solid var(--ap-border)',borderRadius:6,color:'#B91C1C',background:'#FFFFFF'}}>{chatError}</p>}
           <h1 style={S.title}>
-            <span>Customer Chat Dashboard</span>
+            <span>Customer conversations</span>
             <span
               style={{
                 display: 'inline-flex',
@@ -722,7 +722,7 @@ export default function ChatInbox() {
                 borderRadius: 6,
               }}
             >
-              Live Listener Active
+              Updates automatically
             </span>
             {totalUnread > 0 && (
               <span style={{ ...S.unreadBadge, fontSize: '0.76rem' }}>
@@ -731,7 +731,7 @@ export default function ChatInbox() {
             )}
           </h1>
           <p style={S.sub}>
-            Real-time notification listener for incoming customer messages.
+            Read customer messages and keep track of conversations that need a reply.
             {lastSynced && <span style={{ marginLeft: '0.5rem', color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>• Synced {lastSynced}</span>}
           </p>
         </div>

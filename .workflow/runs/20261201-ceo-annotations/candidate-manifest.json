@@ -1,0 +1,182 @@
+{
+  "baseline": "089c78707d084bad02e7ab9acf1aa03f384bd29b",
+  "scope": "V2 shared panel presentation and logos",
+  "files": [
+    {
+      "path": "admin-panel/src/admin.css",
+      "sha256": "213f4dd0887d0ad2634822d2e42b2d615564e0683c39435f81f155132eda1e4d"
+    },
+    {
+      "path": "admin-panel/src/components/ApartmentGalleryReorder.tsx",
+      "sha256": "49d2acd06009272a136ab371ce354654115027fb27baafd23bc1fa8007fc7e24"
+    },
+    {
+      "path": "admin-panel/src/components/GoogleWorkspaceTools.tsx",
+      "sha256": "6b209bd8159912b07cddd06f95175125ce29154b9b7b76581ed9720d3a4d5cd7"
+    },
+    {
+      "path": "admin-panel/src/components/ImageUpload.tsx",
+      "sha256": "97d08e5ef33c6d9beb7b740035f1e7b0f64a81ca79b51573da859e04509216e3"
+    },
+    {
+      "path": "admin-panel/src/components/Layout.tsx",
+      "sha256": "cedbbd20839bf80aca8fc633ea52a447a61fdfabe5acabbe78b8dc227d98d920"
+    },
+    {
+      "path": "admin-panel/src/components/SeoContentManagementPanel.tsx",
+      "sha256": "684e26d83ff3ab9da306950a618c25adeda2b1c13bdafb44d2bcb774298814c6"
+    },
+    {
+      "path": "admin-panel/src/components/SitemapStatusWidget.tsx",
+      "sha256": "d7b06a49d2e640ccc8c6cb74532d7232aadf584438aa71c4f30c7738c5898b16"
+    },
+    {
+      "path": "admin-panel/src/components/ui/badge.tsx",
+      "sha256": "40289619d027c1d5059616456967b5f57198f4397150e74d5bef0be06780b401"
+    },
+    {
+      "path": "admin-panel/src/components/ui/button.tsx",
+      "sha256": "018bd85b213c6007dc992fb30f9a8d9f921f264cc0ee0d292129300150cd357d"
+    },
+    {
+      "path": "admin-panel/src/components/ui/table.tsx",
+      "sha256": "5a3aabc6a76778a251c8959e227c2d369eaa4da22b329121459c3578133b684d"
+    },
+    {
+      "path": "admin-panel/src/components/variant1.tsx",
+      "sha256": "a54ca5a6c92bb424c45188916e90dceb2e43286d2c4048431ff34d7575fd6074"
+    },
+    {
+      "path": "admin-panel/src/components/visual/LoginBackgroundSettings.tsx",
+      "sha256": "b8e5f7d5d661d5cd6d5f2ebcf932298da82b2460e51ce2690c15d5d2fb4049d9"
+    },
+    {
+      "path": "admin-panel/src/pages/ChatInbox.tsx",
+      "sha256": "584d9667d13afb50b5de28c7aab3a16a4f19f733e088158680ef8fd83c5d151c"
+    },
+    {
+      "path": "admin-panel/src/pages/Leads.tsx",
+      "sha256": "cb6d6221c2cc89833719040eadb9701aa43c45cee2289cd09815146864a0448d"
+    },
+    {
+      "path": "admin-panel/src/pages/Login.tsx",
+      "sha256": "454a2df675ea3151a393f0855096c32c9f2bbed6ee2aacca42c60b2006711347"
+    },
+    {
+      "path": "admin-panel/src/pages/Overview.tsx",
+      "sha256": "461d503288821d0492f5cfd533950614306c1a4464d0534c1ce2cf6e6155625a"
+    },
+    {
+      "path": "admin-panel/src/pages/ProjectForm.tsx",
+      "sha256": "3d4f1eaa5d29a1237d2ecec49c53987fdb4fee1e2f992158959db10c9bd4ab5e"
+    },
+    {
+      "path": "admin-panel/src/pages/PropertyForm.tsx",
+      "sha256": "18b9e22c16c57970691287d04c124859446776f7d4cf11656ca52067386a9b86"
+    },
+    {
+      "path": "admin-panel/src/pages/PublishingTasks.tsx",
+      "sha256": "2a16e0ae7e47e26db60288614a71a40d62868495d600e941cd6bd5658407b290"
+    },
+    {
+      "path": "admin-panel/src/pages/Visits.tsx",
+      "sha256": "8a8e300c98c3953171577a66931b18614b6e18043ce22aaf4232fe69d6ff67df"
+    },
+    {
+      "path": "apps/customer/src/account.tsx",
+      "sha256": "49b15a7abd224f9a2af5285776130aa8db79f662422addfbfe541d2807ab8046"
+    },
+    {
+      "path": "apps/customer/src/catalog.tsx",
+      "sha256": "89cdf5a92ad948a684ca5d3523808df662750278b43a0d15364e058fbf2a9136"
+    },
+    {
+      "path": "apps/customer/src/customer.css",
+      "sha256": "eb18f11fd116160b4a71ec82bb5add29308b4f14156286b37bf7a7e415e406b9"
+    },
+    {
+      "path": "apps/customer/src/listings.tsx",
+      "sha256": "471ecde3ce10e90ef0a8c5ca0e0d767c01e6d5cdd86d42fed10dd6db4f0ef086"
+    },
+    {
+      "path": "apps/customer/src/main.tsx",
+      "sha256": "b320bd9e6b62923031eb9b4a6c4fd3ca7c53b3c7805da71f04acdc98ccbce014"
+    },
+    {
+      "path": "apps/customer/src/ui.tsx",
+      "sha256": "a50baa509626da7949d7e73519817dbaaaa5cb53f9a4757604e7aaab7d8ea149"
+    },
+    {
+      "path": "apps/staff/src/architectural.css",
+      "sha256": "fde0cdddaff58bb7728bab9084b7b889d57575735e0f6871a82cfc66dd1f64de"
+    },
+    {
+      "path": "apps/staff/src/components/AgreementVerification.tsx",
+      "sha256": "6db64ad3f3daf0fbf684852e8f0f8a0143a1e2e2db4b97cd2c504c94c05dc98b"
+    },
+    {
+      "path": "apps/staff/src/components/CrmRecordsWorkspace.tsx",
+      "sha256": "32dc14edcb5a8eba9056b9fd7d79041417b8b47091cc5ba819ea6db178dff012"
+    },
+    {
+      "path": "apps/staff/src/components/CustomerReviewWorkspace.tsx",
+      "sha256": "706090523eb72b648386ee3c23568115063b03a3db5e4a072ea9ecdc676787fa"
+    },
+    {
+      "path": "apps/staff/src/components/EngineeringWorkspace.tsx",
+      "sha256": "77a39ad91b27c3428823a7756e48ddd7dbfa1b77e37f96f7435a01dc0519f558"
+    },
+    {
+      "path": "apps/staff/src/components/FinanceWorkspace.tsx",
+      "sha256": "873cd880a391e1d1fb7eca85c0b030cb2117364b22b0b2bc19e791acb8292f09"
+    },
+    {
+      "path": "apps/staff/src/components/HrContractsWorkspace.tsx",
+      "sha256": "58ca2d260ddbd268aec1af43e021c36cb6e8e37d26207fad775320448a5cea95"
+    },
+    {
+      "path": "apps/staff/src/components/HrProjectPreparation.tsx",
+      "sha256": "d157290c9f04798cd7701e96149b50882eac0255a5fbe683dee1792fe85e35d6"
+    },
+    {
+      "path": "apps/staff/src/components/MarketingWorkspace.tsx",
+      "sha256": "4e3abb998ef75647a1c6b3af67c6ecc53bde6066c03207d3b53efc358f851d56"
+    },
+    {
+      "path": "apps/staff/src/components/OverviewAnalyticsStrip.tsx",
+      "sha256": "8b55251c15ea2a5eb2799f28af09df16ff3fbffe110403484919b17b10afb754"
+    },
+    {
+      "path": "apps/staff/src/components/OverviewWorkspace.tsx",
+      "sha256": "cf8e6438fce8b51f92813fb921c6fd62576d3c6591eab66ee26e02de92a229d5"
+    },
+    {
+      "path": "apps/staff/src/components/ProfileWorkspace.tsx",
+      "sha256": "c94f42c44934c57f6b621f088bf0ea285f285a40c742f2d334e2efad18ad1e91"
+    },
+    {
+      "path": "apps/staff/src/components/ProjectInventoryWizard.css",
+      "sha256": "1e22875fbf8f158d7fd44e3d8ba965404decbadc3f8c6cec33b357f52dd3e1b3"
+    },
+    {
+      "path": "apps/staff/src/components/ProjectInventoryWizard.tsx",
+      "sha256": "788b89af7fd938c78c0885cebd9d046b20b8283c9ac0c8b46e439d8b7880f914"
+    },
+    {
+      "path": "apps/staff/src/components/StaffUiPrimitives.tsx",
+      "sha256": "f9e71181604a9e6e6c4e19ab42cac3de59d6c5206f78ca461c0be7c4860279f7"
+    },
+    {
+      "path": "apps/staff/src/components/WeeklyLeaderboardPage.tsx",
+      "sha256": "7a8f6e04fa5b4bd09aa81c62962577957dbfd1b68f64fcffec0dd44a12eb1943"
+    },
+    {
+      "path": "apps/staff/src/components/WorkspaceTaskRow.tsx",
+      "sha256": "19ca8d80aeb64200ff8940c2b9ab465c7e59b5384d5867dd74dd0032c81f735d"
+    },
+    {
+      "path": "apps/staff/src/main.tsx",
+      "sha256": "286415bf89ce850d9c47f67046ab79bc914c097d0745c8bfc7db338392fe1beb"
+    }
+  ]
+}

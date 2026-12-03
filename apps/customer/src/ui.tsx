@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, Building2, ChevronLeft, ChevronRight, CircleAlert, LoaderCircle } from 'lucide-react';
+import { ArrowLeft, Bell, Building2, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleMinus, Clock3, FilePenLine, Files, Heart, House, LayoutDashboard, LoaderCircle, MessageSquareText, Search, ShieldCheck, UserRound } from 'lucide-react';
 import { CustomerApiError, type Page, type AgencyStatus, type ListingStatus, type Category } from './api';
 import { type TextKey } from './i18n';
 import { useSession } from './session';
@@ -55,12 +55,29 @@ export function Busy() {
 
 export function Empty({ title, details, action }: { title: TextKey; details?: TextKey; action?: ReactNode }) {
   const { t } = useSession();
-  return <section className="ap-ui-panel c-empty"><Building2 size={24} strokeWidth={1.5} aria-hidden="true" /><h2>{t(title)}</h2>{details && <p>{t(details)}</p>}{action}</section>;
+  const { pathname } = useLocation();
+  const Icon = customerRouteIcon(pathname);
+  return <section className="ap-ui-panel c-empty"><span className="c-section-icon"><Icon size={24} strokeWidth={1.75} aria-hidden="true" /></span><h2>{t(title)}</h2>{details && <p>{t(details)}</p>}{action}</section>;
+}
+
+function customerRouteIcon(pathname: string) {
+  if (/^\/(search|results|filters)/.test(pathname)) return Search;
+  if (pathname.startsWith('/saved')) return Heart;
+  if (pathname.startsWith('/notifications')) return Bell;
+  if (pathname.startsWith('/inquiries')) return MessageSquareText;
+  if (pathname.startsWith('/agency')) return ShieldCheck;
+  if (pathname.startsWith('/listings')) return Files;
+  if (pathname.startsWith('/dashboard')) return LayoutDashboard;
+  if (/^\/(profile|login|register|reset-password|verify|account-type)/.test(pathname)) return UserRound;
+  if (pathname.startsWith('/properties')) return Building2;
+  return House;
 }
 
 export function Header({ title, children, subtitle, back }: { title: string; children?: ReactNode; subtitle?: string; back?: string }) {
   const { t } = useSession();
-  return <header className="c-page-heading" data-ap-motion><div>{back && <Link className="c-back" to={back}><ArrowLeft size={16} className="c-directional" aria-hidden="true" />{t('Back')}</Link>}<h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{children && <div className="c-actions">{children}</div>}</header>;
+  const { pathname } = useLocation();
+  const Icon = customerRouteIcon(pathname);
+  return <header className="c-page-heading" data-ap-motion><div>{back && <Link className="c-back" to={back}><ArrowLeft size={16} className="c-directional" aria-hidden="true" />{t('Back')}</Link>}<div className="c-heading-title"><span className="c-section-icon"><Icon size={23} strokeWidth={1.75} aria-hidden="true" /></span><h1>{title}</h1></div>{subtitle && <p>{subtitle}</p>}</div>{children && <div className="c-actions">{children}</div>}</header>;
 }
 
 export function Field({ label, hint, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
@@ -76,6 +93,14 @@ export function Select({ label, children, ...props }: SelectHTMLAttributes<HTMLS
   return <label className="c-field"><span id={labelId}>{label}</span><select aria-labelledby={labelId} className="ap-ui-input" {...props}>{children}</select></label>;
 }
 
+export function StatusIcon({ status, size = 15 }: { status: ListingStatus | AgencyStatus; size?: number }) {
+  const Icon = ['published', 'sold', 'rented', 'approved'].includes(status) ? CircleCheck
+    : status === 'draft' ? FilePenLine
+      : ['submitted', 'pending_review'].includes(status) ? Clock3
+        : status === 'changes_requested' ? MessageSquareText : CircleMinus;
+  return <Icon size={size} strokeWidth={1.75} aria-hidden="true" />;
+}
+
 export function Status({ status }: { status: ListingStatus | AgencyStatus }) {
   const { t } = useSession();
   const names: Record<ListingStatus | AgencyStatus, TextKey> = {
@@ -83,7 +108,7 @@ export function Status({ status }: { status: ListingStatus | AgencyStatus }) {
     sold: 'Sold', rented: 'Rented', withdrawn: 'Withdrawn', submitted: 'Submitted', approved: 'Approved',
   };
   const positive = ['published', 'sold', 'rented', 'approved'].includes(status);
-  return <span className={`c-status ${positive ? 'ap-ui-status-positive' : ''}`}>{t(names[status])}</span>;
+  return <span className={`c-status ${positive ? 'ap-ui-status-positive' : ''}`}><StatusIcon status={status} />{t(names[status])}</span>;
 }
 
 export const categories: Record<Category, TextKey> = { villa: 'Villa', apartment: 'Apartment', house: 'House', commercial: 'Commercial', land: 'Land' };

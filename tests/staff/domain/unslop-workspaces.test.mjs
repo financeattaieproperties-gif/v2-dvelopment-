@@ -49,7 +49,8 @@ test('zero-work marketing and engineering show unavailable history rather than i
     const html = renderToStaticMarkup(React.createElement(component(file, file), { ...callbacks, ...props }));
     assert.equal((html.match(/class="metric-history-note"/g) || []).length, 4);
     assert.match(html, /Current records; historical snapshots are not available/);
-    assert.doesNotMatch(html, /<polyline/);
+    const htmlWithoutLucideIcons = html.replace(/<svg[^>]*class="[^"]*lucide[^"]*"[^>]*>[\s\S]*?<\/svg>/g, '');
+    assert.doesNotMatch(htmlWithoutLucideIcons, /<polyline/);
     assert.doesNotMatch(html, /0% rate/);
   }
 });

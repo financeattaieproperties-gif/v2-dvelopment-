@@ -9,6 +9,7 @@ import {
   resolveWorkspaceRoleOnSignIn,
 } from "../../../packages/staff-contracts/role-preference.mjs";
 import { api } from "./api";
+import { clearSyntheticOfflineSnapshots } from "./runtimeDataCleanup";
 import { registerSalesServiceWorker } from "./pwa/register";
 
 export type Client = typeof api;
@@ -41,6 +42,7 @@ export type ModalState = {
     | "staff"
     | "department";
   item?: Lead | Followup | ManagementTask;
+  title?: string;
 } | null;
 
 export const searchParams = new URLSearchParams(location.search);
@@ -50,9 +52,7 @@ export const panelSpec = resolvePanelSpec(
   __STAFF_ROLE__,
 );
 export const isDashboardPath = panelSpec.panelId === "dashboard";
-export const isPreview =
-  (__STAFF_PREVIEW_ALLOWED__ && searchParams.get("preview") === "1") ||
-  (__STAFF_PREVIEW_ALLOWED__ && isDashboardPath);
+export const isPreview = false;
 export const management = panelSpec.panelId !== "callcenter";
 
 export const initialRoleParam = searchParams.get("role") as Role | null;
@@ -76,11 +76,8 @@ document.documentElement.dataset.staffRole =
 export const base = panelSpec.basePath;
 registerSalesServiceWorker(panelSpec.panelId, import.meta.env.DEV);
 
-export const client: Client = isPreview
-  ? await import("./preview").then((m) =>
-      m.previewClient(management, initialPreferredRole || undefined),
-    )
-  : api;
+clearSyntheticOfflineSnapshots();
+export const client: Client = api;
 
 export const labels: Record<string, string> = {
   upcoming: "Upcoming",

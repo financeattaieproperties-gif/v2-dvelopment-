@@ -6,19 +6,13 @@ declare(strict_types=1);
  */
 ini_set('display_errors', '0');
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/vault-policy.php';
 
-const VAULT_MAX_BYTES = 20 * 1024 * 1024;
 const VAULT_MAX_DEPTH = 64;
 const VAULT_INLINE_TYPES = [
     'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf',
     'video/mp4', 'video/webm',
 ];
-
-final class VaultRequestError extends RuntimeException {
-    public function __construct(public int $status, string $message) {
-        parent::__construct($message);
-    }
-}
 
 function vault_path_is_within(string $path, string $root): bool {
     $normalize = static function (string $value): string {
@@ -232,10 +226,12 @@ function vault_download(mysqli $db, int $id): void {
 }
 
 function vault_json_body(): array {
-    $limit = (int)ceil(VAULT_MAX_BYTES / 3) * 4 + 4096;
-    if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > $limit) throw new VaultRequestError(413, 'Vault files may be up to 20 MB');
+    $limit = vault_json_body_limit();
+    $tooLarge = 'Base64 uploads may be up to 20 MB. Use multipart for files up to 500 MB.';
+    if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > $limit) throw new VaultRequestError(413, $tooLarge);
     $raw = file_get_contents('php://input', false, null, 0, $limit + 1);
-    if (strlen($raw) > $limit) throw new VaultRequestError(413, 'Vault files may be up to 20 MB');
+    if ($raw === false) throw new VaultRequestError(400, 'A valid JSON object is required');
+    if (strlen($raw) > $limit) throw new VaultRequestError(413, $tooLarge);
     $data = json_decode($raw, true);
     if (!is_array($data) || array_is_list($data)) throw new VaultRequestError(400, 'A valid JSON object is required');
     return $data;
@@ -269,12 +265,13 @@ function vault_upload(mysqli $db, ?array $body, array $actor): array {
         $raw = is_string($encoded) ? base64_decode($encoded, true) : false;
         if ($raw === false || $raw === '') throw new VaultRequestError(400, 'Invalid file payload');
         $size = strlen($raw);
+        vault_validate_file_size($size, true);
         $mime = (new finfo(FILEINFO_MIME_TYPE))->buffer($raw);
     } else {
         $error = $upload['error'] ?? UPLOAD_ERR_NO_FILE;
         if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
-            || (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > VAULT_MAX_BYTES + 65536) {
-            throw new VaultRequestError(413, 'Vault files may be up to 20 MB');
+            || (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > VAULT_MAX_BYTES + VAULT_MULTIPART_OVERHEAD_BYTES) {
+            throw new VaultRequestError(413, 'Vault files may be up to 500 MB');
         }
         if ($error !== UPLOAD_ERR_OK || !is_string($upload['tmp_name'] ?? null) || !is_uploaded_file($upload['tmp_name'])) {
             throw new VaultRequestError(400, 'No complete file was received');
@@ -282,10 +279,13 @@ function vault_upload(mysqli $db, ?array $body, array $actor): array {
         $name = vault_name($upload['name'] ?? null, 'A valid file name is required');
         $folder = vault_id($_POST['folder_id'] ?? null, true);
         $size = filesize($upload['tmp_name']);
-        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($upload['tmp_name']);
+        vault_validate_file_size($size);
+        // Inspect a bounded prefix; never read a 500 MB multipart file into PHP memory.
+        $sample = file_get_contents($upload['tmp_name'], false, null, 0, 8192);
+        if ($sample === false) throw new VaultRequestError(400, 'Uploaded file could not be read');
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->buffer($sample);
     }
-    if ($size > VAULT_MAX_BYTES) throw new VaultRequestError(413, 'Vault files may be up to 20 MB');
-    if (!$size) throw new VaultRequestError(400, 'Empty files cannot be uploaded');
+    vault_validate_file_size($size, $body !== null);
     $mime = $mime ?: 'application/octet-stream';
     $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
     $blockedExtensions = [
@@ -422,6 +422,9 @@ try {
         $actor = vault_staff_actor($method, vault_load_staff_config());
     }
     if ($actor === null) throw new VaultRequestError(401, 'Unauthorized');
+    // Actor roles above come from the verified staff record, never the request body.
+    // Reject forbidden deletion before opening the Vault database or touching storage.
+    if ($method === 'DELETE') vault_require_delete_actor($actor);
 
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     $db = db();

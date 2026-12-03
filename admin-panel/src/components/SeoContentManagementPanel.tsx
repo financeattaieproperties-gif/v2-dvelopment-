@@ -123,7 +123,7 @@ const S = {
   btnAdd: {
     padding: '0.58rem 1.15rem',
     background: 'var(--ap-primary)',
-    color: 'var(--ap-ink)',
+    color: 'var(--ap-on-primary)',
     border: 'none',
     borderRadius: 6,
     fontWeight: 600,

@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "engine": "11.4.4-MariaDB",
+  "target": "Disposable localhost:3397 generated attaie_release_fresh_* databases; created then dropped",
+  "files": [
+    {
+      "file": "01-website.sql",
+      "tables": 24
+    },
+    {
+      "file": "02-internal-crm.sql",
+      "tables": 47
+    },
+    {
+      "file": "03-submissions.sql",
+      "tables": 4
+    },
+    {
+      "file": "04-customer.sql",
+      "tables": 13
+    }
+  ],
+  "checks": [
+    "Actual production package fresh SQL imported",
+    "INTERNAL CRM staff and project catalogs empty",
+    "Task progress, task attachments and duplex secondary_floor definitions present",
+    "Website project catalog empty and canonical main/robots_index1"
+  ],
+  "hostedVerified": false
+}

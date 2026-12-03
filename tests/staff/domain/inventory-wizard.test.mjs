@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { apartmentNumber, copyTypicalFloor, validateInventoryLayout } from '../../../packages/staff-contracts/inventory.mjs';
+import { apartmentNumber, copyTypicalFloor, duplexNumber, validateInventoryLayout } from '../../../packages/staff-contracts/inventory.mjs';
 
 test('corridor numbering preserves complete floors and two digit suffixes', () => {
   assert.equal(apartmentNumber('A', 2, '01'), 'A-201');
@@ -28,4 +28,37 @@ test('VIP roof remains separately measured and malformed numbering is rejected',
   assert.deepEqual(validateInventoryLayout(project), []);
   assert.ok(validateInventoryLayout({...project,apartments:[{...project.apartments[0],unitNumber:'A-301'}]}).length);
   assert.ok(validateInventoryLayout({...project,apartments:[{...project.apartments[0],roofAreaSqm:NaN}]}).length);
+});
+
+test('duplex apartments span two distinct floors and residential units are allowed on commercial floors', () => {
+  assert.equal(duplexNumber('A', 4, 5, '01'), 'A-401/501');
+  assert.throws(() => duplexNumber('A', 4, 4, '01'));
+
+  const project = {
+    floors: 5,
+    corridorCount: 2,
+    commercialFloors: [1, 2],
+    residentialFloors: [3, 4, 5],
+    apartments: [
+      { unitNumber: 'A-201', corridor: 'A', floor: 2, kind: 'apartment', areaSqm: 110, pricePerSqm: 700, roofAreaSqm: 0, isVip: false },
+      { unitNumber: 'B-401/501', corridor: 'B', floor: 4, secondaryFloor: 5, kind: 'duplex', areaSqm: 220, pricePerSqm: 900, roofAreaSqm: 0, isVip: false },
+    ],
+  };
+  assert.deepEqual(validateInventoryLayout(project), []);
+
+  // Shop on residential floor is still rejected
+  assert.ok(
+    validateInventoryLayout({
+      ...project,
+      apartments: [{ unitNumber: 'S-301', floor: 3, kind: 'shop', areaSqm: 30, pricePerSqm: 1000 }],
+    }).length,
+  );
+
+  // Duplex with same primary and secondary floor is rejected
+  assert.ok(
+    validateInventoryLayout({
+      ...project,
+      apartments: [{ unitNumber: 'A-401/401', corridor: 'A', floor: 4, secondaryFloor: 4, kind: 'duplex', areaSqm: 200, pricePerSqm: 900 }],
+    }).length,
+  );
 });

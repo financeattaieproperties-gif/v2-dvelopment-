@@ -1,0 +1,19 @@
+{
+  "archives": [
+    {
+      "name": "UPDATE-PROJECT-DASHBOARDS.zip",
+      "entries": 24,
+      "bytes": 4051946,
+      "sha256": "240f812ab563cc1036e5929ca7d2c8f4d01b2b2727fc6745126797b9652d4ba7"
+    },
+    {
+      "name": "UPDATE-PRIVATE-STAFF-SRC.zip",
+      "entries": 8,
+      "bytes": 38406,
+      "sha256": "7dd94976ec67dd6473856114ca72b1665e45d37e6de1d7f1652ece19ff7c5b10"
+    }
+  ],
+  "existingDependencies": 3,
+  "readOnlyStatements": 6,
+  "checks": "CRC, unique safe paths, exact member-set and bytes, allowlists, no setup/config/data, source dependency references"
+}

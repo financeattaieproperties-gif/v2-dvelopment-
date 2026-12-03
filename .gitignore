@@ -56,3 +56,9 @@ opencode.json
 
 # Sales desktop generated installers
 sales-desktop/release/
+
+# Playwright
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

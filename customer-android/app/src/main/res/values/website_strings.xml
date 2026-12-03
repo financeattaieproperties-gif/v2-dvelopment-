@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="website_loading">Opening the website…</string>
+    <string name="website_loading_detail">Homes, projects and services from Attaie Properties.</string>
+    <string name="website_error_title">Unable to connect</string>
+    <string name="website_error_detail">Check your internet connection, then try again.</string>
+    <string name="website_security_title">Connection could not be verified</string>
+    <string name="website_security_detail">A secure connection could not be established. Try again later or open the website in your browser.</string>
+    <string name="website_retry">Try again</string>
+    <string name="website_open_browser">Open website in browser</string>
+</resources>

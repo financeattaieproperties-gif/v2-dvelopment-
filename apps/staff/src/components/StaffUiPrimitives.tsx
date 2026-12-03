@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { AlertCircle, ClipboardList, X } from "lucide-react";
+import { Activity, AlertCircle, CalendarClock, Circle, CircleCheck, CircleMinus, Clock3, FilePenLine, Flag, Inbox, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { StaffUser } from "../../../../packages/staff-contracts/types";
 import { isNetworkOfflineError } from "../../../../packages/staff-contracts/offline-cache.mjs";
@@ -9,12 +9,24 @@ export function Empty({ title, text }: { title: string; text: string }) {
   return (
     <div className="empty">
       <span>
-        <ClipboardList size={23} />
+        <Inbox size={25} strokeWidth={1.75} aria-hidden="true" />
       </span>
       <p className="empty-title">{title}</p>
       <p>{text}</p>
     </div>
   );
+}
+
+export function StatusBadge({ value, label }: { value: string; label: string }) {
+  const Icon = ["closed", "completed", "completed_late", "approved"].includes(value) ? CircleCheck
+    : ["overdue", "overtime", "urgent"].includes(value) ? AlertCircle
+    : ["lost", "cancelled", "rejected"].includes(value) ? CircleMinus
+    : ["high", "normal", "low"].includes(value) ? Flag
+    : value === "draft" ? FilePenLine
+    : value === "active" || value === "in_progress" ? Activity
+    : value === "upcoming" ? CalendarClock
+    : value === "due" ? Clock3 : Circle;
+  return <span className={`badge ${value}`}><Icon size={14} strokeWidth={1.75} aria-hidden="true" /><span>{label}</span></span>;
 }
 
 export function Modal({

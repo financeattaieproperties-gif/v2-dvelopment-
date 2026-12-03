@@ -5,6 +5,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import { mountSwipeNavigation, setupArchitecturalMotion } from '../../../packages/customer-design-system/interactions.mjs';
 import { useAuth } from '../context/AuthContext';
 
+const panelLogo = new URL('../../../public/login-logo.png', import.meta.url).href;
+
 interface GlobalChatAlert {
   id: string;
   customerName: string;
@@ -39,6 +41,8 @@ type IconName =
 
 function Icon({ name, size = 16, color = 'currentColor' }: { name: IconName; size?: number; color?: string }) {
   const common = {
+    'aria-hidden': true as const,
+    focusable: false as const,
     width: size,
     height: size,
     viewBox: '0 0 24 24',
@@ -297,7 +301,7 @@ const S = {
   } as const,
   pillarRail: {
     width: 64,
-    background: 'var(--ap-canvas)',
+    background: 'var(--alabaster-rail-bg, #FBFBFD)',
     borderInlineEnd: '1px solid var(--ap-border)',
     display: 'flex',
     flexDirection: 'column' as const,
@@ -306,8 +310,8 @@ const S = {
     flexShrink: 0,
   } as const,
   brandMark: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: 6,
     border: '1px solid var(--admin-control-border)',
     background: '#FFFFFF',
@@ -318,12 +322,12 @@ const S = {
     cursor: 'pointer',
   } as const,
   pillarBtn: (active: boolean): React.CSSProperties => ({
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: 6,
     border: 'none',
     background: active ? 'var(--ap-primary)' : 'transparent',
-    color: active ? 'var(--ap-ink)' : 'var(--ap-muted)',
+    color: active ? 'var(--ap-on-primary)' : 'var(--ap-muted)',
     display: 'grid',
     placeItems: 'center',
     cursor: 'pointer',
@@ -368,7 +372,7 @@ const S = {
     alignItems: 'center',
     gap: 8,
     padding: '8px 10px',
-    minHeight: 38,
+    minHeight: 44,
     borderRadius: 6,
     background: active ? 'var(--ap-primary-soft)' : 'transparent',
     color: active ? 'var(--admin-link)' : 'var(--ap-muted)',
@@ -380,8 +384,9 @@ const S = {
   allLink: (active: boolean): React.CSSProperties => ({
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 8,
     padding: '6px 8px',
+    minHeight: 44,
     borderRadius: 5,
     background: active ? 'var(--ap-primary-soft)' : 'transparent',
     color: active ? 'var(--admin-link)' : 'var(--ap-muted)',
@@ -396,7 +401,7 @@ const S = {
   } as const,
   logoutBtn: {
     width: '100%',
-    minHeight: 36,
+    minHeight: 44,
     padding: '6px 10px',
     background: '#FFFFFF',
     border: '1px solid var(--ap-border)',
@@ -431,8 +436,8 @@ const S = {
     flexShrink: 0,
   } as const,
   hamburger: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: 6,
     border: '1px solid var(--ap-border)',
     background: '#FFFFFF',
@@ -857,7 +862,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             width: '100%',
             padding: '0.5rem 0.75rem',
             background: 'var(--ap-primary)',
-            color: 'var(--ap-ink)',
+            color: 'var(--ap-on-primary)',
             border: 'none',
             borderRadius: 6,
             fontWeight: 600,
@@ -890,7 +895,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             title="Attaie Properties Admin"
             aria-label="Attaie Properties Admin"
           >
-            <Icon name="building" size={16} />
+            <img src={panelLogo} alt="" className="admin-railLogo" width="40" height="32" />
           </button>
 
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
@@ -960,7 +965,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div style={S.subDrawer}>
           <div style={S.drawerHeader}>
             <div style={{ minWidth: 0 }}>
-              <div style={S.drawerEyebrow}>Attaie Properties</div>
+              <img src={panelLogo} alt="Attaie Properties" className="admin-drawerLogo" width="148" height="76" />
               <div style={S.drawerTitle}>{activeDrawerPillar.label}</div>
             </div>
             {mobileDrawer && (
@@ -968,8 +973,8 @@ export default function Layout({ children }: { children: ReactNode }) {
                 type="button"
                 aria-label="Close menu"
                 style={{
-                  width: 32,
-                  height: 32,
+                  width: 44,
+                  height: 44,
                   border: 'none',
                   background: 'transparent',
                   color: 'var(--ap-muted)',
@@ -1033,7 +1038,8 @@ export default function Layout({ children }: { children: ReactNode }) {
                       style={({ isActive }) => S.allLink(isActive)}
                       onClick={onNav}
                     >
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <Icon name={item.icon} size={15} />
+                      <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {item.label}
                       </span>
                     </NavLink>
@@ -1077,6 +1083,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <div style={S.mainCol}>
         <header className="admin-topbar" style={S.topBar}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+            {isMobile && <img src={panelLogo} alt="Attaie Properties" className="admin-mobileLogo" width="52" height="36" />}
             {isMobile && (
               <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
                 <Dialog.Trigger type="button" style={S.hamburger} aria-label="Toggle menu">
@@ -1109,6 +1116,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               {routeMatch.pillar.label}
             </span>
             <span className="admin-pillarCrumb" aria-hidden="true"><Icon name="chevron" size={14} color="var(--ap-muted)" /></span>
+            <span className="admin-pageSymbol" aria-hidden="true"><Icon name={routeMatch.item.icon} size={18} /></span>
             <span
               style={{
                 fontSize: 13.5,

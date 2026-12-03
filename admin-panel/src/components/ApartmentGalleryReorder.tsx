@@ -125,7 +125,7 @@ export function ApartmentGalleryReorder({
               height: 20,
               borderRadius: 4,
               background: 'var(--ap-primary)',
-              color: 'var(--ap-ink)',
+              color: 'var(--ap-on-primary)',
               fontSize: '0.75rem',
               fontWeight: 700,
             }}
@@ -212,7 +212,7 @@ export function ApartmentGalleryReorder({
                         padding: '0.15rem 0.5rem',
                         borderRadius: 4,
                         background: 'var(--ap-primary)',
-                        color: 'var(--ap-ink)',
+                        color: 'var(--ap-on-primary)',
                         letterSpacing: '0.02em',
                       }}
                     >

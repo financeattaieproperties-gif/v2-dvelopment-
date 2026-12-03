@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Plus, Save, Trash2, UsersRound } from 'lucide-react';
 import type { InventoryProject, ProjectSeller, ConstructionCompanyInfo, InventoryApartment } from '../../../../packages/staff-contracts/types';
 import { StaffPhotoUpload, type UploadStaffFile } from './StaffPhotoUpload';
 
@@ -35,11 +36,11 @@ export function HrProjectPreparation({projects, onSave, onUpload, onError, onNot
     }catch(err){onError((err as Error).message);}finally{setBusy(false);}}}>
       <label className="field">{t('Project created by Manager','پروژه ثبت‌شده توسط مدیر')}<select value={project.id} onChange={e=>setProjectId(Number(e.target.value))}>
         {projects.map(p=><option key={p.id} value={p.id}>{p.code} — {p.name}</option>)}</select></label>
-      <div className="panel-heading"><h3>{t('Seller / sellers','فروشنده / فروشندگان')}</h3><button className="button secondary" type="button" onClick={()=>setSellers([...sellers,emptySeller()])}>{t('Add seller','افزودن فروشنده')}</button></div>
+      <div className="panel-heading"><h3 className="staff-section-title"><UsersRound size={20} aria-hidden="true" />{t('Seller / sellers','فروشنده / فروشندگان')}</h3><button className="button secondary" type="button" onClick={()=>setSellers([...sellers,emptySeller()])}><Plus size={16} aria-hidden="true" />{t('Add seller','افزودن فروشنده')}</button></div>
       {sellers.map((seller,index)=><fieldset key={index}><legend>{t('Seller','فروشنده')} {index+1}</legend><div className="form-grid">
         {sellerFields.map(([key,en,fa])=><label className="field" key={key}>{t(en,fa)}<input required={['name','fatherName','tazkiraNumber'].includes(key)} type={key==='birthDate'?'date':'text'} value={String(seller[key]||'')} onChange={e=>setSellers(sellers.map((s,i)=>i===index?{...s,[key]:e.target.value}:s))}/></label>)}
         <StaffPhotoUpload label={t('Seller portrait (3×4)','عکس فروشنده (۳×۴)')} value={seller.photo3x4Url||''} purpose="seller_portrait" lang={lang} onUpload={onUpload} onChange={url=>setSellers(sellers.map((s,i)=>i===index?{...s,photo3x4Url:url}:s))}/>
-      </div>{sellers.length>1&&<button className="button secondary" type="button" onClick={()=>setSellers(sellers.filter((_,i)=>i!==index))}>{t('Remove seller','حذف فروشنده')}</button>}</fieldset>)}
+      </div>{sellers.length>1&&<button className="button secondary" type="button" onClick={()=>setSellers(sellers.filter((_,i)=>i!==index))}><Trash2 size={16} aria-hidden="true" />{t('Remove seller','حذف فروشنده')}</button>}</fieldset>)}
       <fieldset><legend>{t('Construction company representative','نماینده شرکت ساختمانی')}</legend><div className="form-grid">
         {companyFields.map(([key,en,fa])=><label className="field" key={key}>{t(en,fa)}<input required={['companyName','representativeName','representativeTazkira'].includes(key)} type={key==='representativeBirthDate'?'date':'text'} value={String(company[key]||'')} onChange={e=>setCompany({...company,[key]:e.target.value})}/></label>)}
         <StaffPhotoUpload label={t('Representative portrait','عکس نماینده')} value={company.representativePhotoUrl||''} purpose="representative_portrait" lang={lang} onUpload={onUpload} onChange={url=>setCompany({...company,representativePhotoUrl:url})}/>
@@ -49,7 +50,7 @@ export function HrProjectPreparation({projects, onSave, onUpload, onError, onNot
           {([['boundaryNorth','North','شمال'],['boundarySouth','South','جنوب'],['boundaryEast','East','شرق'],['boundaryWest','West','غرب']] as const).map(([key,en,fa])=><label className="field" key={key}>{t(en,fa)}<input value={apartment[key]} onChange={e=>setApartments(apartments.map((a,i)=>i===index?{...a,[key]:e.target.value}:a))}/></label>)}
         </div></div>)}
       </fieldset>
-      <button className="button" disabled={busy} type="submit">{busy?t('Saving…','در حال ذخیره…'):t('Save contract preparation','ذخیره مشخصات قرارداد')}</button>
+      <button className="button" disabled={busy} type="submit"><Save size={17} aria-hidden="true" />{busy?t('Saving…','در حال ذخیره…'):t('Save contract preparation','ذخیره مشخصات قرارداد')}</button>
     </form>
   </details>;
 }

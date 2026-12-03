@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { CalendarClock, CircleCheck, Clock3, FileCheck2, Receipt, Wallet } from 'lucide-react';
 import { contractPaymentSummary, receiptSummary } from '../../../../packages/staff-contracts/documents.mjs';
 import './staff-documents.css';
 import { buildFinanceMetrics, formatFinanceAmount } from '../financeMetrics';
@@ -121,6 +122,7 @@ export function FinanceWorkspace({
   const kpiCards = [
     {
       key: 'issued',
+      icon: FileCheck2,
       label: t('Issued contracts', 'قراردادهای صادرشده'),
       value: issuedContractsCount.toLocaleString(),
       delta: `${metrics.currencyContracts.length} ${t('total', 'مجموع')}`,
@@ -130,6 +132,7 @@ export function FinanceWorkspace({
     },
     {
       key: 'collected',
+      icon: Wallet,
       label: t('Collected deposits', 'سپرده\u200cهای وصول\u200cشده'),
       value: money(collectedTotal),
       delta: `${postedDeposits.length} ${t('posted', 'ثبت شده')}`,
@@ -139,6 +142,7 @@ export function FinanceWorkspace({
     },
     {
       key: 'pending',
+      icon: Clock3,
       label: t('Pending approvals', 'در انتظار تأیید'),
       value: pendingDeposits.length.toLocaleString(),
       delta: money(pendingTotal),
@@ -148,6 +152,7 @@ export function FinanceWorkspace({
     },
     {
       key: 'overdue',
+      icon: CalendarClock,
       label: t('Overdue', 'معوقه'),
       value: overdueInstallments.length.toLocaleString(),
       delta: overdueInstallments.length > 0 ? money(overdueTotal) : t('None recorded', 'ثبت نشده'),
@@ -218,26 +223,26 @@ export function FinanceWorkspace({
           <p className="eyebrow" style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, letterSpacing: 0, textTransform: 'none' }}>
             {t('Finance department', 'بخش مالی')} · {canApprove ? t('Approvals and ledger', 'تأییدها و دفتر حساب') : t('Read-only ledger', 'دفتر حساب فقط خواندنی')}
           </p>
-          <h2 style={{ color: 'var(--ap-ink)', marginTop: 2 }}>{t('Installment and payment tracker','پیگیری اقساط و پرداخت‌ها')}</h2>
+          <h2 className="staff-section-title" style={{ color: 'var(--ap-ink)', marginTop: 2 }}><Wallet size={22} aria-hidden="true" />{t('Installment and payment tracker','پیگیری اقساط و پرداخت‌ها')}</h2>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <span
             className="badge active"
             style={{ background: 'var(--ap-primary-soft)', color: 'var(--staff-link)', borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
           >
-            {t('Contracts','قراردادها')}: {contracts.length}
+            <FileCheck2 size={14} aria-hidden="true" />{t('Contracts','قراردادها')}: {contracts.length}
           </span>
           <span
             className="badge closed"
             style={{ background: selectedPostedCount > 0 ? 'var(--ap-positive-soft)' : 'var(--ap-canvas)', color: selectedPostedCount > 0 ? 'var(--staff-positive-text)' : 'var(--ap-muted)', borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
           >
-            {t('Posted receipts','رسیدهای ثبت‌شده')}: {selectedPostedCount}
+            <CircleCheck size={14} aria-hidden="true" />{t('Posted receipts','رسیدهای ثبت‌شده')}: {selectedPostedCount}
           </span>
           <span
             className="badge pending"
             style={{ background: 'var(--ap-canvas)', color: 'var(--ap-muted)', borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
           >
-            {t('Draft deposits', 'سپرده‌های پیش‌نویس')}: {draftCount}
+            <Receipt size={14} aria-hidden="true" />{t('Draft deposits', 'سپرده‌های پیش‌نویس')}: {draftCount}
           </span>
         </div>
       </div>
@@ -275,7 +280,8 @@ export function FinanceWorkspace({
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>
+              <span className="staff-inline-label" style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>
+                <kpi.icon size={18} aria-hidden="true" />
                 {kpi.label}
               </span>
               <span
@@ -481,10 +487,10 @@ export function FinanceWorkspace({
               type="submit"
               className="button"
               data-testid="submit-draft-deposit-btn"
-              style={{ background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: '1px solid var(--ap-primary)', borderRadius: 8 }}
+              style={{ background: 'var(--ap-primary)', color: 'var(--ap-on-primary, #FFFFFF)', border: '1px solid var(--ap-primary)', borderRadius: 8 }}
               disabled={busy}
             >
-              {busy ? t('Saving…','در حال ذخیره…') : t('Save payment draft','ذخیره پیش‌نویس پرداخت')}
+              <Receipt size={17} aria-hidden="true" />{busy ? t('Saving…','در حال ذخیره…') : t('Save payment draft','ذخیره پیش‌نویس پرداخت')}
             </button>
           </div>
         </form>

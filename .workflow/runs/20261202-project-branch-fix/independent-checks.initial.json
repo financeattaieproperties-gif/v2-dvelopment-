@@ -1,0 +1,43 @@
+{
+  "note": "Partial independent QA before final source freeze; not final approval",
+  "checks": [
+    {
+      "scope": "Branch real-component browser fixtures",
+      "command": "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=C:/Program Files/Google/Chrome/Application/chrome.exe node --test --test-name-pattern='CEO branch selector|CEO new project|CEO cannot save|CEO creates' tests/staff/browser/editor-project.mjs",
+      "passed": 4
+    },
+    {
+      "scope": "Deletion actual PHP/database",
+      "command": "STAFF_LOCAL_TEST=1 PHP8.3 -d extension=pdo_mysql staff-service/tests/project-deletion-database.php",
+      "passed": 53
+    },
+    {
+      "scope": "Deletion PHP HTTP",
+      "command": "node staff-service/tests/project-deletion-http.mjs",
+      "passed": 28
+    }
+  ],
+  "sourceHashes": [
+    {
+      "file": "staff-service/src/App.php",
+      "sha256": "d0394d80e19c96cd82273eb0c7b5102a7eb6b099a8f38e4006bd577157b58f56"
+    },
+    {
+      "file": "staff-service/src/ProjectDeletion.php",
+      "sha256": "a715135a1a29416151211e3148c4cbaf96b704e72ef533a47eb821cd1e6a8253"
+    },
+    {
+      "file": "staff-service/src/LeadPropertyClaims.php",
+      "sha256": "bffaf1e51923d7cf8c366d6da1f497489463bf0197804110780df22704bcce38"
+    },
+    {
+      "file": "apps/staff/src/components/ProjectInventoryWizard.tsx",
+      "sha256": "988168e379a13ec81244202b28ede15523979e17e634393a4861cc980f586190"
+    },
+    {
+      "file": "tests/staff/browser/editor-project.mjs",
+      "sha256": "cac56d672a53f4a3d0b94242084897b3f0edc7dce55a6369e3c8bcbb94b38ba3"
+    }
+  ],
+  "hostedVerified": false
+}

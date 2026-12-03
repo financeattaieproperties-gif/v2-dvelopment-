@@ -97,7 +97,7 @@ const S = {
   btnGold: {
     padding: '0.48rem 0.95rem',
     background: 'var(--ap-primary)',
-    color: 'var(--ap-ink)',
+    color: 'var(--ap-on-primary)',
     border: 'none',
     borderRadius: 8,
     fontSize: '0.78rem',

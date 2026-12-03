@@ -729,8 +729,10 @@ export function WeeklyLeaderboardPage({
                     roleFilter === opt.id ? "active" : ""
                   }`}
                   onClick={() => setRoleFilter(opt.id)}
+                  aria-pressed={roleFilter === opt.id}
+                  style={{ minHeight: 44 }}
                 >
-                  <span>{isFa ? opt.fa : opt.en}</span>
+                  <Users size={15} aria-hidden="true" /><span>{isFa ? opt.fa : opt.en}</span>
                 </button>
               ))}
             </div>
@@ -749,8 +751,10 @@ export function WeeklyLeaderboardPage({
                     period === opt.id ? "active" : ""
                   }`}
                   onClick={() => setPeriod(opt.id)}
+                  aria-pressed={period === opt.id}
+                  style={{ minHeight: 44 }}
                 >
-                  <span>{isFa ? opt.fa : opt.en}</span>
+                  <Calendar size={15} aria-hidden="true" /><span>{isFa ? opt.fa : opt.en}</span>
                 </button>
               ))}
             </div>

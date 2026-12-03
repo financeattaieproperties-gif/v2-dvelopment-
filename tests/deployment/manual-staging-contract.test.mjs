@@ -62,3 +62,18 @@ test('rejects missing API bypass and incorrect website private pointer', () => {
     assert.throws(() => auditManualStagingOutput(f.root), /Website private path/);
   } finally { f.close(); }
 });
+
+
+test('task and Vault runtime helpers are required in manual upload files', () => {
+  const f=fixture();
+  try {
+    for(const relative of ['dist/api/vault.php','dist/api/vault-policy.php','private/app/src/TaskExchange.php','private/app/src/InventoryRules.php','private/app/src/DirectSubmission.php','private/app/src/ProjectDeletion.php']) {
+      const file=path.join(f.root,relative),value=fs.readFileSync(file);
+      fs.unlinkSync(file);assert.throws(()=>auditManualStagingOutput(f.root),/Missing (public|private) file/);fs.writeFileSync(file,value);
+    }
+    const packager=fs.readFileSync('scripts/package-dashboard-completion.mjs','utf8');
+    const migration='120-task-exchange-duplex.sql';
+    assert.ok(packager.match(/const freshInternal = \[([^\]]+)\]/)[1].includes(migration));
+    assert.ok(packager.includes("'110-ceo-manager-branch-model.sql','120-task-exchange-duplex.sql'])copy"));
+  } finally { f.close(); }
+});

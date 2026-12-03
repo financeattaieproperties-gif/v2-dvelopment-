@@ -22,7 +22,7 @@ const S = {
   select:   { width: '100%', padding: '0.58rem 0.8rem', border: `1px solid ${V1.border}`, borderRadius: 6, fontSize: '0.88rem', outline: 'none', background: V1.surface, boxSizing: 'border-box' as const, color: V1.ink } as const,
   textarea: { width: '100%', padding: '0.58rem 0.8rem', border: `1px solid ${V1.border}`, borderRadius: 6, fontSize: '0.88rem', minHeight: 120, resize: 'vertical' as const, outline: 'none', boxSizing: 'border-box' as const, color: V1.ink } as const,
   footer:   { padding: '1.25rem 1.75rem', borderTop: `1px solid ${V1.slateSoft}`, display: 'flex', gap: '0.75rem', alignItems: 'center' } as const,
-  save:     { padding: '0.62rem 1.5rem', background: V1.blue, color: 'var(--ap-ink)', border: 'none', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.88rem' } as const,
+  save:     { padding: '0.62rem 1.5rem', background: V1.blue, color: 'var(--ap-on-primary)', border: 'none', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.88rem' } as const,
   cancel:   { padding: '0.62rem 1.2rem', background: V1.surface, color: V1.ink, border: `1px solid ${V1.border}`, borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.88rem' } as const,
   toast:    (ok: boolean): React.CSSProperties => ({
     padding: '0.65rem 1rem', borderRadius: 8, fontSize: '0.85rem', fontWeight: 600,
@@ -512,7 +512,7 @@ export default function ProjectForm() {
                         <div style={{ display: 'flex', gap: '0.4rem' }}>
                           <button
                             type="button"
-                            style={{ padding: '0.25rem 0.65rem', background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem' }}
+                            style={{ padding: '0.25rem 0.65rem', background: 'var(--ap-primary)', color: 'var(--ap-on-primary)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem' }}
                             onClick={() => startEditUnit(u)}
                           >
                             Edit
@@ -590,7 +590,7 @@ export default function ProjectForm() {
                         <div style={{ display: 'flex', gap: '0.4rem' }}>
                           <button
                             type="button"
-                            style={{ padding: '0.25rem 0.65rem', background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem' }}
+                            style={{ padding: '0.25rem 0.65rem', background: 'var(--ap-primary)', color: 'var(--ap-on-primary)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem' }}
                             onClick={() => startEditStagedUnit(su)}
                           >
                             Edit

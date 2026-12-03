@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {resolve} from 'node:path';
+import {before,after,test} from 'node:test';
+import {build} from 'vite';
+import react from '@vitejs/plugin-react';
+import {chromium} from 'playwright';
+import {staffReactResolve} from '../../../scripts/staff-react-resolve.mjs';
+let server,browser,origin;
+before(async()=>{
+ const result=await build({configFile:false,envDir:false,publicDir:false,plugins:[react()],resolve:staffReactResolve,logLevel:'error',define:{__STAFF_ROLE__:JSON.stringify('callcenter'),__STAFF_PREVIEW_ALLOWED__:'false','process.env.NODE_ENV':JSON.stringify('production')},build:{write:false,rollupOptions:{output:{codeSplitting:false}},lib:{entry:resolve('tests/staff/browser/review-fixes.fixture.tsx'),name:'ReviewFixesFixture',formats:['es']}}});
+ const bundle=result[0].output.find(x=>x.type==='chunk').code;
+ server=createServer((req,res)=>{if(req.url==='/fixture.js'){res.writeHead(200,{'Content-Type':'application/javascript'}).end(bundle);return;}res.writeHead(200,{'Content-Type':'text/html;charset=utf-8'}).end('<!doctype html><html lang="en"><div id="root"></div><script type="module" src="/fixture.js"></script></html>');});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;
+ browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+});
+after(async()=>{await browser?.close();if(server)await new Promise(r=>server.close(r));});
+async function pageFor(mode='task'){const page=await browser.newPage();page.setDefaultTimeout(10000);await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());await page.goto(origin+'/?mode='+mode);return page;}
+test('task upload captures the form across await and clears it after confirmed success',async()=>{const page=await pageFor();try{await page.getByRole('button',{name:'Save progress',exact:true}).waitFor();await page.waitForFunction(()=>!document.querySelector('button[disabled]'));await page.locator('input[type=file]').setInputFiles({name:'fictional.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 fixture')});await page.getByRole('button',{name:'Submit file for review',exact:true}).click();await page.getByRole('status').filter({hasText:'File attached to task.'}).waitFor();assert.equal(await page.locator('input[type=file]').inputValue(),'');assert.equal(await page.getByText('fictional.pdf',{exact:true}).count(),1);assert.equal(await page.getByText(/currentTarget|Cannot read/).count(),0);}finally{await page.close();}});
+test('rejected progress and completion do not mark task complete locally',async()=>{const page=await pageFor();try{await page.waitForFunction(()=>!document.querySelector('button[disabled]'));await page.getByRole('button',{name:'75%',exact:true}).click();await page.getByRole('button',{name:'Save progress',exact:true}).click();await page.getByText('Fixture progress rejected',{exact:true}).waitFor();assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'),'35');await page.getByRole('button',{name:'Mark complete',exact:true}).click();await page.getByText('Fixture completion rejected',{exact:true}).waitFor();assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'),'35');assert.equal(await page.getByRole('status').count(),0);}finally{await page.close();}});
+test('existing unit draft preserves project and unit references when completing entry',async()=>{const page=await pageFor('entry');try{await page.locator('[name=customerName]').fill('Fictional customer');await page.locator('[name=requirements]').fill('Fictional inquiry');await page.locator('[name=nextScheduledAt]').fill('2099-01-01T10:00');await page.getByRole('button',{name:'Save entry',exact:true}).click();await page.waitForFunction(()=>window.calls.some(x=>x.kind==='entry'));const entry=await page.evaluate(()=>window.calls.find(x=>x.kind==='entry'));assert.equal(entry.body.projectId,10);assert.deepEqual(entry.body.property,{kind:'unit',id:12});assert.equal(await page.getByText('Select a pre-sale project for a project-related inquiry.',{exact:true}).count(),0);}finally{await page.close();}});

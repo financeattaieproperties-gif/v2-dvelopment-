@@ -11,7 +11,6 @@ import android.os.Bundle
 import android.os.Message
 import android.os.Parcel
 import android.os.SystemClock
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -25,16 +24,12 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Button
 import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsClient
@@ -52,10 +47,10 @@ import androidx.core.view.WindowInsetsCompat
  */
 abstract class AttaieWebsiteActivity : ComponentActivity() {
     private lateinit var policy: WebsiteNavigationPolicy
-    private lateinit var root: FrameLayout
-    private lateinit var progress: ProgressBar
-    private lateinit var errorPanel: LinearLayout
-    private lateinit var errorMessage: TextView
+    private lateinit var root: WebsiteShellView
+    private var loadState = WebsiteLoadState()
+    private var loadingPageUrl = ""
+    private var pageRevision = 0L
     private var website: WebView? = null
     private var lastPublicUrl = ""
     private var lastBrowserUrl = ""
@@ -76,10 +71,11 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        styleSystemBars(dark = false)
         policy = WebsiteNavigationPolicy(BuildConfig.WEBSITE_HOME_URL)
         lastPublicUrl = savedInstanceState?.getString("publicUrl")
             ?.takeIf { policy.destination(it) == WebsiteDestination.IN_APP } ?: policy.homeUrl
+        loadingPageUrl = lastPublicUrl
         createShell()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -92,57 +88,30 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
         })
         createWebsite()
         val restored = savedInstanceState?.getBundle("websiteState")?.let { website?.restoreState(it) }
-        if (restored == null) website?.loadUrl(lastPublicUrl)
+        val restoredUrl = restored?.currentItem?.url?.takeIf { policy.destination(it) == WebsiteDestination.IN_APP }
+        if (restoredUrl != null) {
+            lastPublicUrl = restoredUrl
+            loadingPageUrl = restoredUrl
+        } else {
+            website?.loadUrl(lastPublicUrl)
+        }
     }
 
     private fun createShell() {
-        root = FrameLayout(this).apply { setBackgroundColor(Color.WHITE) }
-        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 100
-            isIndeterminate = false
-            progressTintList = android.content.res.ColorStateList.valueOf(Color.rgb(0, 114, 188))
-        }
-        errorPanel = LinearLayout(this).apply {
-            id = R.id.website_error
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(28), dp(24), dp(28), dp(24))
-            setBackgroundColor(Color.WHITE)
-            visibility = View.GONE
-        }
-        errorPanel.addView(ImageView(this).apply {
-            setImageResource(R.drawable.attaie_logo)
-            contentDescription = getString(R.string.app_name)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(dp(180), dp(100)))
-        errorPanel.addView(TextView(this).apply {
-            text = getString(R.string.app_name)
-            textSize = 22f
-            setTextColor(Color.rgb(30, 41, 59))
-            gravity = Gravity.CENTER
-        })
-        errorMessage = TextView(this).apply {
-            textSize = 16f
-            gravity = Gravity.CENTER
-            setPadding(0, dp(20), 0, dp(20))
-            setTextColor(Color.rgb(71, 85, 105))
-        }
-        errorPanel.addView(errorMessage)
-        errorPanel.addView(Button(this).apply {
-            text = "Retry / تلاش دوباره"
-            setOnClickListener {
+        root = WebsiteShellView(
+            this,
+            onRetry = {
                 if (website == null) createWebsite()
-                errorPanel.visibility = View.GONE
-                website?.visibility = View.VISIBLE
-                website?.loadUrl(lastPublicUrl)
-            }
-        })
-        errorPanel.addView(Button(this).apply {
-            text = "Open website / باز کردن وب‌سایت"
-            setOnClickListener { openBrowser(lastPublicUrl) }
-        })
-        root.addView(progress, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3), Gravity.TOP))
-        root.addView(errorPanel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                website?.let { view ->
+                    pageRevision++
+                    loadingPageUrl = lastPublicUrl
+                    updateShell(loadState.start())
+                    view.loadUrl(lastPublicUrl)
+                }
+            },
+            onOpenWebsite = { openBrowser(lastPublicUrl) }
+        )
+        root.render(loadState)
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val safe = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
@@ -197,8 +166,9 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
                         return
                     }
                     lastPublicUrl = url
-                    progress.visibility = View.VISIBLE
-                    errorPanel.visibility = View.GONE
+                    loadingPageUrl = url
+                    pageRevision++
+                    updateShell(loadState.start())
                     view.visibility = View.VISIBLE
                 }
 
@@ -221,8 +191,21 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
                     }
                 }
 
+                override fun onPageCommitVisible(view: WebView, url: String?) {
+                    if (view === website && url == loadingPageUrl) updateShell(loadState.finish())
+                }
+
                 override fun onPageFinished(view: WebView, url: String?) {
-                    progress.visibility = View.GONE
+                    if (view !== website || url != loadingPageUrl || loadState.hasError) return
+                    val revision = pageRevision
+                    // A finished network load need not have a drawable frame yet.
+                    view.postVisualStateCallback(revision, object : WebView.VisualStateCallback() {
+                        override fun onComplete(requestId: Long) {
+                            if (view === website && requestId == pageRevision && url == loadingPageUrl && !isDestroyed) {
+                                updateShell(loadState.finish())
+                            }
+                        }
+                    })
                 }
 
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -236,14 +219,14 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
                 override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
                     handler.cancel()
                     if (error.url == view.url || error.url == lastPublicUrl) {
-                        showError("A secure connection could not be established.\nاتصال امن برقرار نشد.")
+                        showError(secure = true)
                     }
                 }
 
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                     cancelFilePicker()
                     receiptDownloads.detach(view)
-                    root.removeView(view)
+                    root.content.removeView(view)
                     view.destroy()
                     if (website === view) website = null
                     showError()
@@ -252,8 +235,7 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
             }
             view.webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView, newProgress: Int) {
-                    progress.progress = newProgress
-                    if (newProgress == 100) progress.visibility = View.GONE
+                    if (view === website) updateShell(loadState.updateProgress(newProgress))
                 }
 
                 override fun onShowFileChooser(
@@ -309,6 +291,7 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
                     fullscreen = view
                     fullscreenResult = callback
                     root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                    styleSystemBars(dark = true)
                 }
 
                 override fun onHideCustomView() = hideFullscreen()
@@ -319,9 +302,9 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
                 if (policy.canDownload(url)) openBrowser(url)
                 else toast("Open this document from its website page.\nسند را از صفحه وب‌سایت باز کنید.")
             }
-            root.addView(view, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            root.content.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         } catch (_: RuntimeException) {
-            website?.let { root.removeView(it); it.destroy() }
+            website?.let { root.content.removeView(it); it.destroy() }
             website = null
             showError()
         }
@@ -360,10 +343,23 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
         }
     }
 
-    private fun showError(message: String = "Unable to load the Attaie website. Check your connection and retry.\nوب‌سایت عطایی بارگذاری نشد. اتصال انترنت را بررسی و دوباره تلاش کنید.") {
-        progress.visibility = View.GONE
-        errorMessage.text = message
-        errorPanel.visibility = View.VISIBLE
+    private fun updateShell(state: WebsiteLoadState) {
+        loadState = state
+        root.render(state)
+    }
+
+    private fun showError(secure: Boolean = false) {
+        updateShell(loadState.fail(secure))
+    }
+
+    private fun styleSystemBars(dark: Boolean) {
+        enableEdgeToEdge(
+            statusBarStyle = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
+                else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = if (dark) SystemBarStyle.dark(Color.BLACK)
+                else SystemBarStyle.light(Color.WHITE, Color.rgb(30, 41, 59))
+        )
+        if (::root.isInitialized) root.setBackgroundColor(if (dark) Color.BLACK else Color.WHITE)
     }
 
     private fun hideFullscreen() {
@@ -371,6 +367,7 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
         fullscreen = null
         fullscreenResult?.onCustomViewHidden()
         fullscreenResult = null
+        styleSystemBars(dark = false)
     }
 
     private fun cancelFilePicker() {
@@ -408,11 +405,11 @@ abstract class AttaieWebsiteActivity : ComponentActivity() {
         hideFullscreen()
         popupViews.forEach(WebView::destroy)
         popupViews.clear()
-        website?.let { receiptDownloads.detach(it); root.removeView(it); it.destroy() }
+        website?.let { receiptDownloads.detach(it); root.content.removeView(it); it.destroy() }
         website = null
+        root.clearAnimations()
         super.onDestroy()
     }
 
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 }

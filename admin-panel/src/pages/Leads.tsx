@@ -199,7 +199,7 @@ const S = {
     borderRadius: 6,
     border: 'none',
     background: V1.blue,
-    color: 'var(--ap-ink)',
+    color: 'var(--ap-on-primary)',
     fontWeight: 600,
     fontSize: '0.8rem',
     cursor: 'pointer',

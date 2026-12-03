@@ -6,9 +6,12 @@ import ts from 'typescript';
 async function loadApi() {
   const filename = new URL('../../../apps/staff/src/api.ts', import.meta.url);
   const source = fs.readFileSync(filename, 'utf8').replaceAll('import.meta.env.', 'globalThis.__staffTestEnv.');
+  const taskSource = fs.readFileSync(new URL('../../../apps/staff/src/taskEnhancements.ts', import.meta.url), 'utf8');
+  const taskModule = `data:text/javascript;base64,${Buffer.from(ts.transpile(taskSource, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 })).toString('base64')}`;
   const compiled = ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 })
     .replaceAll('"../../../packages/staff-contracts/role-preference.mjs"', JSON.stringify(new URL('../../../packages/staff-contracts/role-preference.mjs', import.meta.url).href))
-    .replaceAll('"./auth/firebase.mjs"', JSON.stringify(new URL('../../../apps/staff/src/auth/firebase.mjs', import.meta.url).href));
+    .replaceAll('"./auth/firebase.mjs"', JSON.stringify(new URL('../../../apps/staff/src/auth/firebase.mjs', import.meta.url).href))
+    .replaceAll('"./taskEnhancements"', JSON.stringify(taskModule));
   return (await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}#${Math.random()}`)).api;
 }
 

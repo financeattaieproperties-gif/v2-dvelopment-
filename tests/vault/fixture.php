@@ -35,4 +35,4 @@ foreach ($matches[0] as $statement) $db->query($statement);
 $db->query('CREATE TABLE core_branches (id INT PRIMARY KEY, active INT NOT NULL)');
 $db->query('CREATE TABLE core_users (id INT PRIMARY KEY, name VARCHAR(150), role VARCHAR(60), active INT, auth_version INT, branch_id INT)');
 $db->query('INSERT INTO core_branches VALUES (1,1),(2,0)');
-$db->query("INSERT INTO core_users VALUES (1,'Verified Staff','sales_agent',1,1,1),(2,'Inactive Branch','sales_agent',1,1,2),(3,'Customer','customer',1,1,1)");
+$db->query("INSERT INTO core_users VALUES (1,'Verified Staff','sales_agent',1,1,1),(2,'Inactive Branch','sales_agent',1,1,2),(3,'Customer','customer',1,1,1),(4,'Fictional CEO','ceo',1,1,1)");

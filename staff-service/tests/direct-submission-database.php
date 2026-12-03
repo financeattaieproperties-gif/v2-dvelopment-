@@ -1,0 +1,72 @@
+<?php
+declare(strict_types=1);
+if(PHP_SAPI!=='cli'||getenv('STAFF_LOCAL_TEST')!=='1')throw new RuntimeException('Fictional local test only.');
+require __DIR__.'/../src/App.php';
+$db=new PDO('mysql:host=127.0.0.1;port=3397;charset=utf8mb4','root','',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+$name='attaie_direct_fixture_'.bin2hex(random_bytes(6));$subName='attaie_direct_sub_fixture_'.bin2hex(random_bytes(6));
+if(!preg_match('/^attaie_direct_fixture_[a-f0-9]{12}$/D',$name)||!preg_match('/^attaie_direct_sub_fixture_[a-f0-9]{12}$/D',$subName))throw new RuntimeException('Refusing nonfixture database.');
+$db->exec("CREATE DATABASE `$name` CHARACTER SET utf8mb4");$db->exec("CREATE DATABASE `$subName` CHARACTER SET utf8mb4");
+try{
+ $db->exec("USE `$name`");
+ foreach(['001-core.sql','010-callcenter.sql','020-inventory.sql','030-sales-crm.sql','040-hr-finance.sql','050-marketing-production.sql','060-engineering.sql','090-role-migration.sql','095-retire-finance-assistant.sql','100-dashboard-completion.sql','103-customer-property-leads.sql','110-ceo-manager-branch-model.sql','120-task-exchange-duplex.sql']as$file)$db->exec(file_get_contents(__DIR__.'/../database/'.$file));
+ $sub=new PDO("mysql:host=127.0.0.1;port=3397;dbname=$subName;charset=utf8mb4",'root','',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);$sub->exec(file_get_contents(__DIR__.'/../database/055-submissions-db.sql'));
+ $db->exec("INSERT INTO core_branches(id,code,name) VALUES (2,'FX2','Other fictional branch')");
+ $users=[[1,'ceo',null],[2,'editor',1],[3,'sales_leader',1],[4,'sales',1],[5,'editor',1],[6,'manager',1],[7,'sales',2],[8,'sales_leader',2],[9,'marketing_manager',1],[10,'videographer',1]];
+ $q=$db->prepare('INSERT INTO core_users(id,firebase_uid,name,username,role,branch_id) VALUES (?,?,?,?,?,?)');foreach($users as[$id,$role,$branch])$q->execute([$id,'direct-fictional-'.$id,'Fictional '.$role.$id,'fixture-'.$id.'@example.test',$role,$branch]);
+ $app=new Staff\App();$rc=new ReflectionClass($app);$config=['origin'=>'https://fixture.example.test','dsn'=>"mysql:host=127.0.0.1;port=3397;dbname=$name"];
+ foreach(['db'=>$db,'now'=>gmdate('Y-m-d H:i:s'),'config'=>$config]as$key=>$value)$rc->getProperty($key)->setValue($app,$value);
+ $call=fn($method,...$args)=>$rc->getMethod($method)->invokeArgs($app,$args);
+ $user=function($id)use($rc,$app,$db){$q=$db->prepare('SELECT * FROM core_users WHERE id=?');$q->execute([$id]);$rc->getProperty('user')->setValue($app,$q->fetch());};
+ $write=function($route,$body,$key=null)use($call){$_SERVER['HTTP_IDEMPOTENCY_KEY']=$key??bin2hex(random_bytes(16));return $call('mutate',$route,$body,fn()=>$call('moduleWrite',$route,$body));};
+ $n=0;$check=function($condition,$label)use(&$n){$n++;if(!$condition)throw new RuntimeException('Assertion '.$n.': '.$label);};
+ $reject=function($operation,$status)use($check){try{$operation();}catch(Staff\HttpError$error){$check($error->status===$status,'ExpectedHTTP'.$status);return;}catch(InvalidArgumentException$error){$check($status===422,'Expectedvalidationerror');return;}$check(false,'Operationmustreject');};
+ $image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGkQAAAAASUVORK5CYII=';
+ $user(1);$cover=$write('files',['dataUrl'=>$image,'fileName'=>'cover.png','purpose'=>'cover']);
+ $projectBody=['code'=>'UNASSIGNED','name'=>'Fictional unassigned project','location'=>'Fixture street','floors'=>2,'totalAreaSqm'=>1000,'status'=>'presale','corridorCount'=>1,'commercialFloors'=>[],'residentialFloors'=>[1,2],'coverPhotoUrl'=>$cover['url'],'apartments'=>[['unitNumber'=>'A-101','floor'=>1,'areaSqm'=>100,'pricePerSqm'=>10,'kind'=>'apartment'],['unitNumber'=>'A-201','floor'=>2,'areaSqm'=>120,'pricePerSqm'=>15,'kind'=>'apartment']]];
+ $project=$write('inventory/projects',$projectBody);
+ $check($project['status']==='presale'&&$project['assignedSalesAgentIds']===[]&&$project['assignedTeamLeaderId']===null,'Presaleprojectwithoutteam');
+ $unitId=$project['apartments'][0]['id'];$db->exec("UPDATE inv_apartments SET status='sold',boundary_north='PreserveN',boundary_south='PreserveS',boundary_east='PreserveE',boundary_west='PreserveW' WHERE id=$unitId");
+ $soldBefore=$db->query("SELECT * FROM inv_apartments WHERE id=$unitId")->fetch();
+ $project['assignedSalesAgentIds']=[4];$project['assignedTeamLeaderId']=3;
+ $assigned=$write('inventory/projects',$project);
+ $check($assigned['id']===$project['id']&&array_column($assigned['apartments'],'id')===array_column($project['apartments'],'id'),'AssignmentpreservesprojectandunitIDs');
+ $check($assigned['assignedSalesAgentIds']===[4]&&$assigned['assignedTeamLeaderId']===3,'Teamassignedlater');
+ $check($db->query("SELECT * FROM inv_apartments WHERE id=$unitId")->fetch()===$soldBefore,'Soldrecordunchangedbyassignment');
+ foreach([['assignedTeamLeaderId'=>2],['assignedTeamLeaderId'=>8],['assignedSalesAgentIds'=>[2]],['assignedSalesAgentIds'=>[7]]]as$invalid){$before=$db->query('SELECT * FROM inv_projects WHERE id='.$assigned['id'])->fetch();$reject(fn()=>$write('inventory/projects',array_replace($assigned,$invalid)),422);$check($db->query('SELECT * FROM inv_projects WHERE id='.$assigned['id'])->fetch()===$before,'Invalidassignmentrollback');$check($db->query("SELECT * FROM inv_apartments WHERE id=$unitId")->fetch()===$soldBefore,'Invalidassignmentpreservessolddata');}
+ $user(2);$reject(fn()=>$write('inventory/projects',$assigned),403);
+ $photos=[];for($i=0;$i<5;$i++)$photos[]=$write('files',['dataUrl'=>$image,'fileName'=>'editor-'.$i.'.png','purpose'=>'marketing_photo'])['url'];
+ $body=['customerName'=>'Fictional owner','address'=>'Fictional address','propertyType'=>'Apartment','serialNumber'=>'DIRECT-FIX-1','propertyInfoNote'=>'Finished fictional post','photos'=>$photos,'platform'=>'Instagram'];
+ $key=bin2hex(random_bytes(16));$entry=$write('marketing/direct-submissions',$body,$key);
+ $check($entry['stage']==='posted'&&$entry['editorId']===2&&$entry['filmingDate']===null&&$entry['filmingCompletedAt']===null,'Directpathskipsonlyproductionsteps');
+ $check($db->query('SELECT status FROM mkt_submission_outbox')->fetchColumn()==='pending','Unavailablebridgekeepsdurablependingoutbox');
+ $check((int)$sub->query('SELECT COUNT(*) FROM sub_posts')->fetchColumn()===0,'Noimpliedwebsitepublication');
+ $check($write('marketing/direct-submissions',$body,$key)===$entry,'Idempotentdirectsubmission');
+ $check((int)$db->query('SELECT COUNT(*) FROM mkt_production_entries')->fetchColumn()===1&&(int)$db->query('SELECT COUNT(*) FROM mkt_submission_outbox')->fetchColumn()===1,'Retriessingleentryandoutbox');
+ $check((int)$db->query("SELECT COUNT(*) FROM core_audit_events WHERE action='marketing.direct_submission'")->fetchColumn()===1,'Directauditeventdistinct');
+ $reject(fn()=>$write('marketing/direct-submissions',array_replace($body,['serialNumber'=>'INVALID-PHOTOS','photos'=>array_slice($photos,0,4)])),422);
+ $reject(fn()=>$write('marketing/direct-submissions',array_replace($body,['serialNumber'=>'DUP-PHOTOS','photos'=>array_fill(0,5,$photos[0])])),422);
+ $reject(fn()=>$write('marketing/direct-submissions',array_replace($body,['serialNumber'=>'MALFORMED-PHOTOS','photos'=>[[],1,2,3,4]])),422);
+ $reject(fn()=>$write('marketing/direct-submissions',$body),409);
+ $reject(fn()=>$write('marketing/direct-submissions',array_replace($body,['serialNumber'=>'PLATFORM','platform'=>'Website'])),422);
+ $user(5);$reject(fn()=>$write('marketing/direct-submissions',array_replace($body,['serialNumber'=>'OTHER-OWNER'])),404);
+ foreach([1,4,6,9]as$id){$user($id);$reject(fn()=>$write('marketing/direct-submissions',$body),403);}
+ $user(2);$db->exec('UPDATE core_branches SET active=0 WHERE id=1');$reject(fn()=>$write('marketing/direct-submissions',$body,$key),403);$db->exec('UPDATE core_branches SET active=1 WHERE id=1');
+ $db->exec('UPDATE core_users SET branch_id=2 WHERE id=2');$user(2);$reject(fn()=>$write('marketing/direct-submissions',$body,$key),404);$db->exec('UPDATE core_users SET branch_id=1 WHERE id=2');$user(2);
+ $db->exec("DELETE FROM core_role_permissions WHERE role_code='editor' AND permission_code='marketing.edit_and_post'");$reject(fn()=>$write('marketing/direct-submissions',$body,$key),403);$db->exec("INSERT INTO core_role_permissions VALUES ('editor','marketing.edit_and_post')");
+ $db->exec("UPDATE core_users SET role='sales' WHERE id=2");$user(2);$reject(fn()=>$write('marketing/direct-submissions',$body,$key),403);$db->exec("UPDATE core_users SET role='editor' WHERE id=2");$user(2);
+ $config+=['submission_dsn'=>"mysql:host=127.0.0.1;port=3397;dbname=$subName",'submission_user'=>'root','submission_password'=>''];$rc->getProperty('config')->setValue($app,$config);
+ $write('marketing/direct-submissions',$body,$key);
+ $queue=$sub->query('SELECT * FROM sub_posts')->fetch();$check($queue['publish_status']==='Submitted'&&$queue['website_property_id']===null&&$queue['published_at']===null,'BridgecreatesWebsiteAdminreviewqueueonly');
+ $check((int)$sub->query('SELECT COUNT(*) FROM sub_post_assets')->fetchColumn()===5,'Bridgecopiesonlyfivepostassets');
+ $check($db->query('SELECT status FROM mkt_submission_outbox')->fetchColumn()==='delivered','Pendingbridgecanretrythroughsameidempotencykey');
+ $write('marketing/direct-submissions',$body,$key);$check((int)$sub->query('SELECT COUNT(*) FROM sub_posts')->fetchColumn()===1,'Bridgeretryneverduplicatesqueue');
+ // Original filming/editing path remains available beside the direct submission.
+ $user(4);$pipeline=$write('marketing/entries',['customerName'=>'Fictional workflow owner','address'=>'Fictional workflow street','propertyType'=>'Villa']);
+ $user(9);$pipeline=$write('marketing/entries/'.$pipeline['id'],['version'=>1,'action'=>'schedule_filming','filmingDate'=>'2099-01-01','videographerId'=>10])['entry'];
+ $user(10);$pipeline=$write('marketing/entries/'.$pipeline['id'],['version'=>2,'action'=>'complete_filming'])['entry'];
+ $user(2);$pipeline=$write('marketing/entries/'.$pipeline['id'],['version'=>3,'action'=>'schedule_editing','editingDeadlineAt'=>'2099-01-02'])['entry'];
+ $pipeline=$write('marketing/entries/'.$pipeline['id'],['version'=>4,'action'=>'ready_for_post','contentType'=>'Finished photos'])['entry'];
+ $pipeline=$write('marketing/entries/'.$pipeline['id'],['version'=>5,'action'=>'mark_posted','serialNumber'=>'WORKFLOW-FIX-2','propertyInfoNote'=>'Existing workflow kept','photos'=>$photos,'platform'=>'Facebook'])['entry'];
+ $check($pipeline['stage']==='posted'&&(int)$sub->query('SELECT COUNT(*) FROM sub_posts')->fetchColumn()===2,'Originalworkflowanddirectpathbothreachreviewqueue');
+ echo "$n direct submission and optional project assignment assertions passed\n";
+}finally{if($db->inTransaction())$db->rollBack();$db->exec("DROP DATABASE `$subName`");$db->exec("DROP DATABASE `$name`");}

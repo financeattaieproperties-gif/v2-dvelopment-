@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, Building2, ChevronLeft, ChevronRight, Heart, MapPin, Search as SearchIcon, SlidersHorizontal } from 'lucide-react';
+import { ArrowUpRight, Building2, ChevronLeft, ChevronRight, Heart, House, KeyRound, MapPin, Search as SearchIcon, SlidersHorizontal } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { Property, Project } from '../../../src/lib/dbService';
 import { mountSwipeNavigation } from '../../../packages/customer-design-system/interactions.mjs';
@@ -128,7 +128,8 @@ function DealLinks({ params = new URLSearchParams() }: { params?: URLSearchParam
   return <div className="c-tabs">{(['', 'sale', 'rent'] as const).map(deal => {
     const next = new URLSearchParams(params);
     if (deal) next.set('dealType', deal); else next.delete('dealType');
-    return <Link key={deal} to={`/results?${next}`} aria-current={(params.get('dealType') || '') === deal ? 'page' : undefined}>{t(deal === 'sale' ? 'Buy' : deal === 'rent' ? 'Rent' : 'All properties')}</Link>;
+    const Icon = deal === 'rent' ? KeyRound : deal === 'sale' ? House : Building2;
+    return <Link key={deal} to={`/results?${next}`} aria-current={(params.get('dealType') || '') === deal ? 'page' : undefined}><Icon size={17} aria-hidden="true" />{t(deal === 'sale' ? 'Buy' : deal === 'rent' ? 'Rent' : 'All properties')}</Link>;
   })}</div>;
 }
 

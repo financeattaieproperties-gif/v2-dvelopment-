@@ -38,6 +38,7 @@
 }
 
 .inventory-wizard .button {
+  min-height: 44px;
   background: var(--ap-primary);
   color: #FFFFFF;
   border: 1px solid var(--ap-primary);
@@ -91,6 +92,7 @@
 
 .inventory-wizard .field input,
 .inventory-wizard .field select {
+  min-height: 44px;
   max-width: 100%;
   box-sizing: border-box;
   background: #FFFFFF;

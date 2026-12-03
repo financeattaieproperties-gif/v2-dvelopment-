@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { ShieldCheck } from 'lucide-react';
+import companyLogo from '../../../../public/login-logo.png';
 
 type VerifiedAgreement = { contractSerial: string; status: string; amendmentVersion: number };
 export function AgreementVerification({ token, verify, lang = 'en' }: {
@@ -15,8 +17,9 @@ export function AgreementVerification({ token, verify, lang = 'en' }: {
   }, [token, verify]);
   const fa = lang === 'fa';
   return <main className="center-screen" dir={fa ? 'rtl' : 'ltr'}>
-    <section className="panel" style={{ width: 'min(100%, 520px)' }}>
-      <h1>{fa ? 'تأیید اصالت قرارداد' : 'Agreement verification'}</h1>
+    <section className="panel" style={{ width: 'min(100%, 520px)', padding: 24 }}>
+      <img src={companyLogo} alt={fa ? 'املاک عطایی' : 'Attaie Properties'} width={148} height={64} style={{ objectFit: 'contain', maxWidth: '100%', marginBlockEnd: 20 }} />
+      <h1 className="staff-section-title"><ShieldCheck size={25} aria-hidden="true" />{fa ? 'تأیید اصالت قرارداد' : 'Agreement verification'}</h1>
       {error ? <p role="alert">{fa ? 'اصالت این قرارداد تأیید نشد.' : error}</p> : !result ?
         <p role="status">{fa ? 'در حال بررسی…' : 'Checking agreement…'}</p> : <dl>
           <dt>{fa ? 'شماره قرارداد' : 'Agreement number'}</dt><dd>{result.contractSerial}</dd>

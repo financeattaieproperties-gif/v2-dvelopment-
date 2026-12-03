@@ -180,6 +180,25 @@ export interface Followup {
   version: number;
 }
 
+export type TaskFileDirection = "assignment" | "submission" | "review";
+export interface TaskAttachment {
+  id: string;
+  taskId: number;
+  fileName: string;
+  url: string;
+  direction: TaskFileDirection;
+  uploadedByName: string;
+  uploadedByRole: string;
+  uploadedAt: string;
+  note?: string;
+}
+export interface TaskEnhancement {
+  progressPercent: number;
+  progressUpdatedAt?: string;
+  progressUpdatedBy?: string;
+  attachments: TaskAttachment[];
+  version?: number;
+}
 export interface ManagementTask {
   id: number;
   title: string;
@@ -196,6 +215,7 @@ export interface ManagementTask {
   status: "todo" | "in_progress" | "completed" | "cancelled";
   version: number;
   completedAt?: string | null;
+  enhancement?: TaskEnhancement;
 }
 
 export interface ProjectSeller {
@@ -233,7 +253,8 @@ export interface InventoryApartment {
   unitNumber: string;
   serialNumber: string;
   floor: number;
-  kind?: "apartment" | "shop" | "supermarket";
+  secondaryFloor?: number;
+  kind?: "apartment" | "duplex" | "shop" | "supermarket";
   corridor?: string;
   unitSuffix?: string;
   roofAreaSqm?: number;
@@ -367,6 +388,16 @@ export interface FinanceDeposit {
   createdAt?: string;
   postedAt?: string | null;
   version: number;
+}
+
+export interface DirectMarketingSubmissionInput {
+  customerName: string;
+  address: string;
+  propertyType: "Villa" | "Block" | "Building" | "Apartment";
+  serialNumber: string;
+  propertyInfoNote: string;
+  photos: string[];
+  platform: "Facebook" | "YouTube" | "Instagram";
 }
 
 export interface MarketingProductionEntry {

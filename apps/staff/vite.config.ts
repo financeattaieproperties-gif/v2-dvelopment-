@@ -32,8 +32,7 @@ export default defineConfig(({ command }) => {
   const isMobileApp = process.env.STAFF_MOBILE_APP === "1";
   const isSalesPwa = role === "sales";
   const htmlEntryRole = role === "sales" ? "dashboard" : role;
-  const allowPreview =
-    command === "serve" || process.env.STAFF_ALLOW_PREVIEW === "1";
+  const allowPreview = false;
 
   const plugins = [react(), localRoleRouting];
   if (isSalesPwa) {
@@ -134,7 +133,7 @@ export default defineConfig(({ command }) => {
       port: 5175,
       strictPort: true,
       fs: { allow: [resolve(import.meta.dirname, "../..")] },
-      proxy: { "/staff-api": "http://127.0.0.1:8891" },
+      proxy: { "/staff-api": "http://127.0.0.1:8891", "/api": "http://127.0.0.1:8888", "/visual-config": "http://127.0.0.1:8888" },
     },
   };
 });

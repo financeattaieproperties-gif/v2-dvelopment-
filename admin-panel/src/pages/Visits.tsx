@@ -33,7 +33,7 @@ const S = {
   select:     { padding: '0.5rem 0.75rem', border: `1px solid ${V1.border}`, borderRadius: 6, fontSize: '0.86rem', background: V1.surface, color: V1.ink } as const,
   card:       { background: V1.surface, borderRadius: 8, padding: '1.25rem 1.5rem', border: `1px solid ${V1.border}`, marginBottom: '1rem' } as const,
   noteInput:  { width: '100%', padding: '0.55rem 0.75rem', border: `1px solid ${V1.border}`, borderRadius: 6, fontSize: '0.86rem', marginTop: '0.5rem', boxSizing: 'border-box' as const, color: V1.ink } as const,
-  btn:        { padding: '0.45rem 1rem', background: V1.blue, color: 'var(--ap-ink)', border: 'none', borderRadius: 6, fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' as const } as const,
+  btn:        { padding: '0.45rem 1rem', background: V1.blue, color: 'var(--ap-on-primary)', border: 'none', borderRadius: 6, fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' as const } as const,
   clearBtn:   { padding: '0.45rem 0.9rem', background: V1.canvas, color: V1.ink, border: `1px solid ${V1.border}`, borderRadius: 6, fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' as const } as const,
 };
 

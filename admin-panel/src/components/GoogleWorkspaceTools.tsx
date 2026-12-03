@@ -190,7 +190,7 @@ const STYLES = {
     borderRadius: 6,
     border: 'none',
     background: 'var(--ap-primary)',
-    color: 'var(--ap-ink)',
+    color: 'var(--ap-on-primary)',
     fontWeight: 600,
     fontSize: '0.82rem',
     cursor: 'pointer',

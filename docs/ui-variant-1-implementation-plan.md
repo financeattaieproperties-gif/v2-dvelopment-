@@ -1,5 +1,16 @@
 # UI Variant 1 — Complete Implementation Plan & Progress Tracker
 
+## Shared panel polish — 1 December 2026
+
+- [x] Supplied Attaie logo in the staff and Website Admin drawer, compact rail and mobile header; customer shell retains the supplied logo on every route.
+- [x] Removed staff directory from all staff overview pages; department directories and user-management pages remain available separately.
+- [x] Shared SVG status cues, lead-count cards, overview/personal/team task rows, review queue, page headings, tabs and department actions follow existing Variant 1 tokens and preserve English/Dari layouts.
+- [x] Staff, Admin and customer type checks and production bundles passed. Staff bundles checked for callcenter, management, dashboard and sales.
+- [x] Local browser layout checks: 96 staff role/tab combinations; all 13 CEO tabs at390px in English and Dari; 13 Website Admin modules;8 public customer screens in desktop English and320px Dari; customer tablet navigation at850px. Logos loaded and no page-level horizontal overflow in these checks.
+- [x] Review fixture checks: request selection, required-note focus/validation, decision success/failure and next-page availability after clearing the current page. Fictional data only.
+
+Evidence and limits: `.workflow/runs/20261201-ceo-annotations/run-record.md`. Native wrappers were not rebuilt, authenticated customer screens were not browser-tested, and no hosted deployment or real backend verification occurred. This entry does not extend historical release-readiness claims.
+
 ## Current architectural update — 29 November 2026
 
 The owner-selected palette `#FFFFFF #F6F8FA #171A1F #545454 #298FCE #19A64F` supersedes historical colors below. Current evidence: `docs/verification/2026-11-28/README.md`. Historical checkmarks are not fresh release proof.

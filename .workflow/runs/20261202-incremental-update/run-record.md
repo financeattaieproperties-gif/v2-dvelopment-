@@ -1,0 +1,5 @@
+# Incremental update correction
+
+Owner clarified only today approved changes should be added on top of existing app. Supersedes full-install delivery for this request. No source edits, hosting writes, DB mutations or resets. Reuse exact independently reviewed release assets/PHP. Publicoverlay: ten dashboard bundles (staff9+WebsiteAdmin), Vault2PHP. Privateoverlay: six staff sourcePHP files. Exclude rootwebsite/customer/APIpointers/configexamples/routing/.userini/bootstrap/freshSQL/accountseeds/oldmigrations. Optional120additive SQL outsideuploadZIPs, metadataSELECT-only preflight. Preserve oldassets/data/config. Existinghost/schemastillunverified. Manifest lists every overlaymember. Independent incrementalQA requested.
+
+Independent local incremental QA PASS for95overlayfiles and exclusions; unchanged publicbootstrap prerequisite documented. FinalouterZIP verified CRC/memberbytes: releases/ATTAIE-TODAYS-UPDATE-2026-12-02.zip SHA256 e845ba1eee04a27b2a8d283e60b95de1991de2ca1d828fba69ffc2ce7774c5af. No deployed compatibility or hosted data changes claimed.

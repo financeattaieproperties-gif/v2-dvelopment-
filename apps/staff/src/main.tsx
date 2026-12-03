@@ -81,6 +81,7 @@ import {
   writeOfflineSessionUser,
   writeOfflineViewData,
 } from "../../../packages/staff-contracts/offline-cache.mjs";
+import { canUseRuntimeOfflineCache, getRuntimeCleanupSummary, hasBlockedPreviewOutbox, isRetiredPreviewOutboxIdentity, isSyntheticOfflineIdentity } from "./runtimeDataCleanup";
 import { useOnlineStatus } from "./hooks/useOnlineStatus";
 import { usePWAInstall } from "./hooks/usePWAInstall";
 import { useLowBatteryWarning } from "./hooks/useLowBatteryWarning";
@@ -96,10 +97,7 @@ import {
   SubmissionsStatusView,
 } from "./components/MarketingWorkspace";
 import { EngineeringWorkspace } from "./components/EngineeringWorkspace";
-import {
-  DepartmentRosterStrip,
-  getDepartmentStaffForPage,
-} from "./components/DepartmentRosterStrip";
+import { getDepartmentStaffForPage } from "./components/DepartmentRosterStrip";
 import { MobileFollowupCardList } from "./components/SalesMobileCards";
 import {
   StaffCalendarSyncConfirmModal,
@@ -107,14 +105,13 @@ import {
   type PendingStaffCalendarSync,
 } from "./components/GoogleWorkspaceIntegration";
 import type { DateRange } from "./components/ui/date-range-picker";
-import { DigitalVault } from "./components/DigitalVault";
+import { DigitalVault, canDeleteVaultItems } from "./components/DigitalVault";
 import { staffVaultApiBase, staffVaultHeaders } from "./api";
 import {
   type ModalState,
   type Page,
   ROLE_LABELS,
   STAFF_SIDEBAR_COMPACT_KEY,
-  SWITCHABLE_ROLES,
   base,
   client,
   fa,
@@ -130,7 +127,8 @@ import {
   readStaffSidebarCompact,
   searchParams,
 } from "./staffConfig";
-import { Empty, Modal } from "./components/StaffUiPrimitives";
+import { Empty, Modal, StatusBadge } from "./components/StaffUiPrimitives";
+import panelLogo from "../../../public/login-logo.png";
 import {
   AssignForm,
   EntryForm,
@@ -152,6 +150,21 @@ import "./styles.css";
 import "./callcenter-theme.css";
 import "../../../packages/customer-design-system/styles.css";
 import "./architectural.css";
+
+// Retain the old identity marker until its outbox can be quarantined. Never display
+// its fixture views or overwrite it with a real user whose numeric ID may collide.
+function canUseOfflineCache(panelId: string): boolean {
+  return canUseRuntimeOfflineCache(panelId);
+}
+function readVerifiedOfflineView(panelId: string, view: string, query = "") {
+  return canUseOfflineCache(panelId) ? readOfflineViewData(panelId, view, query) : null;
+}
+function writeVerifiedOfflineUser(panelId: string, user: StaffUser): void {
+  if (canUseOfflineCache(panelId)) writeOfflineSessionUser(panelId, user);
+}
+function clearVerifiedOfflineSnapshot(panelId: string): void {
+  if (canUseRuntimeOfflineCache(panelId)) clearOfflineSnapshot(panelId);
+}
 
 function App() {
   const [language, setLanguage] = useState<"en" | "fa">(() =>
@@ -175,6 +188,12 @@ function App() {
   const [filter, setFilter] = useState("today");
   const [notice, setNotice] = useState("");
   const [justSignedOut, setJustSignedOut] = useState(false);
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   const isOnline = useOnlineStatus();
   const {
     battery,
@@ -231,6 +250,66 @@ function App() {
 
   const activeRole: Role = session?.user?.role || (management ? "ceo" : "callcenter");
   const isCallCenterOnly = activeRole === "callcenter" && !isDashboardPath && !management;
+  const canCreateLeadEntry =
+    activeRole === "callcenter" ||
+    activeRole === "sales" ||
+    activeRole === "ceo";
+
+  const tabEntryAction: { label: string; onClick: () => void } | null = (() => {
+    if (page === "overview" && canCreateLeadEntry) {
+      return {
+        label: "New entry",
+        onClick: () => setModal({ kind: "entry", title: "New entry" }),
+      };
+    }
+    if (page === "leads" && canCreateLeadEntry) {
+      return {
+        label: "New lead",
+        onClick: () => setModal({ kind: "entry", title: "New lead" }),
+      };
+    }
+    if (page === "customers" && canCreateLeadEntry) {
+      return {
+        label: "New customer",
+        onClick: () => setModal({ kind: "entry", title: "New customer" }),
+      };
+    }
+    if (page === "followups" && canCreateLeadEntry) {
+      return {
+        label: "New follow-up",
+        onClick: () => setModal({ kind: "entry", title: "New follow-up" }),
+      };
+    }
+    if (
+      page === "projects" &&
+      (activeRole === "manager" ||
+        activeRole === "ceo" ||
+        activeRole === "sales_leader")
+    ) {
+      return {
+        label: "New project",
+        onClick: () =>
+          document
+            .querySelector<HTMLButtonElement>(
+              '[data-testid="open-project-wizard-btn"]',
+            )
+            ?.click(),
+      };
+    }
+    if (page === "contracts" && activeRole === "manager") {
+      return {
+        label: "New contract",
+        onClick: () =>
+          document
+            .querySelector<HTMLButtonElement>(
+              '[data-testid="open-hr-contract-wizard-btn"]',
+            )
+            ?.click(),
+      };
+    }
+    return null;
+  })();
+
   const effectiveLanguage = isCallCenterOnly ? "en" : language;
   const userId = session?.user?.id;
 
@@ -248,6 +327,8 @@ function App() {
       const cachedUser = snapshot?.user as StaffUser | undefined;
       if (
         !cachedUser ||
+        isSyntheticOfflineIdentity(cachedUser) ||
+        hasBlockedPreviewOutbox(panelSpec.panelId) ||
         (!isPreview &&
           !(panelSpec.allowedRoles as readonly string[]).includes(cachedUser.role))
       ) {
@@ -279,7 +360,7 @@ function App() {
           current,
           isRootPath,
         ) as Page;
-        const cachedView = readOfflineViewData(
+        const cachedView = readVerifiedOfflineView(
           panelSpec.panelId,
           resolvedPage === "profile" ? "overview" : resolvedPage,
         );
@@ -299,7 +380,7 @@ function App() {
       try {
         const s = await client.session();
         if (!s.user) {
-          clearOfflineSnapshot(panelSpec.panelId);
+          clearVerifiedOfflineSnapshot(panelSpec.panelId);
           setSession(null);
           return;
         }
@@ -324,7 +405,7 @@ function App() {
           }
         }
         writePreferredWorkspaceRole(resolvedUser.role);
-        writeOfflineSessionUser(panelSpec.panelId, resolvedUser);
+        writeVerifiedOfflineUser(panelSpec.panelId, resolvedUser);
         refreshOutboxCounts(resolvedUser.id);
         setOfflineSavedAt(null);
         setSession({ ...s, user: resolvedUser });
@@ -351,7 +432,7 @@ function App() {
 
     void bootSession().finally(() => setStarting(false));
     const expire = () => {
-      clearOfflineSnapshot(panelSpec.panelId);
+      clearVerifiedOfflineSnapshot(panelSpec.panelId);
       setOfflineSavedAt(null);
       setSession(null);
       setData(null);
@@ -364,6 +445,10 @@ function App() {
 
   const syncQueuedOfflineEntries = useCallback(async () => {
     if (!session || syncInFlightRef.current) return null;
+    if (!canUseRuntimeOfflineCache(panelSpec.panelId) || isRetiredPreviewOutboxIdentity(panelSpec.panelId, session.user.id)) {
+      setError(t("Offline preview entries could not be set aside. Automatic sync is blocked."));
+      return null;
+    }
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       refreshOutboxCounts(session.user.id);
       return null;
@@ -452,7 +537,7 @@ function App() {
     try {
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         refreshOutboxCounts(session.user.id);
-        const cached = readOfflineViewData(panelSpec.panelId, targetView, query);
+        const cached = readVerifiedOfflineView(panelSpec.panelId, targetView, query);
         if (cached?.data && current === generation.current) {
           setData(cached.data as DashboardData);
           setOfflineSavedAt(cached.savedAt);
@@ -474,7 +559,7 @@ function App() {
         setData(result);
         setOfflineSavedAt(null);
         setError("");
-        writeOfflineViewData(panelSpec.panelId, targetView, result, {
+        if (canUseOfflineCache(panelSpec.panelId)) writeOfflineViewData(panelSpec.panelId, targetView, result, {
           query,
           page: number,
         });
@@ -482,7 +567,7 @@ function App() {
     } catch (e) {
       if (isNetworkOfflineError(e)) {
         refreshOutboxCounts(session.user.id);
-        const cached = readOfflineViewData(panelSpec.panelId, targetView, query);
+        const cached = readVerifiedOfflineView(panelSpec.panelId, targetView, query);
         if (cached?.data && current === generation.current) {
           setData(cached.data as DashboardData);
           setOfflineSavedAt(cached.savedAt);
@@ -570,7 +655,7 @@ function App() {
     }).format(new Date(value));
 
   const badge = (value: string) => (
-    <span className={`badge ${value}`}>{t(labels[value] || value)}</span>
+    <StatusBadge value={value} label={t(labels[value] || value)} />
   );
 
   const manager = !!session && isManagerRole(session.user.role);
@@ -707,6 +792,7 @@ function App() {
   const tabs = roleAllowedPages
     ? rawTabs.filter((t) => roleAllowedPages.includes(t.id))
     : rawTabs;
+  const PageIcon = page === "profile" ? UserRound : tabs.find(tab => tab.id === page)?.icon || LayoutDashboard;
 
   const headings: Record<Page, [string, string]> = {
     overview: ["Overview", "Your day, clearly organized."],
@@ -936,7 +1022,7 @@ function App() {
         justSignedOut={justSignedOut}
         onLogin={(s) => {
           writePreferredWorkspaceRole(s.user.role);
-          writeOfflineSessionUser(panelSpec.panelId, s.user);
+          writeVerifiedOfflineUser(panelSpec.panelId, s.user);
           try {
             if (s.user?.name) localStorage.setItem("attaie_staff_last_user", s.user.name);
           } catch {
@@ -1055,7 +1141,7 @@ function App() {
             title={t("Attaie Properties")}
             aria-label={t("Attaie Properties")}
           >
-            <Building2 size={18} />
+            <img src={panelLogo} alt="" className="pillar-brand-logo" />
           </a>
           <div className="pillar-rail-nav">
             {pillars.map((pillar) => {
@@ -1108,7 +1194,7 @@ function App() {
         <div className="sub-drawer">
           <div className="sub-drawer-head">
             <div>
-              <div className="sub-drawer-kicker">{t("Attaie Properties")}</div>
+              <img className="panel-brand-logo" src={panelLogo} alt={t("Attaie Properties")} />
               <div className="sub-drawer-title">
                 {t(activePillar?.label || "Workspace")}
               </div>
@@ -1233,80 +1319,12 @@ function App() {
             >
               <Menu size={20} />
             </button>
+            <a className="mobile-panel-brand" href={`${base}/${isPreview ? "?preview=1" : ""}`} aria-label={t("Attaie Properties")}><img src={panelLogo} alt="" /></a>
             <span>{t(activePillar?.label || (!isDashboardPath ? (manager ? "Management" : "Call Center") : roleLabel))}</span>
             <span className="crumb-divider">/</span>
             <strong>{t(headings[page][0])}</strong>
           </div>
           <div className="topbar-actions">
-            {(isPreview || (typeof window !== "undefined" && window.location.search.includes("preview=1"))) && (
-              <div
-                className="preview-role-switcher"
-                data-testid="presentation-role-switcher"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  background: "var(--ap-primary-soft)",
-                  border: "1px solid var(--ap-primary)",
-                  borderRadius: "6px",
-                  padding: "3px 8px",
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: "11px",
-                    fontWeight: 700,
-                    color: "var(--staff-link)",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.5px",
-                  }}
-                >
-                  Lens:
-                </span>
-                <select
-                  value={session?.user.role || activeRole}
-                  aria-label="Switch presentation role lens"
-                  style={{
-                    background: "transparent",
-                    border: "none",
-                    color: "var(--staff-link)",
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                  }}
-                  onChange={(e) => {
-                    const nextRole = e.target.value as Role;
-                    if (!session) return;
-                    const layout = (ROLE_DASHBOARD_LAYOUT_MAP as Record<string, any>)[nextRole];
-                    const nextUser: StaffUser = {
-                      ...session.user,
-                      role: nextRole,
-                      departmentCode:
-                        layout?.defaultPillar === "sales"
-                          ? "sales"
-                          : nextRole === "finance_manager"
-                          ? "finance"
-                          : nextRole === "editor" || nextRole === "videographer" || nextRole === "marketing_manager"
-                          ? "production"
-                          : nextRole.includes("designer") || nextRole === "architect"
-                          ? "engineering"
-                          : "management",
-                    };
-                    setSession({
-                      ...session,
-                      user: nextUser,
-                    });
-                    if (layout?.defaultPage) {
-                      navigate(layout.defaultPage as Page);
-                    }
-                  }}
-                >
-                  {SWITCHABLE_ROLES.map(({ role }) => (
-                    <option key={role} value={role}>{t(ROLE_LABELS[role] || role)}</option>
-                  ))}
-                </select>
-              </div>
-            )}
             {panelSpec.panelId === "sales" && battery.visible && (
               <span
                 className={`header-battery-indicator tone-${battery.tone}`}
@@ -1472,6 +1490,42 @@ function App() {
                 {language === "en" ? "دری" : "English"}
               </button>
             )}
+            <time
+              dateTime={now.toISOString()}
+              data-testid="staff-live-datetime"
+              title="Kabul · UTC+04:30"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "6px 10px",
+                borderRadius: 8,
+                border: "1px solid #E2E8F0",
+                background: "#F8FAFC",
+                color: "#1E293B",
+                fontSize: 12,
+                fontWeight: 600,
+                fontVariantNumeric: "tabular-nums",
+                whiteSpace: "nowrap",
+              }}
+            >
+              <Clock3 size={14} aria-hidden="true" style={{ color: "#0072BC" }} />
+              <span>
+                {new Intl.DateTimeFormat(
+                  language === "fa" && !isCallCenterOnly ? "fa-AF" : "en-GB",
+                  {
+                    timeZone: "Asia/Kabul",
+                    weekday: "short",
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                  },
+                ).format(now)}
+              </span>
+            </time>
             <span className="avatar small gold">
               {initials(session.user.name)}
             </span>
@@ -1480,7 +1534,7 @@ function App() {
         <main className="content" ref={workspaceRef}>
           <div className="page-heading" data-ap-motion>
             <div>
-              <h1>{t(headings[page][0])}</h1>
+              <h1 className="workspace-page-title"><span className="workspace-symbol"><PageIcon size={23} strokeWidth={1.75} aria-hidden="true" /></span>{t(headings[page][0])}</h1>
               <p>{t(headings[page][1])}</p>
             </div>
             <div className="heading-actions">
@@ -1503,20 +1557,20 @@ function App() {
                     {t("Assign task")}
                   </button>
                 )}
-              {(activeRole === "callcenter" ||
-                activeRole === "sales" ||
-                activeRole === "ceo") && (
+              {tabEntryAction && (
                 <button
                   className={canAssignTasks && (page === "team" || page === "tasks" || page === "overview") ? "button secondary" : "button"}
                   data-testid="new-entry-btn"
-                  onClick={() => setModal({ kind: "entry" })}
+                  onClick={tabEntryAction.onClick}
                 >
                   <Plus size={17} />
-                  {t("New entry")}
+                  {t(tabEntryAction.label)}
                 </button>
               )}
             </div>
           </div>
+          {getRuntimeCleanupSummary().quarantinedEntries > 0 && <p className="form-note" role="status" data-testid="retired-preview-outbox-notice">{t("Offline entries from a removed preview were kept aside and will not sync.")} {getRuntimeCleanupSummary().quarantinedEntries}</p>}
+          {hasBlockedPreviewOutbox(panelSpec.panelId) && <p className="form-error" role="alert" data-testid="retired-preview-outbox-blocked">{t("Offline preview entries could not be set aside. Automatic sync is blocked.")}</p>}
           {showLowBatteryWarning && (
             <div
               className="low-battery-warning-banner"
@@ -1635,28 +1689,6 @@ function App() {
             </div>
           )}
 
-          {[
-            "overview",
-            "leaderboard",
-            "projects",
-            "contracts",
-            "finance",
-            "marketing",
-            "submissions",
-            "deliverables",
-            "leads",
-            "followups",
-            "customers",
-            "team",
-          ].includes(page) && (
-            <DepartmentRosterStrip
-              page={page}
-              users={data?.assignees || []}
-              branches={data?.branches || []}
-              t={t}
-            />
-          )}
-
           {page === "leaderboard" && (
             <WeeklyLeaderboardPage
               leads={data?.leads || []}
@@ -1703,6 +1735,10 @@ function App() {
               onExportSheets={() => setSheetsExportMode("inventory")}
               onSaveProject={async (proj) => {
                 await client.saveProject(proj);
+                await refresh();
+              }}
+              onDeleteProject={async (project, confirmationCode, key) => {
+                await client.deleteProject(project.id, { version: project.version, confirmationCode }, key);
                 await refresh();
               }}
               onNotice={setNotice}
@@ -1760,6 +1796,10 @@ function App() {
               actorRole={activeRole}
               onCreateEntry={async (payload) => {
                 await client.createMarketingEntry(payload);
+                await refresh();
+              }}
+              onDirectSubmit={async (payload, key) => {
+                await client.createDirectMarketingSubmission(payload, key);
                 await refresh();
               }}
               onAdvanceEntry={async (id, action, payload) => {
@@ -1845,6 +1885,7 @@ function App() {
                 apiBaseUrl={staffVaultApiBase()}
                 sessionKey={`${session?.user.id}:${activeRole}:${session?.csrfToken}`}
                 requestHeaders={staffVaultHeaders}
+                canDelete={canDeleteVaultItems(activeRole)}
               />
             </div>
           )}
@@ -1881,14 +1922,15 @@ function App() {
         <AnimatePresence>
           {(activeRole === "sales" || activeRole === "callcenter") &&
             !modal &&
+            tabEntryAction &&
             ["leads", "followups", "customers"].includes(page) && (
               <motion.button
                 key="mobile-fab"
                 type="button"
                 className="mobile-fab"
                 data-testid="mobile-fab-new-entry"
-                onClick={() => setModal({ kind: "entry" })}
-                aria-label={t("New entry")}
+                onClick={tabEntryAction.onClick}
+                aria-label={t(tabEntryAction.label)}
                 initial={{ opacity: 0, scale: 0.9, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 10 }}
@@ -1896,7 +1938,7 @@ function App() {
                 transition={{ type: "spring", bounce: 0.15, visualDuration: 0.22 }}
               >
                 <Plus size={18} />
-                <span>{t("New entry")}</span>
+                <span>{t(tabEntryAction.label)}</span>
               </motion.button>
             )}
         </AnimatePresence>
@@ -1948,15 +1990,16 @@ function App() {
       {modal && (
         <Modal
           title={t(
-            {
-              entry: "New entry",
-              feedback: "Feedback",
-              task: "Task details",
-              detail: "Activity history",
-              assign: "Assign task",
-              staff: "Create agent",
-              department: "Create department",
-            }[modal.kind],
+            modal.title ||
+              {
+                entry: "New entry",
+                feedback: "Feedback",
+                task: "Task details",
+                detail: "Activity history",
+                assign: "Assign task",
+                staff: "Create agent",
+                department: "Create department",
+              }[modal.kind],
           )}
           close={() => setModal(null)}
           t={t}
@@ -2062,6 +2105,12 @@ function App() {
 
 document.documentElement.dataset.attaieUi = "architectural";
 document.documentElement.dataset.attaieDashboard = "true";
+if (
+  import.meta.env.DEV &&
+  new URLSearchParams(window.location.search).get("annotate") === "1"
+) {
+  void import("./devAnnotate").then((m) => m.mountDevAnnotator());
+}
 createRoot(document.getElementById("root")!).render(
   <MotionConfig reducedMotion="user">
     <App />

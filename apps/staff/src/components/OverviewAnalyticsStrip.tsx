@@ -1,4 +1,5 @@
 import type { Lead, Followup } from "../../../../packages/staff-contracts/types";
+import { Activity, CircleCheck, CircleMinus, FilePenLine, Info, Timer, UsersRound } from "lucide-react";
 import { observedFollowupCompliance, observedLeadDistribution } from "../../../../packages/staff-contracts/observed-metrics.mjs";
 
 interface OverviewAnalyticsStripProps {
@@ -45,8 +46,8 @@ export function OverviewAnalyticsStrip({ activeRole, leads, followups, language 
   const fa = language === "fa";
   if (activeRole === "sales") {
     const result = observedFollowupCompliance(followups);
-    return <section className="panel observed-analytics" style={{ marginBottom: 16 }}>
-      <h2>{fa ? "رعایت مهلت پیگیری" : "Follow-up compliance"}</h2>
+    return <section className="panel observed-analytics">
+      <div className="workspace-section-heading"><span className="workspace-symbol"><Timer aria-hidden="true" size={21} /></span><h2>{fa ? "رعایت مهلت پیگیری" : "Follow-up compliance"}</h2></div>
       <p>{fa ? "پیگیری‌های در انتظار شامل درصد نیست." : "Pending follow-ups are excluded from the percentage."}</p>
       <strong style={{fontVariantNumeric:"tabular-nums",fontSize:28}}>{result.percent === null ? "—" : `${result.percent}%`}</strong>
       <p>{fa ? "به‌موقع / دیرشده / در انتظار" : "On time / Late / Pending"}: {result.onTime} / {result.late} / {result.pending}</p>
@@ -55,10 +56,13 @@ export function OverviewAnalyticsStrip({ activeRole, leads, followups, language 
   if (!["manager", "ceo", "callcenter"].includes(activeRole)) return null;
   const distribution = observedLeadDistribution(leads);
   const labels: Record<string,string> = fa ? {draft:"پیش‌نویس",active:"فعال",closed:"معامله بسته‌شده",lost:"از دست‌رفته"} : {draft:"Draft",active:"Active",closed:"Deal closed",lost:"Lost"};
-  return <section className="panel observed-analytics" style={{marginBottom:16}}>
-    <h2>{fa ? "فعالیت سرنخ‌ها" : "Lead activity"}</h2>
-    <p>{fa ? "خلاصهٔ رکوردهای همین نما." : "Summary of the records in this view."}</p>
-    <div style={{display:"flex",flexWrap:"wrap",gap:24}}>{distribution.map(({status,count}: {status:string;count:number}) => <div key={status}><span>{labels[status]}</span><strong style={{display:"block",fontSize:24,fontVariantNumeric:"tabular-nums"}}>{count}</strong></div>)}</div>
-    <p>{fa ? "مقایسهٔ تاریخی در دسترس نیست." : "No historical comparison available."}</p>
+  const icons = { draft: FilePenLine, active: UsersRound, closed: CircleCheck, lost: CircleMinus };
+  return <section className="panel observed-analytics">
+    <div className="workspace-section-heading"><span className="workspace-symbol"><Activity aria-hidden="true" size={21} /></span><div><h2>{fa ? "فعالیت سرنخ‌ها" : "Lead activity"}</h2><p>{fa ? "وضعیت سرنخ‌های موجود در این نما." : "Lead status across the records in this view."}</p></div></div>
+    <dl className="lead-status-grid">{distribution.map(({status,count}: {status:string;count:number}) => {
+      const Icon = icons[status as keyof typeof icons] || Activity;
+      return <div key={status} className={`lead-status-card lead-status-${status}`}><dt><Icon aria-hidden="true" size={20} strokeWidth={1.75} />{labels[status] || status}</dt><dd>{count.toLocaleString(fa ? "fa-AF" : "en")}</dd></div>;
+    })}</dl>
+    <p className="analytics-context"><Info aria-hidden="true" size={15} />{fa ? "تعداد فعلی سرنخ‌ها؛ مقایسهٔ تاریخی در دسترس نیست." : "Current lead counts. Historical comparison is not available yet."}</p>
   </section>;
 }

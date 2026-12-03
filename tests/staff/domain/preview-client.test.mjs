@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { previewClient, getSharedStaffStore } from '../../../apps/staff/src/preview.ts';
+import { previewClient, getSharedStaffStore } from '../fixtures/preview-client.ts';
 
 test('preview starts with empty project and unit catalogs and fictional identities', () => {
   const store = getSharedStaffStore();

@@ -20,13 +20,13 @@ const posArgs = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const output = path.resolve(posArgs[0] || path.join(root, 'releases', `manual-${isProduction ? 'production' : 'staging'}-dashboard-completion-${stamp}`));
 const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
 const walk = directory => fs.readdirSync(directory, {withFileTypes:true}).flatMap(entry => entry.isDirectory() ? walk(path.join(directory, entry.name)) : [path.join(directory, entry.name)]);
-const freshInternal = ['001-core.sql','010-callcenter.sql','020-inventory.sql','030-sales-crm.sql','040-hr-finance.sql','050-marketing-production.sql','060-engineering.sql','090-role-migration.sql','095-retire-finance-assistant.sql','100-dashboard-completion.sql','103-customer-property-leads.sql','110-ceo-manager-branch-model.sql'];
+const freshInternal = ['001-core.sql','010-callcenter.sql','020-inventory.sql','030-sales-crm.sql','040-hr-finance.sql','050-marketing-production.sql','060-engineering.sql','090-role-migration.sql','095-retire-finance-assistant.sql','100-dashboard-completion.sql','103-customer-property-leads.sql','110-ceo-manager-branch-model.sql','120-task-exchange-duplex.sql'];
 function sourceAudit() {
   console.log(`Target: ${targetOrigin}`);
   const catalog = JSON.parse(read('deployment/v2/project-showcase.json'));
   if (catalog.projects.length || catalog.units.length) throw new Error('New packages require empty project/unit catalogs.');
   for (const file of freshInternal) if (!fs.existsSync(path.join(root,'staff-service/database',file))) throw new Error(`Missing SQL: ${file}`);
-  for (const file of ['App.php','Completion.php','CompletionRules.php','Domain.php','FirebaseAuth.php','LeadPropertyClaims.php','CustomerReview.php']) if (!fs.existsSync(path.join(root,'staff-service/src',file))) throw new Error(`Missing service source: ${file}`);
+  for (const file of ['App.php','Completion.php','CompletionRules.php','Domain.php','FirebaseAuth.php','LeadPropertyClaims.php','CustomerReview.php','TaskExchange.php','InventoryRules.php','DirectSubmission.php','ProjectDeletion.php']) if (!fs.existsSync(path.join(root,'staff-service/src',file))) throw new Error(`Missing service source: ${file}`);
   for (const file of ['customer-service/database/001-customer.sql','customer-service/src/Bootstrap.php','public/customer-api/index.php','apps/customer/index.html']) if (!fs.existsSync(path.join(root,file))) throw new Error(`Missing customer source: ${file}`);
   if (/CREATE TABLE\s+(?:core_|inv_|hr_|fin_|cc_|sub_)/i.test(read('public/api/schema.sql'))) throw new Error('Website schema contains another database module.');
   console.log('Source packaging audit passed: empty catalog, complete PHP source, separate SQL inputs.');
@@ -150,7 +150,7 @@ write('database/fresh/01-website.sql',header('WEBSITE database')+read('public/ap
 write('database/fresh/02-internal-crm.sql',header('SEPARATE INTERNAL OFFICE CRM database')+freshInternal.map(name=>`\n-- SOURCE ${name}\n`+read(`staff-service/database/${name}`)).join('\n'));
 write('database/fresh/03-submissions.sql',header('SEPARATE THIRD SUBMISSION database')+read('staff-service/database/055-submissions-db.sql'));
 write('database/fresh/04-customer.sql',header('SEPARATE CUSTOMER database')+read('customer-service/database/001-customer.sql'));
-for(const name of ['090-role-migration.sql','095-retire-finance-assistant.sql','100-dashboard-completion.sql','103-customer-property-leads.sql','104-backfill-customer-property-leads.sql','110-ceo-manager-branch-model.sql'])copy(`staff-service/database/${name}`,`database/upgrade/internal-crm/${name}`);
+for(const name of ['090-role-migration.sql','095-retire-finance-assistant.sql','100-dashboard-completion.sql','103-customer-property-leads.sql','104-backfill-customer-property-leads.sql','110-ceo-manager-branch-model.sql','120-task-exchange-duplex.sql'])copy(`staff-service/database/${name}`,`database/upgrade/internal-crm/${name}`);
 copy('staff-service/tools/preflight-lead-properties.php','private/app/tools/preflight-lead-properties.php');
 copy('staff-service/database/102-website-submission-map.sql','database/upgrade/website/102-website-submission-map.sql');
 copy('public/api/migrations/2026-11-13-inquiry-receipts.sql','database/upgrade/website/2026-11-13-inquiry-receipts.sql');
@@ -160,7 +160,7 @@ write('database/upgrade/README.md', `# Existing V2 upgrade only
 
 Back up all existing V2 databases (WEBSITE, INTERNAL CRM, SUBMISSIONS, and CUSTOMER if already installed), uploads and private configuration. Verify SELECT DATABASE() before every import. Never import fresh schemas over existing records.
 
-Inspect installed versions, tables and columns first. Apply only missing changes, in order: 090, 095, 100, 103, then 110 to INTERNAL CRM. Migration 100 and 103 ALTER statements run once; inspect partial failures before any retry. Migration 110 can deactivate branchless accounts: review core_branch_assignment_issues and explicitly map active branches before enabling access. Preserve historical IDs, records, Firebase UID mappings and files.
+Inspect installed versions, tables and columns first. Apply only missing changes, in order: 090, 095, 100, 103, 110, then 120 to INTERNAL CRM. Migration 100 and 103 ALTER statements run once; inspect partial failures before any retry. Migration 110 can deactivate branchless accounts: review core_branch_assignment_issues and explicitly map active branches before enabling access. Preserve historical IDs, records, Firebase UID mappings and files. Migration120 adds task progress/file associations and duplex second floors; inspect its columns/tables first, apply once only when absent, and do not retry a partial ALTER blindly. Deploy the matching staff PHP and client bundle together.
 
 After 103, run the read-only lead_property_preflight(PDO) report from private/app/tools/preflight-lead-properties.php against the verified INTERNAL CRM connection in a private administrative environment. It does not resolve identities or mutate records. Review every reported duplicate, missing property, phone identity and branch mismatch. Pause writes and take another backup before optional 104 backfill; import 104 only after the report is ready and every resolution is reviewed. Never delete historical leads or guess identity matches to bypass the guard.
 

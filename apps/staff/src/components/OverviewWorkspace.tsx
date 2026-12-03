@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarClock,
-  Check,
   ClipboardList,
   Clock3,
   PhoneIncoming,
@@ -20,6 +19,7 @@ import { AgentConversionChart } from "./AgentConversionChart";
 import { LeadConversionFunnelChart } from "./LeadConversionFunnelChart";
 import { OverviewAnalyticsStrip } from "./OverviewAnalyticsStrip";
 import { Empty } from "./StaffUiPrimitives";
+import { WorkspaceTaskRow } from "./WorkspaceTaskRow";
 
 export function OverviewWorkspace({
   t,
@@ -32,7 +32,6 @@ export function OverviewWorkspace({
   navigate,
   setModal,
   followupTable,
-  badge,
   format,
 }: {
   t: Translate;
@@ -206,22 +205,7 @@ export function OverviewWorkspace({
             </div>
             <ClipboardList size={19} />
           </div>
-          {data?.tasks.slice(0, 3).map((task) => (
-            <button
-              className="task-mini"
-              key={task.id}
-              onClick={() => setModal({ kind: "task", item: task })}
-            >
-              <span className="task-check">
-                <Check size={14} />
-              </span>
-              <span>
-                <strong>{task.title}</strong>
-                <small>{format(task.deadlineAt)}</small>
-              </span>
-              {badge(task.priority)}
-            </button>
-          ))}
+          {!!data?.tasks.length && <ul className="workspace-task-list" role="list">{data.tasks.slice(0, 3).map(task => <li key={task.id}><WorkspaceTaskRow compact task={task} language={language} serverTime={data.serverTime} format={format} onOpen={() => setModal({ kind: "task", item: task })} /></li>)}</ul>}
           {!data?.tasks.length && (
             <Empty
               title={t("No records to show")}

@@ -5,6 +5,7 @@ import type {
   ProjectPreparationInput,
   CustomerReviewRequest,
   DashboardData,
+  DirectMarketingSubmissionInput,
   EngineeringDeliverable,
   Feedback,
   FinanceDeposit,
@@ -16,7 +17,11 @@ import type {
   Session,
   StaffUser,
   SubmissionPost,
+  TaskEnhancement,
+  TaskFileDirection,
 } from "../../../packages/staff-contracts/types";
+
+import { clearLegacyTaskEnhancements } from "./taskEnhancements";
 
 import { resolveStaffApiEndpoint } from "../../../packages/staff-contracts/role-preference.mjs";
 import { signIn, resetPassword } from "./auth/firebase.mjs";
@@ -123,6 +128,7 @@ export const api = {
     return null;
   },
   async session() {
+    clearLegacyTaskEnhancements();
     const data = await request<Omit<Session, "user"> & { user: StaffUser | null }>(
       "session",
     );
@@ -130,6 +136,7 @@ export const api = {
     return data;
   },
   async login(username: string, password: string) {
+    clearLegacyTaskEnhancements();
     window.dispatchEvent(new Event("attaie-vault-session-ending"));
     const idToken = await signIn(import.meta.env.VITE_STAFF_FIREBASE_API_KEY || "", username, password);
     await this.session();
@@ -146,6 +153,7 @@ export const api = {
     throw new Error("Password authentication is enabled; Google sign-in is disabled.");
   },
   async logout() {
+    clearLegacyTaskEnhancements();
     window.dispatchEvent(new Event("attaie-vault-session-ending"));
     return await request("auth/logout", "POST", {});
   },
@@ -164,6 +172,26 @@ export const api = {
     request("tasks", "POST", body, key),
   taskStatus: (id: number, status: string, version: number, key?: string) =>
     request(`tasks/${id}`, "PATCH", { status, version }, key),
+  taskEnhancement: (id: number) => request<TaskEnhancement>(`tasks/${id}/enhancement`),
+  taskProgress: (id: number, progressPercent: number, version: number, key?: string) =>
+    request<TaskEnhancement>(`tasks/${id}/progress`, "POST", { progressPercent, version }, key),
+  taskAttachment: (id: number, body: { dataUrl: string; fileName: string; direction: TaskFileDirection; note?: string }, key?: string) =>
+    request<TaskEnhancement>(`tasks/${id}/attachments`, "POST", body, key),
+  async downloadTaskAttachment(urlPath: string, fileName: string, signal?: AbortSignal): Promise<void> {
+    const id = /^\/staff-api\/v1\/files\/([a-f0-9]{32})$/.exec(urlPath)?.[1];
+    if (!id) throw new Error("Invalid task file reference.");
+    const runtimeBase = (window as { __ATTAIE_STAFF_API_BASE_URL__?: string }).__ATTAIE_STAFF_API_BASE_URL__ || "";
+    const endpoint = resolveStaffApiEndpoint(`files/${encodeURIComponent(id)}`, envApiBaseUrl, runtimeBase);
+    const response = await fetch(endpoint.url, { credentials: endpoint.credentials as RequestCredentials, cache: "no-store", signal });
+    if (!response.ok) throw new Error("Could not download task file.");
+    const blob = await response.blob();
+    if (signal?.aborted) throw new DOMException("Task download cancelled.", "AbortError");
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url; anchor.download = fileName;
+    document.body.append(anchor); anchor.click(); anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  },
   staff: () => request<Session["user"][]>("staff"),
   createDepartment: (body: { code: string; name: string }) =>
     request("departments", "POST", body),
@@ -171,6 +199,8 @@ export const api = {
     request("staff", "POST", body, key),
   saveProject: (projectInput: Partial<InventoryProject>) =>
     request<InventoryProject>("inventory/projects", "POST", projectInput),
+  deleteProject: (projectId: number, body: { version: number; confirmationCode: string }, key: string) =>
+    request<{ id: number; deleted: true }>(`inventory/projects/${projectId}`, "DELETE", body, key),
   resolveCustomerReview: (reviewId: number, decision: "approved_shared" | "rejected", version: number) =>
     request<CustomerReviewRequest>(`customers/review-requests/${reviewId}`, "POST", { decision, version }),
   upload: (dataUrl: string, fileName: string, purpose: string) =>
@@ -198,6 +228,8 @@ export const api = {
     address: string;
     propertyType: "Villa" | "Block" | "Building" | "Apartment";
   }) => request<MarketingProductionEntry>("marketing/entries", "POST", payload),
+  createDirectMarketingSubmission: (payload: DirectMarketingSubmissionInput, key?: string) =>
+    request<MarketingProductionEntry>("marketing/direct-submissions", "POST", payload, key),
   advanceMarketing: (
     entryId: number,
     action:

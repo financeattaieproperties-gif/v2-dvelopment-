@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 export const V1 = {
   blue: 'var(--ap-primary)',
@@ -12,7 +13,7 @@ export const V1 = {
   slateSoft: 'var(--ap-canvas)',
   canvas: 'var(--ap-canvas)',
   surface: 'var(--ap-surface)',
-  rail: 'var(--ap-canvas)',
+  rail: 'var(--alabaster-rail-bg, #FBFBFD)',
   border: 'var(--ap-border)',
   borderSoft: 'var(--admin-control-border)',
   ink: 'var(--ap-ink)',
@@ -71,9 +72,9 @@ export const V1_STYLES = {
   } as const,
   primaryBtn: {
     padding: '0.6rem 1rem',
-    minHeight: 40,
+    minHeight: 44,
     background: V1.blue,
-    color: 'var(--ap-ink)',
+    color: 'var(--ap-on-primary)',
     border: 'none',
     borderRadius: 6,
     fontWeight: 600,
@@ -83,7 +84,11 @@ export const V1_STYLES = {
   } as const,
   secondaryBtn: {
     padding: '0.52rem 0.95rem',
-    minHeight: 40,
+    minHeight: 44,
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '0.45rem',
     background: V1.surface,
     color: V1.ink,
     border: `1px solid ${V1.border}`,
@@ -94,6 +99,7 @@ export const V1_STYLES = {
     whiteSpace: 'nowrap' as const,
   } as const,
   dangerBtn: {
+    minHeight: 44,
     padding: '0.32rem 0.75rem',
     background: V1.surface,
     color: V1.danger,
@@ -112,6 +118,7 @@ export const V1_STYLES = {
     marginBottom: '1rem',
   } as const,
   searchInput: {
+    minHeight: 44,
     padding: '0.55rem 0.85rem',
     border: `1px solid ${V1.border}`,
     borderRadius: 8,
@@ -128,6 +135,7 @@ export const V1_STYLES = {
     alignItems: 'center',
   } as const,
   filterPill: (active: boolean): CSSProperties => ({
+    minHeight: 44,
     padding: '0.38rem 0.8rem',
     borderRadius: 999,
     border: `1px solid ${active ? V1.blue : V1.border}`,
@@ -219,7 +227,7 @@ export function V1Pagination({
             cursor: safePage <= 1 ? 'not-allowed' : 'pointer',
           }}
         >
-          Previous
+          <ArrowLeft size={16} className="admin-directionalIcon" aria-hidden="true" /> Previous
         </button>
         <span style={{ padding: '0 0.4rem', fontWeight: 600, color: V1.ink }}>
           Page {safePage} / {totalPages}
@@ -236,7 +244,7 @@ export function V1Pagination({
             cursor: safePage >= totalPages ? 'not-allowed' : 'pointer',
           }}
         >
-          Next
+          Next <ArrowRight size={16} className="admin-directionalIcon" aria-hidden="true" />
         </button>
       </div>
     </div>

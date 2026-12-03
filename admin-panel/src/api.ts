@@ -312,106 +312,24 @@ export const api = {
     `${getApiBase()}/admin/career-file.php?id=${id}&type=${type}${download ? '&download=1' : ''}`,
 
   getSeoSettings: async (): Promise<SeoSettings> => {
-    try {
-      const data = await request<SeoSettings>('/admin/seo-settings.php');
-      try {
-        localStorage.setItem('attaie_seo_settings_v1', JSON.stringify(data));
-      } catch {
-        // ignore storage quota errors
-      }
-      return data;
-    } catch {
-      const cached = localStorage.getItem('attaie_seo_settings_v1');
-      if (cached) {
-        try {
-          return JSON.parse(cached) as SeoSettings;
-        } catch {
-          // fall through to defaults
-        }
-      }
-      return DEFAULT_SEO_SETTINGS;
-    }
+    const data = await request<SeoSettings>('/admin/seo-settings.php');
+    try { localStorage.setItem('attaie_seo_settings_v1', JSON.stringify(data)); } catch { /* Confirmed data remains usable when storage is unavailable. */ }
+    return data;
   },
 
   updateSeoSettings: async (data: SeoSettingsInput): Promise<SeoSettings> => {
-    const merged: SeoSettings = {
-      ...DEFAULT_SEO_SETTINGS,
-      ...data,
-      id: 1,
-      updated_at: new Date().toISOString(),
-    };
-    try {
-      localStorage.setItem('attaie_seo_settings_v1', JSON.stringify(merged));
-    } catch {
-      // ignore storage quota errors
-    }
-    try {
-      const saved = await request<SeoSettings>('/admin/seo-settings.php', {
-        method: 'PUT',
-        body: JSON.stringify(data),
-      });
-      try {
-        localStorage.setItem('attaie_seo_settings_v1', JSON.stringify(saved));
-      } catch {
-        // ignore
-      }
-      return saved;
-    } catch {
-      // If running in static preview without PHP backend, persist in localStorage
-      return merged;
-    }
+    const saved = await request<SeoSettings>('/admin/seo-settings.php', {
+      method: 'PUT', body: JSON.stringify(data),
+    });
+    try { localStorage.setItem('attaie_seo_settings_v1', JSON.stringify(saved)); } catch { /* The server save already succeeded. */ }
+    return saved;
   },
 
   getSeoKeywords: async (): Promise<SeoKeywordsResponse> => {
-    const syncLocal = (resp: SeoKeywordsResponse) => {
-      try {
-        localStorage.setItem('attaie_seo_keywords_v1', JSON.stringify(resp.keywords));
-        const rawSettings = localStorage.getItem('attaie_seo_settings_v1');
-        const settingsObj = rawSettings
-          ? (JSON.parse(rawSettings) as SeoSettings)
-          : { ...DEFAULT_SEO_SETTINGS };
-        localStorage.setItem(
-          'attaie_seo_settings_v1',
-          JSON.stringify({ ...settingsObj, keywords: resp.active_keywords }),
-        );
-      } catch {
-        // ignore storage quota errors
-      }
-      return resp;
-    };
-
-    try {
-      const data = await request<SeoKeywordsResponse>('/admin/seo-keywords.php');
-      if (data && Array.isArray(data.keywords)) {
-        return syncLocal(data);
-      }
-    } catch {
-      // Fallback to local cache if PHP backend is unavailable
-    }
-
-    try {
-      const cached = localStorage.getItem('attaie_seo_keywords_v1');
-      if (cached) {
-        const items = JSON.parse(cached) as SeoKeywordItem[];
-        const active_keywords = items
-          .filter(i => i.enabled)
-          .map(i => i.keyword)
-          .join(', ');
-        return { keywords: items, active_keywords };
-      }
-    } catch {
-      // ignore
-    }
-
-    const fallbackItems: SeoKeywordItem[] = (DEFAULT_SEO_SETTINGS.keywords || '')
-      .split(',')
-      .map(k => k.trim())
-      .filter(Boolean)
-      .map((keyword, idx) => ({ id: idx + 1, keyword, enabled: true }));
-    return syncLocal({
-      keywords: fallbackItems,
-      active_keywords: fallbackItems.map(i => i.keyword).join(', '),
-    });
+    const data = await request<SeoKeywordsResponse>('/admin/seo-keywords.php');
+    if (!data || !Array.isArray(data.keywords)) throw new Error('The server returned invalid SEO keywords.');
+    try { localStorage.setItem('attaie_seo_keywords_v1', JSON.stringify(data.keywords)); } catch { /* Confirmed data remains usable when storage is unavailable. */ }
+    return data;
   },
 
   addSeoKeyword: async (keyword: string, enabled = true): Promise<SeoKeywordsResponse> => {
