@@ -1,0 +1,7 @@
+Options -Indexes
+<FilesMatch "^paths(?:\.example)?\.php$">
+    Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteRule ^v1(?:/.*)?$ index.php [L]

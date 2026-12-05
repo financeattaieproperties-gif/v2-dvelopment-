@@ -55,6 +55,45 @@ class WebsiteCatalogViewModelTest {
         assertEquals(original, service.sent.last())
     }
 
+    @Test fun anotherListingAndRecreationPreserveEveryFieldOfTheFirstInquiry() = runTest(dispatcher) {
+        val saved = SavedStateHandle()
+        val service = Fixture()
+        val vm = WebsiteCatalogViewModel(service, saved)
+        runCurrent()
+        fill(vm)
+        vm.send()
+        vm.send()
+        runCurrent()
+        val original = service.sent.single()
+        assertTrue(vm.state.value.sendError)
+        vm.back()
+        vm.back()
+        vm.select("unit:7")
+        vm.openForm()
+        vm.edit("name", "Another Buyer")
+        vm.edit("message", "Different apartment inquiry.")
+        assertTrue(vm.state.value.requestId.isEmpty())
+        vm.back()
+        vm.back()
+        service.title = "Changed house title"
+        val restored = WebsiteCatalogViewModel(service, SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) }))
+        runCurrent()
+        restored.select("property:7")
+        restored.openForm()
+        restored.edit("email", "changed@example.invalid")
+        assertEquals(original.name, restored.state.value.name)
+        assertEquals(original.email, restored.state.value.email)
+        assertEquals(original.phone, restored.state.value.phone)
+        assertEquals(original.message, restored.state.value.message)
+        assertEquals(original.requestId, restored.state.value.requestId)
+        assertTrue(restored.state.value.receipt.isEmpty())
+        restored.send()
+        restored.send()
+        runCurrent()
+        assertEquals(listOf(original, original), service.sent)
+        assertTrue(restored.state.value.receipt.isEmpty())
+    }
+
     @Test fun invalidFormAndLoadFailureDoNotCreateFalseSuccess() = runTest(dispatcher) {
         val service = Fixture()
         val vm = WebsiteCatalogViewModel(service, SavedStateHandle())
@@ -79,7 +118,8 @@ class WebsiteCatalogViewModelTest {
         var send: suspend (WebsiteInquiryDraft) -> WebsiteInquiryReceipt = { throw IOException("Fixture lost response") }
         override suspend fun catalog(): List<WebsiteListing> {
             if (failLoad) throw IOException("Fixture offline")
-            return listOf(WebsiteListing("property:7", title, "Kabul", "Fixture house", "House", "available", "sale", "1000", "USD", "2", "1", "100", "1", emptyList(), "H7"))
+            val house = WebsiteListing("property:7", title, "Kabul", "Fixture house", "House", "available", "sale", "1000", "USD", "2", "1", "100", "1", emptyList(), "H7")
+            return listOf(house, house.copy(key = "unit:7", title = "Fixture apartment", projectId = 2))
         }
         override suspend fun inquire(draft: WebsiteInquiryDraft): WebsiteInquiryReceipt { sent += draft; return send(draft) }
     }

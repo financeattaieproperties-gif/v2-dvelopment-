@@ -1,0 +1,529 @@
+{
+  "format": 1,
+  "checksum": "SHA-256 of JSON.stringify(files); individual UTF-8 files normalize CRLF to LF",
+  "sha256": "b9bef4bb22fb8997c58974d78be052cd81bcba7254da41901b309b99e9cc2e58",
+  "baseline": "deployment/baselines/2026-12-05-project-batch-schema",
+  "files": [
+    {
+      "file": ".env.example",
+      "sha256": "46a8b522ec0b1c46add1d4a88d5d838c213b2fa612eddfc8416d6b389b098004"
+    },
+    {
+      "file": "admin-panel/package.json",
+      "sha256": "ee230408d395ec7eab7394bd9799a05c355411388c04e918eb4ac2bbfe2c3f2c"
+    },
+    {
+      "file": "admin-panel/src/api.ts",
+      "sha256": "22548b83f081ca9d604c932294ba8ff6cd68f0381204640b341ee9cad95508be"
+    },
+    {
+      "file": "admin-panel/src/components/ApartmentGalleryReorder.tsx",
+      "sha256": "61a68428c85b97dbe53d9ca6381bcc605801d4dfb5be489d132897db71baa2f3"
+    },
+    {
+      "file": "admin-panel/src/components/ImageUpload.tsx",
+      "sha256": "bbc219ab22afb77ed936d2999826aa6d40edc75d14914e75a3585b57f82db79f"
+    },
+    {
+      "file": "admin-panel/src/components/ProjectBatchUnits.tsx",
+      "sha256": "564a5b22f12f178cabbb3e96943fbcd405e09b2feeebcfa9a13d72eeed5a7129"
+    },
+    {
+      "file": "admin-panel/src/components/projectBatch.ts",
+      "sha256": "54e080bebe13f6e58cfa39137c7d7de46c9d07d40a50232f9aa2d076fc23b294"
+    },
+    {
+      "file": "admin-panel/src/pages/ProjectForm.tsx",
+      "sha256": "34449389216883219911ccb0e1e9a79a52d3c9708ef6cb8a9d8799c85aeb4d28"
+    },
+    {
+      "file": "admin-panel/src/visualConfigApi.ts",
+      "sha256": "d762164bd4a7ab5cf4630cf4695fb40e7d857aedb50160f6880b956d9b3f8acc"
+    },
+    {
+      "file": "admin-panel/vite.config.ts",
+      "sha256": "1a0a9e81ea4565a42c7ddddc1ce02326c3fa7e54bc158392225f5d2ad192cc2d"
+    },
+    {
+      "file": "apps/customer/vite.config.ts",
+      "sha256": "18b27c993635c5cf8a4b8e28744d588d9b6dd2c35dc57eaa96acd53d826b8d73"
+    },
+    {
+      "file": "apps/staff/package.json",
+      "sha256": "cefd7bd35b7e5b8e9e3b20c229f5b76b56ff11bedf6a8c4bc950e08bfd058355"
+    },
+    {
+      "file": "apps/staff/src/api.ts",
+      "sha256": "a3f3a54d93c59d3c6af9bb80ebd0d3f3990b290b8cdd4b1c07144f3786117108"
+    },
+    {
+      "file": "apps/staff/src/components/ProjectInventoryWizard.tsx",
+      "sha256": "8147b1d0ff18b5a0d4f238c543473250b5407ff86aa83475675bb812beb0d546"
+    },
+    {
+      "file": "apps/staff/src/main.tsx",
+      "sha256": "735d078d25078f57aa4f4a1a78721bb9d47a4284fa1c620f67c5ae7902a79fc0"
+    },
+    {
+      "file": "apps/staff/src/runtimeDataCleanup.ts",
+      "sha256": "ab7e03351f9f80e8082a7b6a30c7c3db8b2c8f2eda3e8112643f1641e0fc47a8"
+    },
+    {
+      "file": "apps/staff/src/staffConfig.ts",
+      "sha256": "f17ccd567a203f6a177cb6d7e10e25f106c9f52c6dbbfddaf0ab5187dd5db2ea"
+    },
+    {
+      "file": "apps/staff/vite.config.ts",
+      "sha256": "f345bf76a8686a885dbb92577e7304553ef4b7ea02443b400835710bcfece493"
+    },
+    {
+      "file": "customer-service/config.example.php",
+      "sha256": "5fae17e33a920bcbdc86c6ea98f206a4e3b7080763a3ba27f86ef95a5ab8c2d0"
+    },
+    {
+      "file": "customer-service/database/001-customer.sql",
+      "sha256": "e10054140a36f79c68ed44099d0ce8103f3ffe65307d333c4a015f28b58a271d"
+    },
+    {
+      "file": "customer-service/src/Bootstrap.php",
+      "sha256": "1df719e26096d9c7d281122b09d6ecc3cccbb59b49364d2efec6a1bff70942d7"
+    },
+    {
+      "file": "deployment/staff/dashboard.htaccess",
+      "sha256": "8286e10e20e4a732e09b4464781b86889f516d4f857aadd40ae98446736ad553"
+    },
+    {
+      "file": "deployment/v2/VERIFY-TEST-DATABASE.sql",
+      "sha256": "74321d2da1b8bdffd6db3bc25711dfd6da974c5df4517e75538cd07d4c200366"
+    },
+    {
+      "file": "deployment/v2/complete-v2-mysql-schema.sql",
+      "sha256": "da91a1900a6fc2760c0068366221d70a72440f1cc31c4c495b36683724bac9f3"
+    },
+    {
+      "file": "deployment/v2/project-showcase.json",
+      "sha256": "f56443c6c5663b2279699b94112cfa4fd69703ea2ef613014b2b8ab949b8cc06"
+    },
+    {
+      "file": "deployment/v2/website-listing-preflight.sql",
+      "sha256": "2fb769c97886f1edbf98f444f4c3601897c51008f2c6d90e5452031d6d0e78a4"
+    },
+    {
+      "file": "docs/ai-chat-separate-db-migration.sql",
+      "sha256": "b5bb5e3582d5df807ecc6cdc88ffba930d66f3a434c36e71f6d5aa6e6abf386d"
+    },
+    {
+      "file": "docs/api/customer-v1.md",
+      "sha256": "ae014f1eb04476caa778c2d6118608a18acfd197c224bae27a738aa7fb8795da"
+    },
+    {
+      "file": "docs/api/editor-direct-submission.md",
+      "sha256": "97b26ec7f82f3de77afc0b99f48f8ca72ce01719b6a3e3e47a2ba9be2658d4b3"
+    },
+    {
+      "file": "docs/api/project-batch.md",
+      "sha256": "df0f3d9286ce99715bb877b99ecc8a55699c17d47269baf2b19cb7c33835df7a"
+    },
+    {
+      "file": "docs/api/project-controls.md",
+      "sha256": "f8aa893316f076f1fd7ab1e9d5f3af586aa75da3bd99e6f5fcfe3935d09c7d4a"
+    },
+    {
+      "file": "docs/api/staff-task-exchange.md",
+      "sha256": "c572aaddd84e421a701471076c7e5e2afe9de152c635e0f5f3bf5f0afff6841b"
+    },
+    {
+      "file": "docs/deployment/2026-11-28-cpanel-and-android.md",
+      "sha256": "16dbeb62cad0ff94df363bf0af5dddb615725ed29c5a636782f8c6ca183d70cc"
+    },
+    {
+      "file": "docs/deployment/automatic-schema-updates.md",
+      "sha256": "94c25b2d99d5cfa9738ab8e973eb978e7f1bda8e3c766650cfc94d9648e30d10"
+    },
+    {
+      "file": "docs/deployment/compatibility.md",
+      "sha256": "269d2ca66c61ab53161e718bbaabbc9f9c310582aa9e31dba07bb1cf18e366f0"
+    },
+    {
+      "file": "docs/deployment/cpanel-main-domain.md",
+      "sha256": "cd2a3db208cbcf40ab97592070206c4571aa792ca45bf0044a9cfa010445dce3"
+    },
+    {
+      "file": "docs/deployment/v2-listing-api-recovery.md",
+      "sha256": "81ebd13509ec3cf96a351814028622e8ea3614d8e4fda29f069ed4d6f7dfe38b"
+    },
+    {
+      "file": "firebase-applet-config.json",
+      "sha256": "759736af1dc8cbe4d9e6e6edef803eb47cd88d510ee5ddcad9c48b20a955371f"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "d3c21f10f77782cbe4db8c3b107d66ac4a2bdbf207863bfb82cfcfd6cf02a658"
+    },
+    {
+      "file": "package.json",
+      "sha256": "6420f1be0a5893d8528bdc94632563ef64ba1b62411d928229eafb1120267f9f"
+    },
+    {
+      "file": "packages/staff-contracts/inventory.mjs",
+      "sha256": "d14500e8f2e19c9f7e6c0eaa016ab97a4513009c76a1f23f899346c8703ea6dc"
+    },
+    {
+      "file": "public/.htaccess",
+      "sha256": "d8cfc767a91de9527d75557bec1124be5b05e52501cfe722f183188d6e5780f4"
+    },
+    {
+      "file": "public/.user.ini",
+      "sha256": "1564e2d3b912a4120238b8e594f41e1324a353ccb1ae04f86ba53855249b1ed8"
+    },
+    {
+      "file": "public/ai-chat/lib/.htaccess",
+      "sha256": "e9ffd56383fd2eab91b99e5b9d6359818786e60172874c6b84acd9fd7007623e"
+    },
+    {
+      "file": "public/api/admin/project-units.php",
+      "sha256": "3d5d256ecb01694d3ed735c0e5583b3bc9ba85bf07b9b5c149c9916e238118d4"
+    },
+    {
+      "file": "public/api/admin/projects.php",
+      "sha256": "4fc58f1fec1cc35a1d084db3861ea0fe1ee59c767753a38c0f51684fad37fcc5"
+    },
+    {
+      "file": "public/api/admin/seo-keywords.php",
+      "sha256": "569c0eacb3bc46993d9e32aea0cd570ffb82d5e73c7668df7e488dceb58f2f84"
+    },
+    {
+      "file": "public/api/admin/seo-settings.php",
+      "sha256": "6f48863974eb34b2b7321578b21a8e20e2231438d1cfc8f04e32f04a603b728a"
+    },
+    {
+      "file": "public/api/admin/submissions.php",
+      "sha256": "272fe4748b919ac4f62b0b47652f91f232d91e6cd11dd51f73ad52fbdba22e0f"
+    },
+    {
+      "file": "public/api/bootstrap.php",
+      "sha256": "87db1e01dfcee099a6bd356c228401b579c0aa4c142f6b0258d406e474d049cc"
+    },
+    {
+      "file": "public/api/ctc/ctc_auth.php",
+      "sha256": "e47417758268ce3e332acd539651dcce72a44eddc9e955ffb2bdfdcb0b088232"
+    },
+    {
+      "file": "public/api/db.example.php",
+      "sha256": "c8c2b8a285434497d9a387ef6d61f89f8f6a0916fdce02379a13007a67019627"
+    },
+    {
+      "file": "public/api/initiate-call.php",
+      "sha256": "5f0663d46220c75333f065b037895279daebfaa2a3e8e2ce314293066d00453c"
+    },
+    {
+      "file": "public/api/migrate-agents-branches.sql",
+      "sha256": "c5cf282921a2505e3e241f8be02e1e76bb58019f13540d7f581cb0709dbcd760"
+    },
+    {
+      "file": "public/api/migrate-gallery.php",
+      "sha256": "4f7132d41c9ab03d12f166ea2e10102a7f8c62786fcabcd241d2492c309372e3"
+    },
+    {
+      "file": "public/api/migrate-visits.php",
+      "sha256": "c3e509002e0629f6412d73c5663d38e78d2d3df96291ea89b5fbbedce4e85343"
+    },
+    {
+      "file": "public/api/migrations/011_digital_vault.sql",
+      "sha256": "0b0b7431be0a680f9b94bc7c1ed682bb7e96161427356eabee0f8e77c9a6a39d"
+    },
+    {
+      "file": "public/api/migrations/012_project_units_technical_plan.sql",
+      "sha256": "296d6e5a19722911024cf739b7b24c25921164233d622275874106e43c20b995"
+    },
+    {
+      "file": "public/api/migrations/2026-11-13-inquiry-receipts.sql",
+      "sha256": "89033559d1c8f3819e31528832bf39097ea0d80fc47d2ef625f1956b82e453ae"
+    },
+    {
+      "file": "public/api/migrations/20261103_property_enquiries.sql",
+      "sha256": "9f1885798fca75b40723e94898267b9a62d00b1d3d411d017d03a5079aed3f01"
+    },
+    {
+      "file": "public/api/migrations/20261104_careers.sql",
+      "sha256": "0f799413f300a56fa9ab50848ff2f46893a1fa21531c0900748ec240b0cdf01d"
+    },
+    {
+      "file": "public/api/migrations/20261104_property_blueprints.sql",
+      "sha256": "7e9953805ff1d024aef7e7e79aff6930e951ed847d680c4598b34dacef183e79"
+    },
+    {
+      "file": "public/api/project-batch.php",
+      "sha256": "0e5c0f664825aa51765f2d0d096578c189ff2c3cf077d53a93f42fdf991c0f81"
+    },
+    {
+      "file": "public/api/schema-updates.php",
+      "sha256": "366ddc1b52cdfb2ea9867fc9da1aaee35d15a4099cc01a44833e4316c9b2f5cc"
+    },
+    {
+      "file": "public/api/schema.sql",
+      "sha256": "6a62b19bfe1e74feaab112ba59b1d4cf1ff03656f47edd438432c51cd1ef24b7"
+    },
+    {
+      "file": "public/api/submission-photo.php",
+      "sha256": "5169f0a03c3775071e1f5c90c647225b0856d330786291e9fb174f52e7ca4146"
+    },
+    {
+      "file": "public/api/vault-policy.php",
+      "sha256": "255baf9d08a519b009443e0970a23a1167ed22d11347d849b7c7a6f20a394a7d"
+    },
+    {
+      "file": "public/api/vault.php",
+      "sha256": "c8f4e9e6fac10634b36f2aaf287d1ebc9f90c9bd8620c66b29ed610445cdb5ff"
+    },
+    {
+      "file": "public/customer-api/.htaccess",
+      "sha256": "43311c216c699a45020f030c32bc5f6c4e36a36f47d5e41eda1b37b99af73255"
+    },
+    {
+      "file": "public/customer-api/paths.example.php",
+      "sha256": "1ffb074bac1e495b3fb877b705046a342fc1b1270c6ebd9f100efe9ca2e4e536"
+    },
+    {
+      "file": "public/staff-api/.htaccess",
+      "sha256": "3908be8730f170bff9e5e406bc3b19e859e8241574076fca21b03726e9acd2fa"
+    },
+    {
+      "file": "public/staff-api/paths.example.php",
+      "sha256": "073e2f2a6af199e0d95e600630276576cebe442df08558b4aebbfa6bb4e249ec"
+    },
+    {
+      "file": "public/uploads/.htaccess",
+      "sha256": "5dccfacee4f7b361c118175d9157ab9777a1ff5586b3f4bd663fa11ecf4e936b"
+    },
+    {
+      "file": "public/uploads/private_applications/.htaccess",
+      "sha256": "2a2b2c7c14c1e1ec3ce49fa740a2bbbc537f568a19e3e39bb7c201f2b6da48b1"
+    },
+    {
+      "file": "public/visual-config/.htaccess",
+      "sha256": "9d0393543546ecdcccfd02ddff1ac30cb7806181d1903969ad7f8576e0f06033"
+    },
+    {
+      "file": "schema.sql",
+      "sha256": "051a65cb3abefc36195b76d966b890ee151c5055c86174f86ceffe770aad4b6c"
+    },
+    {
+      "file": "scripts/build-admin-web.mjs",
+      "sha256": "673c76b1ebdea3b37fc6a01e838448715eccc8b5cdae194907ce5461afd5bf4c"
+    },
+    {
+      "file": "scripts/build-customer-web.mjs",
+      "sha256": "6983512ee6e6b01fdfc3efbcf5dad5d235f3339d050ff6e8939d2a697f1c7bc3"
+    },
+    {
+      "file": "scripts/build-desktop-apps.mjs",
+      "sha256": "2d416cfb9fc84adc76ab1549c6ea5d28b3f644ea40f0940408789888b7d563b9"
+    },
+    {
+      "file": "scripts/build-public-staff.mjs",
+      "sha256": "ac1ab29c51d0b46425a2e1dc6eecefcc66d1541f7b11524559e970ff9a02f01e"
+    },
+    {
+      "file": "scripts/build-sales-android.mjs",
+      "sha256": "873a26bc52afb704de198c779e8db463c1322640926182cd2301a4d864c12bce"
+    },
+    {
+      "file": "scripts/build-staff.mjs",
+      "sha256": "751959bfaa1106a3fbba8465e15cb1785d081418a78f4f24a99c29354c0637ee"
+    },
+    {
+      "file": "scripts/generate-schema-catalog.php",
+      "sha256": "5b99de74dcbaeeee1875e4e4660056f024facc9292a0464cb5b0e73511730eb1"
+    },
+    {
+      "file": "scripts/manual-staging-contract.mjs",
+      "sha256": "e1bca64e02f815fab5cc6329c8d55541d570abfd46568e744f74f5bb49bb17ac"
+    },
+    {
+      "file": "scripts/package-dashboard-completion.mjs",
+      "sha256": "dd1ba95e30819d36ab09ecc55adadbb861c81c072e340a6c3f48871f4a089d6b"
+    },
+    {
+      "file": "scripts/staff-react-resolve.mjs",
+      "sha256": "14fa3d41ab587803f6528d959030c9b0d1b1cc4f004e7b317168e00b5999d553"
+    },
+    {
+      "file": "scripts/zip-v2-release.py",
+      "sha256": "c4415d87610c2179c7ce5f680651623c1b9794afe1465653da7e24e36e908dd6"
+    },
+    {
+      "file": "shared/schema/SchemaManager.php",
+      "sha256": "dbaff30cb2f36e8097ea420338a7244d93cc5144abac4b7f20a32e9e1a6bb508"
+    },
+    {
+      "file": "shared/schema/bootstrap.php",
+      "sha256": "f78c0e16350fb6c807107bc3d190437db0316c10d79a43fca27a26cb53178a5e"
+    },
+    {
+      "file": "shared/schema/catalog.json",
+      "sha256": "45dec7fcc29f90498b40f3961df0bb8c714e12e747ef47e6010acb3db3c2b080"
+    },
+    {
+      "file": "staff-service/config/config.example.php",
+      "sha256": "6ec14d79113e41235c75d473a3ed60b389e38de4b05f4dc08504ec68e44ff8cf"
+    },
+    {
+      "file": "staff-service/database/001-core.sql",
+      "sha256": "adee1bd01dff6fb7e74202b51e991e0ac6ea3474719ed285219fd841cef5aee5"
+    },
+    {
+      "file": "staff-service/database/010-callcenter.sql",
+      "sha256": "cc9b1c33b995ca5900ae617899832ca26a48023190ec272c0c701a342c09a096"
+    },
+    {
+      "file": "staff-service/database/020-inventory.sql",
+      "sha256": "8d36ef464ad2e3a1431edccbcd0dde90c2e503e231a6f81670bc03dd3b1853a2"
+    },
+    {
+      "file": "staff-service/database/030-sales-crm.sql",
+      "sha256": "8874c7ab61540d18423c9c19301a2310c331c8c5be32b55d0bf221b2ebf0912d"
+    },
+    {
+      "file": "staff-service/database/040-hr-finance.sql",
+      "sha256": "ceaa380b9d9450be87c92a8ee0410ce7589b28a47f8a58f6408c86b97a414368"
+    },
+    {
+      "file": "staff-service/database/050-marketing-production.sql",
+      "sha256": "2d6519bfd40087043109953f25c9e677c336b128168ac4ca39f5337431885d11"
+    },
+    {
+      "file": "staff-service/database/055-submissions-db.sql",
+      "sha256": "cc5af83b1b76eac742bb4abedc20b7b2a23ac552f4f678471cad8fde0e37158c"
+    },
+    {
+      "file": "staff-service/database/060-engineering.sql",
+      "sha256": "4f38c44ab2f74757258f95f5af2d66a2ee6157393c97d09b7059d0e7baede637"
+    },
+    {
+      "file": "staff-service/database/090-role-migration.sql",
+      "sha256": "b459e11065d23143b6a746d0122a54338c006a5cba5db0610d60fcb4f6c05362"
+    },
+    {
+      "file": "staff-service/database/095-retire-finance-assistant.sql",
+      "sha256": "e2639e50a99e0242549f1bb75cad688730880f1355139e4c1eb563569f70f367"
+    },
+    {
+      "file": "staff-service/database/100-dashboard-completion.sql",
+      "sha256": "77664db542d34141a185f6d54ca5408f4aeb2408ccc6a1f43556f0de805b1ccd"
+    },
+    {
+      "file": "staff-service/database/101-submission-assets.sql",
+      "sha256": "14efdcfb1c90c282283954e05260edde773f5962ae13c79da015df68c0db3124"
+    },
+    {
+      "file": "staff-service/database/102-website-submission-map.sql",
+      "sha256": "13fa34e3016f466ba48cdf173c4da8ba6b891964741c56e20451bb538859029c"
+    },
+    {
+      "file": "staff-service/database/103-customer-property-leads.sql",
+      "sha256": "212d5fbdb280e28aff6d65d1b7db74f443b94c9ad006fd2387b70ce19c2c14ac"
+    },
+    {
+      "file": "staff-service/database/104-backfill-customer-property-leads.sql",
+      "sha256": "9942baab107722b9f266c4922349447861173d87118eb65d68f4adfedb7ffca5"
+    },
+    {
+      "file": "staff-service/database/110-ceo-manager-branch-model.sql",
+      "sha256": "e64f54baa462fd340691fb44338cbb9ef6e9f27dbb48313f86224efa5049de2b"
+    },
+    {
+      "file": "staff-service/database/120-task-exchange-duplex.sql",
+      "sha256": "fcf1cc288a85cd75bd4aee4494a7780b59ac9bc562a0a23e212b0be41a193c0f"
+    },
+    {
+      "file": "staff-service/src/App.php",
+      "sha256": "6abae007f41d61768cfa9a8a4d4ac43f1f157c0749681210298f0fb19fcabef5"
+    },
+    {
+      "file": "staff-service/src/Completion.php",
+      "sha256": "9e33d064346a5cb12a8b518c6f4a269a131e51525195a109c441432175e8a92c"
+    },
+    {
+      "file": "staff-service/src/CompletionRules.php",
+      "sha256": "9eac8f0f656594f66812e30abd50b5a193e0018f72ac7a430a0805ed826f20d1"
+    },
+    {
+      "file": "staff-service/src/DirectSubmission.php",
+      "sha256": "cd0a4d95d99e8175c1837f18439312b1d5e7b7c9d07ed0d00aa81d884399a708"
+    },
+    {
+      "file": "staff-service/src/FirebaseAuth.php",
+      "sha256": "f88e789b95679368b1de29d1ac2a70722416433b50456e523dcfb1dae399ecdc"
+    },
+    {
+      "file": "staff-service/src/InventoryRules.php",
+      "sha256": "83d26ca4abf81b879d250d2f785e21b4a3e3dad3037a1552c01b1a879e6bc82f"
+    },
+    {
+      "file": "staff-service/src/LeadPropertyClaims.php",
+      "sha256": "8c5f6914f97af35fcc7646eb4d011ee02c267798da44d3d1f860b6774274b366"
+    },
+    {
+      "file": "staff-service/src/ProjectDeletion.php",
+      "sha256": "1f09113cbd33b943dea43680b4ea46b35096f1cd0bad3f93b13355564853a1ad"
+    },
+    {
+      "file": "staff-service/src/TaskExchange.php",
+      "sha256": "bc04784bbd5ba44b80a41025d0ced5fd8aa2fd4e27f9c428c01b294429576e27"
+    },
+    {
+      "file": "staff-service/tests/lead-property-migration.php",
+      "sha256": "9809f74da402b1619d673a27a476eca8181b70e16a9f888247d7b71fc44d14a3"
+    },
+    {
+      "file": "tests/admin/project-batch.browser.mjs",
+      "sha256": "044775125935dee74f1eac1fad1fc9c1a83cf03cc20ce3b208ee59a24874462e"
+    },
+    {
+      "file": "tests/admin/project-batch.fixture.tsx",
+      "sha256": "3ab3fa892456b95cfe366d3650447d5ae3c29cc12f5a08fdc7bb3b98bdc9dbb0"
+    },
+    {
+      "file": "tests/admin/project-batch.validation.test.ts",
+      "sha256": "c4e5100e120c473773c827accbffd2b09910556fd832a02a7bb8616d24520a93"
+    },
+    {
+      "file": "tests/admin/project-batch.vitest.config.ts",
+      "sha256": "3aa88717bfea8afee082d8f791f155ef29ef0b06b8a787571993f1f71af4039a"
+    },
+    {
+      "file": "tests/deployment/manual-staging-contract.test.mjs",
+      "sha256": "0b0288b2c35d159716cd4944749da5fa0bb14f6eb93d8c5b3e06c43b86663b8a"
+    },
+    {
+      "file": "tests/schema/bootstrap-integration.php",
+      "sha256": "e9f5e68e7b7e814c882120edd0a0d1fe3abe957ab17a1fb53ea2ef5686652d1b"
+    },
+    {
+      "file": "tests/schema/runner.php",
+      "sha256": "fdf5f3f3db070b1817436eb5411d259d2cdff6f00c1c7b18a6a94cec3a340bf7"
+    },
+    {
+      "file": "tests/schema/website-bootstrap.test.mjs",
+      "sha256": "e75bbcb2d1bbe694d3249d6848741f0033b126c758942b50f87b5a8b74387fb9"
+    },
+    {
+      "file": "tests/staff/domain/deployment-locator.test.mjs",
+      "sha256": "848f9d357acc2d74671cca20718bb0c4fdbc3146d75cc880a0989ea4e94fb4fa"
+    },
+    {
+      "file": "tests/website/project-batch-fixture.php",
+      "sha256": "5f78a37637f6ce204658de09b553f633ec1879aa58bf9357571ba48d4781a611"
+    },
+    {
+      "file": "tests/website/project-batch-http.mjs",
+      "sha256": "e8fbd8fe5895ec865aacd9c71256a020cae29c4f3af08e90f3a04be4a0023d53"
+    },
+    {
+      "file": "vite.config.ts",
+      "sha256": "e2758e8fc7d9dcb516b6b88cf313e9e4bf3e1e67a12e1cd4ec34193cbd726d21"
+    }
+  ],
+  "scope": "Batch properties and automatic-schema source plus baseline dependencies/tests; excludes unrelated Android and admin entrypoint edits; not hosted state."
+}

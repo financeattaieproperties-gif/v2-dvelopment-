@@ -1,0 +1,5 @@
+batch-mariadb-data/
+*.log
+admin-build/
+verify-catalog.php
+regenerated-catalog.json

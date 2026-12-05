@@ -27,7 +27,7 @@ android {
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "WEBSITE_HOME_URL", publicConfiguration("ATTAIE_WEBSITE_HOME_URL", "https://attaieproperties.com/"))
-        buildConfigField("String", "CUSTOMER_API_BASE_URL", publicConfiguration("ATTAIE_CUSTOMER_API_BASE_URL", "https://website.attaieproperties.com/customer-api/v1"))
+        buildConfigField("String", "CUSTOMER_API_BASE_URL", publicConfiguration("ATTAIE_CUSTOMER_API_BASE_URL", "https://attaieproperties.com/customer-api/v1"))
         buildConfigField("String", "FIREBASE_WEB_API_KEY", publicConfiguration("ATTAIE_FIREBASE_WEB_API_KEY", firebaseClient["apiKey"] as? String ?: ""))
         buildConfigField("String", "FIREBASE_PROJECT_ID", publicConfiguration("ATTAIE_FIREBASE_PROJECT_ID", firebaseClient["projectId"] as? String ?: ""))
     }
@@ -44,7 +44,9 @@ dependencies {
     implementation("androidx.browser:browser:1.8.0")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.7")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.foundation:foundation")

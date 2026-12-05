@@ -1,0 +1,14 @@
+✔ normalizes database payment rows for project finance calculations (7.8769ms)
+✔ generates apartment inventory from mixed floor patterns without directions (4.6795ms)
+✔ requires floor patterns to cover every floor in the project (5.2815ms)
+✔ rejects overlapping floor patterns instead of generating duplicate units (0.3207ms)
+✔ summarizes project sales, collected and pending amounts, and agent commissions (1.013ms)
+✔ keeps project finance totals separate when contracts use different currencies (13.1557ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 169.0312

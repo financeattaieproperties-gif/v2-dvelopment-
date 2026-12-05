@@ -6,6 +6,11 @@ return [
         'user' => 'CPANEL_USER_customer_v2',
         'password' => '',
     ],
+    // One-time opt-in: exact separate V2 customer database, after backup and target verification.
+    'schema_updates' => [
+        'enabled' => false, 'database' => '', 'v2_confirmed' => false,
+        'bootstrap' => '/home/CPANEL_USER/attaie-v2-private/schema/bootstrap.php',
+    ],
     'firebase' => [
         'project_id' => '',
         'web_api_key' => '',

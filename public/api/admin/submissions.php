@@ -24,6 +24,7 @@ function submission_db(): mysqli {
         json_out(['error' => 'Submission database connection failed'], 500);
     }
     $subConn->set_charset('utf8mb4');
+    attaie_ensure_connection_schema($subConn, 'submissions');
     return $subConn;
 }
 

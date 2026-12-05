@@ -1,16 +1,27 @@
 package com.attaieproperties.v2
 
+import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -59,6 +70,72 @@ class CustomerScreenCoverageTest {
         compose.onNodeWithText("Send inquiry").assertIsDisplayed().assertIsNotEnabled()
     }
 
+    @Test fun myPropertiesAddHasReadableDarkText() {
+        showContrastFixture(AttaieRoute.MY_PROPERTIES)
+        assertRenderedTextContrast("+ Add")
+    }
+
+    @Test fun myPropertiesWithdrawHasReadableDarkText() {
+        val model = showContrastFixture(AttaieRoute.MY_PROPERTIES)
+        compose.waitUntil(10_000) { model.state.value.ownerListings.isNotEmpty() }
+        assertRenderedTextContrast("Withdraw Listing")
+    }
+
+    @Test fun profileLogoutHasReadableDarkText() {
+        showContrastFixture(AttaieRoute.PROFILE)
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Log Out"))
+        assertRenderedTextContrast("Log Out")
+    }
+
+    @Test fun welcomeTitleIsReadableInLightTheme() {
+        showContrastFixture(AttaieRoute.WELCOME, darkTheme = false)
+        assertRenderedTextContrast("Find your next property")
+    }
+
+    @Test fun welcomeTitleIsReadableInDarkTheme() {
+        showContrastFixture(AttaieRoute.WELCOME)
+        assertRenderedTextContrast("Find your next property")
+    }
+
+    private fun showContrastFixture(route: AttaieRoute, darkTheme: Boolean = true): AttaieAppViewModel {
+        val repository = ScreenFixtures(AppLang.ENGLISH)
+        val session = repository.session.takeUnless { route == AttaieRoute.WELCOME }
+        val model = AttaieAppViewModel(repository, initialSession = session)
+        model.navigate(route, clearBackStack = true)
+        compose.setContent {
+            val configuration = Configuration(LocalConfiguration.current).apply {
+                val nightMode = if (darkTheme) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+                uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMode
+            }
+            CompositionLocalProvider(LocalConfiguration provides configuration) {
+                AttaiePropertiesV2App(model, R.drawable.attaie_logo)
+            }
+        }
+        return model
+    }
+
+    private fun assertRenderedTextContrast(label: String) {
+        // Capture only the unmerged text bounds so a button icon cannot satisfy the text contrast check.
+        val pixels = compose.onNodeWithText(label, useUnmergedTree = true)
+            .assertIsDisplayed()
+            .captureToImage()
+            .toPixelMap()
+        val counts = mutableMapOf<Color, Int>()
+        for (y in 0 until pixels.height) {
+            for (x in 0 until pixels.width) {
+                val color = pixels[x, y]
+                counts[color] = counts.getOrDefault(color, 0) + 1
+            }
+        }
+        // The backdrop is the dominant color. Ignore isolated pixels when sampling the glyphs.
+        val background = counts.maxBy { it.value }.key.luminance()
+        val glyphLuminances = counts.filterValues { it >= 4 }.keys.map { it.luminance() }
+        val lightest = maxOf(background, glyphLuminances.max())
+        val darkest = minOf(background, glyphLuminances.min())
+        val contrast = (lightest + 0.05f) / (darkest + 0.05f)
+        assertTrue("$label rendered at ${contrast}:1", contrast >= 4.5f)
+    }
+
     private fun exerciseGuestNavigation(language: AppLang) {
         val model = AttaieAppViewModel(ScreenFixtures(language))
         if (language.isRtl) model.toggleLanguage()
@@ -78,7 +155,7 @@ class CustomerScreenCoverageTest {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
         assertEquals(AttaieRoute.WELCOME, model.state.value.route)
-        compose.onNodeWithText(tr(language, "GATEWAY OF TRANSPARENT DEALINGS", "دروازه معاملات شفاف")).assertIsDisplayed()
+        compose.onNodeWithText(tr(language, "Find your next property", "ملکیت بعدی خود را پیدا کنید")).assertIsDisplayed()
     }
 
     private fun captureScreens(language: AppLang) {
@@ -91,7 +168,7 @@ class CustomerScreenCoverageTest {
         val repository = ScreenFixtures(language)
         val active = mutableStateOf<AttaieAppViewModel?>(null)
         val screens = listOf(
-            Screen(AttaieRoute.WELCOME, "GATEWAY OF TRANSPARENT DEALINGS", "دروازه معاملات شفاف"),
+            Screen(AttaieRoute.WELCOME, "Find your next property", "ملکیت بعدی خود را پیدا کنید"),
             Screen(AttaieRoute.LOGIN, "Welcome Back", "خوش آمدید"),
             Screen(AttaieRoute.CREATE_ACCOUNT, "Email Address", "آدرس ایمیل"),
             Screen(AttaieRoute.VERIFICATION, "Verify Email Address", "تایید آدرس ایمیل"),
@@ -118,7 +195,7 @@ class CustomerScreenCoverageTest {
         )
         assertEquals(AttaieRoute.entries.toList(), screens.map { it.route })
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val output = File(instrumentation.targetContext.cacheDir, "test-screens/${if (language.isRtl) "fa" else "en"}")
+        val output = File(screenshotRoot(instrumentation.targetContext), if (language.isRtl) "fa" else "en")
         assertTrue(output.isDirectory || output.mkdirs())
         compose.setContent {
             active.value?.let { AttaiePropertiesV2App(it, R.drawable.attaie_logo) }
@@ -170,6 +247,30 @@ class CustomerScreenCoverageTest {
                 bitmap.recycle()
             }
         }
+    }
+
+    private fun screenshotRoot(targetContext: Context): File {
+        val cached = File(targetContext.cacheDir, "test-screens")
+        val arguments = InstrumentationRegistry.getArguments()
+        val outputName = arguments.getString("screensOutput") ?: return cached
+        val external = checkNotNull(targetContext.getExternalFilesDir(null))
+        val safeName = Regex("[a-z0-9-]+")
+
+        fun namedOutput(name: String): File {
+            require(safeName.matches(name)) { "Screenshot output must be a directory name." }
+            return File(external, name)
+        }
+
+        arguments.getString("exportCachedScreens")?.let { cachedName ->
+            require(cachedName != outputName) { "Cached and current screenshots require separate directories." }
+            val backup = namedOutput(cachedName)
+            if (!backup.isDirectory) {
+                check(cached.isDirectory && cached.copyRecursively(backup)) {
+                    "Could not export cached fixture screenshots."
+                }
+            }
+        }
+        return namedOutput(outputName)
     }
 
     private fun awaitPresentedFrame(activity: ComponentActivity) {

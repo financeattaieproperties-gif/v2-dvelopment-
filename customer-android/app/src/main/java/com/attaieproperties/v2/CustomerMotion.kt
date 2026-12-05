@@ -1,8 +1,15 @@
 package com.attaieproperties.v2
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
@@ -40,6 +47,18 @@ internal fun CustomerRouteMotion.horizontalSign(isRtl: Boolean): Int {
         CustomerRouteMotion.REPLACE -> 0
     }
     return if (isRtl) -logicalSign else logicalSign
+}
+
+internal fun AnimatedContentTransitionScope<CustomerRouteFrame>.customerRouteTransition(
+    isRtl: Boolean,
+    travelPx: Int
+): ContentTransform {
+    val sign = customerRouteMotion(initialState, targetState).horizontalSign(isRtl)
+    val enter = fadeIn(tween(220, delayMillis = 40)) +
+        slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { sign * travelPx }
+    val exit = fadeOut(tween(120)) +
+        slideOutHorizontally(tween(200, easing = FastOutSlowInEasing)) { -sign * travelPx / 2 }
+    return (enter togetherWith exit).using(null)
 }
 
 /** Uses the button's own interaction source so ripple, keyboard and accessibility clicks stay native.

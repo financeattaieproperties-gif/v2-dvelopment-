@@ -2,7 +2,9 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli' || getenv('STAFF_LOCAL_TEST') !== '1') throw new RuntimeException('Fictional local test only');
 require_once __DIR__ . '/../src/Domain.php';
-$db = new PDO('mysql:host=127.0.0.1;port=3397;charset=utf8mb4','root','',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+$fixturePort=(int)(getenv('STAFF_TEST_DB_PORT') ?: 3397);
+if ($fixturePort < 1024 || $fixturePort > 65535) throw new RuntimeException('Invalid local fixture port');
+$db = new PDO("mysql:host=127.0.0.1;port=$fixturePort;charset=utf8mb4",'root','',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
 $name = 'attaie_v2_test_' . bin2hex(random_bytes(10));
 if (!preg_match('/^attaie_v2_test_[a-f0-9]{20}$/D',$name)) throw new RuntimeException('Invalid fixture');
 $db->exec("CREATE DATABASE `$name` CHARACTER SET utf8mb4");
@@ -47,6 +49,7 @@ try {
         private array $user=['id'=>1,'role'=>'callcenter','branch_id'=>1];
         public function __construct(private PDO $db) {}
         private function uid():int{return 1;}
+        private function isGlobalRole():bool{return ($this->user['role']??'')==='ceo';}
         private function one(string $sql,array $values=[]):?array{$q=$this->db->prepare($sql);$q->execute($values);return $q->fetch(PDO::FETCH_ASSOC)?:null;}
         private function execute(string $sql,array $values=[]):void{$q=$this->db->prepare($sql);$q->execute($values);}
         public function resolve(array $body):array{return $this->resolveLeadProperty($body);}

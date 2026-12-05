@@ -6,6 +6,14 @@ define('DB_HOST',    'localhost');
 define('DB_USER',    'your_cpanel_db_user');
 define('DB_PASS',    'your_cpanel_db_password');
 define('DB_NAME',    'your_cpanel_db_name');
+// One-time opt-in after backing up and confirming this exact separate V2 database.
+// Keep false for the existing manual SQL workflow. Never copy over real private config.
+define('ATTAIE_SCHEMA_ENABLED', false);
+define('ATTAIE_SCHEMA_DATABASE', '');
+define('ATTAIE_SCHEMA_V2_CONFIRMED', false);
+define('ATTAIE_SCHEMA_BOOTSTRAP', '/home/CPANEL_USER/attaie-v2-private/schema/bootstrap.php');
+// List any additional document roots on the hosting account for private-path validation.
+define('ATTAIE_SCHEMA_OTHER_DOCUMENT_ROOTS', []);
 define('ADMIN_USER', 'admin');
 define('ADMIN_PASS', 'choose_a_strong_password');
 
@@ -15,6 +23,9 @@ define('SUBMISSION_DB_HOST', 'localhost');
 define('SUBMISSION_DB_USER', '');
 define('SUBMISSION_DB_PASS', '');
 define('SUBMISSION_DB_NAME', '');
+define('SUBMISSION_SCHEMA_ENABLED', false);
+define('SUBMISSION_SCHEMA_DATABASE', '');
+define('SUBMISSION_SCHEMA_V2_CONFIRMED', false);
 
 // V2 chat: set this to an existing private directory OUTSIDE every web document root.
 // Copy and verify existing chat data before switching; see docs/staff/v2-website-chat-migration.md.

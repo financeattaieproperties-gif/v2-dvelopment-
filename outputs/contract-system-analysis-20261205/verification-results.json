@@ -1,0 +1,35 @@
+{
+  "method": "Existing workspace TypeScript transpiler; isolated ESM copies; original test assertions retained. No backend, browser or network.",
+  "files": [
+    "src/types.ts",
+    "src/services/api.ts",
+    "src/services/api.test.ts",
+    "src/utils/projectInventory.ts",
+    "src/utils/projectInventory.test.ts",
+    "src/utils/jalaliDate.ts"
+  ],
+  "checks": [
+    {
+      "name": "Six supplied unit tests",
+      "exitCode": 0,
+      "output": "✔ normalizes database payment rows for project finance calculations (7.8769ms)\n✔ generates apartment inventory from mixed floor patterns without directions (4.6795ms)\n✔ requires floor patterns to cover every floor in the project (5.2815ms)\n✔ rejects overlapping floor patterns instead of generating duplicate units (0.3207ms)\n✔ summarizes project sales, collected and pending amounts, and agent commissions (1.013ms)\n✔ keeps project finance totals separate when contracts use different currencies (13.1557ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 169.0312\n"
+    },
+    {
+      "name": "Sampled Gregorian/Jalali comparison against Node Intl Persian calendar",
+      "compared": 2171,
+      "mismatches": []
+    }
+  ],
+  "missingWorkspaceDependencies": [
+    "@google/genai",
+    "dotenv",
+    "express",
+    "html2canvas",
+    "html2canvas-pro",
+    "jspdf",
+    "puppeteer",
+    "qrcode.react",
+    "ts-morph"
+  ],
+  "runtimeBuild": "Not run: archive dependencies not installed; workspace versions differ. No dependency installation performed."
+}

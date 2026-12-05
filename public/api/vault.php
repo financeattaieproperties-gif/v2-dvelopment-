@@ -84,6 +84,9 @@ function vault_staff_actor(string $method, array $config): array {
         $db = new PDO($config['dsn'], $config['database_user'], $config['database_password'], [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
+        attaie_configured_schema_update($db, 'internal-crm', [
+            ...($config['schema_updates'] ?? []), 'other_document_roots'=>$config['other_document_roots'] ?? [],
+        ]);
         $statement = $db->prepare('SELECT u.id, u.name, u.role, u.active, u.auth_version, b.active AS branch_active FROM core_users u LEFT JOIN core_branches b ON b.id = u.branch_id WHERE u.id = ?');
         $statement->execute([$_SESSION['user_id']]);
         $user = $statement->fetch();

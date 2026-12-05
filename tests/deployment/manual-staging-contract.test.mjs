@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
-import {auditManualStagingOutput, requiredPublicFiles, requiredPrivateFiles} from '../../scripts/manual-staging-contract.mjs';
+import {auditManualStagingOutput, auditSchemaRuntimeSources, requiredPublicFiles, requiredPrivateFiles, schemaRuntimeFiles} from '../../scripts/manual-staging-contract.mjs';
 
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'attaie-manual-package-test-'));
@@ -26,7 +26,8 @@ test('current templates resolve to the generated private layout', () => {
 test('each required listing/inquiry dependency is mandatory', () => {
   const f = fixture();
   try {
-    for (const name of ['api/get-properties.php','api/get-project-units.php','api/submit-lead.php','api/inquiry-service.php','api/bootstrap.php','api/admin/leads.php']) {
+    for (const name of ['api/get-properties.php','api/get-project-units.php','api/submit-lead.php','api/inquiry-service.php','api/bootstrap.php','api/admin/leads.php','api/project-batch.php','api/admin/projects.php']) {
+      if (!fs.existsSync(path.join(f.root, 'dist', name))) f.write('dist/' + name);
       const file = path.join(f.root, 'dist', name), value = fs.readFileSync(file);
       fs.unlinkSync(file); assert.throws(() => auditManualStagingOutput(f.root), /Missing public file/); fs.writeFileSync(file, value);
     }
@@ -76,4 +77,54 @@ test('task and Vault runtime helpers are required in manual upload files', () =>
     assert.ok(packager.match(/const freshInternal = \[([^\]]+)\]/)[1].includes(migration));
     assert.ok(packager.includes("'110-ceo-manager-branch-model.sql','120-task-exchange-duplex.sql'])copy"));
   } finally { f.close(); }
+});
+
+test('automatic schema runtime files must be complete and private', () => {
+  const f = fixture();
+  try {
+    const runtime = ['schema/SchemaManager.php', 'schema/catalog.json', 'schema/bootstrap.php'];
+    for (const file of runtime) f.write('private/' + file);
+    assert.doesNotThrow(() => auditManualStagingOutput(f.root));
+    for (const name of runtime) {
+      const file = path.join(f.root, 'private', name), value = fs.readFileSync(file);
+      fs.unlinkSync(file);
+      assert.throws(() => auditManualStagingOutput(f.root), /Missing private file/);
+      fs.writeFileSync(file, value);
+    }
+  } finally { f.close(); }
+});
+
+test('schema catalog and manager cannot leak through public uploads', () => {
+  const f = fixture();
+  try {
+    for (const relative of ['schema/catalog.json', 'api/schema/bootstrap.php', 'api/SchemaManager.php', 'api/catalog.json']) {
+      f.write('dist/' + relative);
+      assert.throws(() => auditManualStagingOutput(f.root), /Private or setup material/);
+      fs.unlinkSync(path.join(f.root, 'dist', relative));
+    }
+  } finally { f.close(); }
+});
+
+test('source audit rejects an incomplete schema runtime and public copies', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'attaie-schema-source-test-'));
+  const write = (relative, value = 'fixture') => {
+    const file = path.join(root, relative);
+    fs.mkdirSync(path.dirname(file), {recursive:true});
+    fs.writeFileSync(file, value);
+  };
+  try {
+    fs.mkdirSync(path.join(root, 'public'));
+    for (const file of schemaRuntimeFiles) write('shared/schema/' + file);
+    assert.doesNotThrow(() => auditSchemaRuntimeSources(root));
+    for (const file of schemaRuntimeFiles) {
+      fs.unlinkSync(path.join(root, 'shared/schema', file));
+      assert.throws(() => auditSchemaRuntimeSources(root), /Missing schema runtime source/);
+      write('shared/schema/' + file);
+    }
+    for (const relative of ['schema/catalog.json', 'api/schema/bootstrap.php', 'api/SchemaManager.php']) {
+      write('public/' + relative);
+      assert.throws(() => auditSchemaRuntimeSources(root), /Private schema runtime in public source/);
+      fs.unlinkSync(path.join(root, 'public', relative));
+    }
+  } finally { fs.rmSync(root, {recursive:true, force:true}); }
 });

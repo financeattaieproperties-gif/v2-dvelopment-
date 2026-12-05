@@ -8,7 +8,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -22,22 +21,20 @@ import java.util.Locale
 import java.util.UUID
 
 internal fun customerWebsiteUrl(path: String): String =
-    BuildConfig.CUSTOMER_API_BASE_URL.toHttpUrlOrNull()
-        ?.takeIf { it.isHttps && it.username.isEmpty() && it.password.isEmpty() }
-        ?.resolve(path)?.toString() ?: "https://website.attaieproperties.com" + path
+    configuredNativeAppConfiguration().getOrThrow().companyUrl(path).toString()
 
 internal fun configuredCustomerRepository(context: Context): AttaieRepository {
-    val url = BuildConfig.CUSTOMER_API_BASE_URL.toHttpUrlOrNull() ?: return UnconfiguredAttaieRepository()
+    val config = configuredNativeAppConfiguration().getOrNull() ?: return UnconfiguredAttaieRepository()
     val apiKey = BuildConfig.FIREBASE_WEB_API_KEY
     val projectId = BuildConfig.FIREBASE_PROJECT_ID
-    if (!url.isHttps || url.username.isNotEmpty() || url.password.isNotEmpty() || url.query != null ||
-        url.fragment != null || !url.encodedPath.trimEnd('/').endsWith("/customer-api/v1") ||
-        apiKey.isBlank() || !Regex("[a-z][a-z0-9-]+").matches(projectId)
-    ) return UnconfiguredAttaieRepository()
+    if (apiKey.isBlank() || !Regex("[a-z][a-z0-9-]+").matches(projectId)) {
+        return UnconfiguredAttaieRepository()
+    }
     val transport = CustomerTransport(customerHttpClient())
     val app = context.applicationContext
     return CustomerApiRepository(
-        app, url, transport, FirebaseCustomerAuth(transport, EncryptedRefreshTokenStore(app, projectId), apiKey, projectId)
+        app, config.customerApiBase, transport,
+        FirebaseCustomerAuth(transport, EncryptedRefreshTokenStore(app, projectId), apiKey, projectId)
     )
 }
 

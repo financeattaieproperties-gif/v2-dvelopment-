@@ -51,8 +51,21 @@ final class Bootstrap
             \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
         ]);
         $pdo->exec("SET time_zone = '+00:00'");
+        self::schemaUpdate($pdo, $config);
         $pdo->exec('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED');
         return new Service(new Store($pdo), $cap, $branch);
+    }
+
+    private static function schemaUpdate(\PDO $connection, array $config): void
+    {
+        $options = $config['schema_updates'] ?? [];
+        if (($options['enabled'] ?? false) !== true) return;
+        $file = $options['bootstrap'] ?? null;
+        if (!is_string($file) || !is_file($file) || !self::privatePath($file, [$_SERVER['CONTEXT_DOCUMENT_ROOT'] ?? '', ...($config['other_document_roots'] ?? [])])) {
+            throw new ApiError(503, 'SCHEMA_UNAVAILABLE', 'Customer database update is unavailable.');
+        }
+        require_once $file;
+        \Attaie\Schema\bootstrap($connection, 'customer', $options);
     }
 
     public static function verifier(array $config): \Staff\FirebaseAuth

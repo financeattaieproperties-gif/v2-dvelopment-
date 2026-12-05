@@ -52,6 +52,7 @@ final class App {
         if (!is_array($this->config) || !str_starts_with($this->config['dsn'] ?? '', 'mysql:')) throw new HttpError(503, 'A separate staff MySQL database must be configured.');
         $this->db = new PDO($this->config['dsn'], $this->config['database_user'], $this->config['database_password'], [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES=>false, PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
         $this->db->exec("SET time_zone = '+00:00'");
+        $this->schemaUpdate($this->db, 'internal-crm', $this->config['schema_updates'] ?? []);
         if ((int) $this->db->query("SELECT MAX(version) FROM core_module_versions WHERE module_code='callcenter'")->fetchColumn() !== 1) throw new HttpError(503, 'Staff database version does not match this release.');
         $sessions = realpath($this->config['session_directory'] ?? '');
         if (!$sessions || !is_writable($sessions) || str_starts_with(str_replace('\\','/', $sessions) . '/', rtrim(str_replace('\\','/', $root), '/') . '/')) throw new HttpError(503, 'Private staff sessions are not configured.');
@@ -89,6 +90,19 @@ final class App {
             }
         }
         $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+    }
+    private function schemaUpdate(PDO $connection, string $role, array $options): void {
+        if (($options['enabled'] ?? false) !== true) return;
+        $file = is_string($options['bootstrap'] ?? null) ? realpath($options['bootstrap']) : false;
+        if (!$file || !is_file($file) || !is_readable($file)) throw new HttpError(503, 'Private schema runtime is unavailable.');
+        $normalize = static fn(string $value): string => strtolower(rtrim(str_replace('\\', '/', $value), '/') . '/');
+        foreach ([$_SERVER['DOCUMENT_ROOT'] ?? '', $_SERVER['CONTEXT_DOCUMENT_ROOT'] ?? '', ...($this->config['other_document_roots'] ?? [])] as $root) {
+            if ($root === '') continue;
+            $real = is_string($root) ? realpath($root) : false;
+            if (!$real || str_starts_with($normalize($file), $normalize($real))) throw new HttpError(503, 'Schema runtime must remain private.');
+        }
+        require_once $file;
+        \Attaie\Schema\bootstrap($connection, $role, $options);
     }
     private function allowedOrigins(): array {
         $defaults = [

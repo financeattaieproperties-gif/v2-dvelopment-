@@ -8,8 +8,9 @@ test('manual cPanel locator supports private staff service/config without enviro
  assert.match(read('public/staff-api/paths.example.php'),/app_directory/);
  assert.match(read('public/staff-api/.htaccess'),/paths/);
 });
-test('manual schema flag prevents request-time website schema changes',()=>{
+test('website manual mode remains default until explicit V2 schema opt-in',()=>{
  const php=read('public/api/bootstrap.php').replace(/\r/g,'');
- assert.match(php,/ATTAIE_MANUAL_SCHEMA/);
- assert.ok(php.includes("if (!defined('ATTAIE_MANUAL_SCHEMA') || ATTAIE_MANUAL_SCHEMA !== true) {\n    attaie_ensure_schema();"));
+ assert.ok(php.includes("!defined('ATTAIE_SCHEMA_ENABLED') || ATTAIE_SCHEMA_ENABLED !== true"));
+ assert.doesNotMatch(php,/CREATE TABLE|ALTER TABLE|\.migrated/);
+ assert.match(read('public/api/db.example.php'),/define\('ATTAIE_SCHEMA_ENABLED', false\)/);
 });

@@ -44,3 +44,45 @@ Owner wants only today changes added on top of current app, preserving existing 
 ## Latest project-controls update
 
 User added3requirements: MainBranchsaveerror, automatictypicalunitquantity, CEOprojectdelete. AllimplementedandindependentlylocalQA PASS, candidate87236dbd1ad65bf4c6ebaa7619b24f8f9f1fbb4ad5acb8b03a3ca46c8ff654ed. Latestpatch releases/ATTAIE-PROJECT-CONTROLS-UPDATE-2026-12-02.zip appliesonexistinginstallation/previousincrementalupdate:24publicfilesonlyceo/dashboard/management +8matchingprivatePHP, noSQLmigrationorconfig/datareplacement. Branchdesync redreproUIID7/payload1 fixed; totalslive; CEOtypedcode/versionDELETEonlyunuseddraft/presalewithbusinessdependencyblocksandconcurrencylocks; files/auditpreserved. ReadlatestpacketREAD-ME-FIRST.md andQA-REPORT.md. Baseline107selectedproject-controls;previoussaved. No serverchanges. OuterSHA256 2952d90e1997d3823d0f6092bf43bbfe5159d5e4a38a37c1216451224539413b.
+
+## Latest completion - 2026-12-05: project batches and automatic schema
+
+Resumed and completed the approved local work. Website Admin now saves a project with multiple pending properties atomically. Shared upload status prevents saving before media finishes. The private schema catalog/runner adds registered compatible tables, columns, indexes, constraints and missing system defaults on first service entry after explicit one-time V2 configuration opt-in. Existing private configurations retain manual mode; exact separate database names and V2 confirmation are required.
+
+Final local candidate: b9bef4bb22fb8997c58974d78be052cd81bcba7254da41901b309b99e9cc2e58. Evidence and independent QA PASS: .workflow/runs/20261204-project-batch/qa-report.md and run-record.md. Verification: 150 distinct schema assertions, 14 actual service-bootstrap assertions, 66 PHP HTTP assertions, seven Chromium flows plus four viewport/keyboard checks, five validation tests, 130 regression tests, 11 deployment/source tests, PHP syntax/unit checks, four type checks and all 12 local build targets. Final catalog regeneration matched byte-for-byte.
+
+New baseline deployment/baselines/2026-12-05-project-batch-schema matches 123 inputs; previous snapshots preserved. No fresh SQL composition change. Guide: docs/deployment/automatic-schema-updates.md. Full local STAGING packet: releases/manual-staging-dashboard-completion-20261205-project-batch-schema. It contains separate public/private ZIPs and SQL/reference materials outside the web root. It targets website.attaieproperties.com only; it is not a main-domain incremental overlay or deployment authorization.
+
+Nothing uploaded, committed or pushed. Hosted target/engine/grants/authentication and actual installation remain unverified. Preserve unrelated Android/admin-entrypoint edits. Older hosted-cleanup work remains outside this completed scope.
+
+## Owner-selected delivery - today changes only (2026-12-05)
+
+Owner explicitly narrowed delivery to today's changes only. Use releases/ATTAIE-TODAYS-UPDATE-2026-12-05.zip, not the earlier full staging package. It is a 672132-byte outer packet containing separate nine-file public and six-file private overlays, exact upload destinations, optional one-time automatic-schema settings and no SQL/configuration/pointer/routing replacements. Existing app data and settings stay in place. Source candidate remains b9bef4bb22fb8997c58974d78be052cd81bcba7254da41901b309b99e9cc2e58. Packet SHA256 cdc8b332dc3b55475518b9a60604450aace5718a06d05b58317db0bfd005c55e. Nothing uploaded. Extract the outer archive locally and read READ-ME-FIRST.md.
+
+## Uploaded update: Admin 403 investigation and local repair - 2026-12-05
+
+The owner confirmed uploading the original packet and reported a 403 at attaieproperties.com/admin. The agent reproduced HTTP 403 on the new Admin JavaScript. Automated HTML requests received HTTP 406 across Admin and other pages; browser HTML status and server filesystem permissions remain unverified.
+
+The original public ZIP has a confirmed packaging defect: all nine entries use mode 0600 without Unix regular-file metadata. The existing permission regression fails on that archive. New public-only repair: `releases/ATTAIE-ADMIN-403-REPAIR-2026-12-05.zip`, SHA256 `7687c80266834d6fd64eda8a3392343890cd6df355a4a18999f69d3d566ec9fe`, 598473 bytes. All nine contents remain identical to the original manifest; explicit Unix regular-file 0644 metadata now passes the regression. The baseline still passes for 123 inputs. The original dated packet remains preserved for diagnosis. Its original packaging script now writes correct public permission metadata; `scripts/repair-incremental-public-zip.py` creates the separately named repair without overwriting the source packet.
+
+Instructions: `releases/ADMIN-403-REPAIR-READ-ME.md`. Upload/extract the repair at the existing main-domain document root, then verify file permissions 0644 and applicable directories 0755. Do not replace private configuration, routing or databases. No hosted changes were made by the agent. Waiting for owner repair upload and retest; if still denied, inspect the exact cPanel error-log entry. Do not claim the hosted issue is fixed until verified.
+
+## Latest continuation — contracts, Finance and CEO design / GitHub checkpoint
+
+Owner requested committing and pushing the current work so they can continue from mobile. Use branch `feature/customer-android-production-prep-20261128` on `origin`, repository `financeattaieproperties-gif/v2-dvelopment-`. The branch's existing upstream is authoritative for this checkpoint; the additional `december-v2` remote was not selected.
+
+The requirements interview has settled Q1–Q36. The final owner correction is **USD ONLY** for every new scoped contract, payment, refund, expense, commission, funding record, account, report and export. Earlier AFN/EUR and exchange-rate proposals are superseded. Existing non-USD history must remain unchanged and separate; no conversion or deletion is authorized.
+
+Read these files to resume:
+
+1. `docs/superpowers/specs/2026-12-05-contracts-finance-ceo-consolidated-requirements.md` — current decision register and workflows.
+2. `docs/superpowers/specs/2026-12-05-contracts-finance-ceo-design.md` — full written design, awaiting owner approval.
+3. `docs/superpowers/specs/2026-12-05-contracts-finance-ceo-requirements.md` — complete interview and explicit currency override.
+4. `.workflow/runs/20261205-contracts-finance-design/run-record.md` and `builder-review.md` — source facts and fresh-context design review.
+5. `outputs/contract-system-analysis-20261205/CRM-HR-CONTRACTS-PROPOSAL.md` and extracted `reference/` — original ZIP feature comparison and source.
+
+Next action: owner reviews the full design. On approval, invoke writing-plans and create the detailed implementation plan. The request to save/push is not design approval or authorization to implement/deploy. Do not repeat the settled business interview.
+
+Design SHA-256: `0bbba35a7d2fb0fcd5f065203242c3f2cd2d01c238abc57f02c6e9a062418879`. A fresh builder reviewer found the customer-linking omission; it was resolved and rechecked, with nothing important left for planning. This is documentation completeness, not application QA. Existing unrelated Android, batch-project and schema changes are included in this checkpoint without claiming new end-to-end or release verification.
+
+Current checkpoint checks: `node --test tests/staff/domain/*.test.mjs tests/deployment/*.test.mjs` passed **126 tests**. The deployment baseline matched **123 saved inputs** during design preparation. Documentation checks reconciled all 36 questions/decision rows, resolved nine relative links and found no NUL content. Ignored credentials, dependency/build outputs, local device evidence and release archives remain outside the normal Git commit. No hosted changes or deployment were performed.

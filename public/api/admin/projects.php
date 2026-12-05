@@ -1,10 +1,9 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../sitemap-helper.php';
+require_once __DIR__ . '/../project-batch.php';
 cors();
 require_admin();
-
-const ALLOWED_PROJECT_STATUSES = ['Coming Soon', 'In Progress', 'Sold Out', 'Under Construction', 'Ready'];
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -29,70 +28,24 @@ if ($method === 'GET') {
     json_out($rows);
 }
 
-if ($method === 'POST') {
-    $b = body();
-    foreach (['name', 'location', 'status'] as $f) {
-        if (!isset($b[$f]) || trim((string) $b[$f]) === '') json_out(['error' => "$f required"], 400);
+if ($method === 'POST' || $method === 'PUT') {
+    try {
+        $input = project_batch_body();
+        $projectId = null;
+        if ($method === 'PUT') {
+            $projectId = project_batch_number($input, 'id', 1, 2147483647, true, 'Project');
+            if ($projectId === null) throw new ProjectBatchException(400, 'id required');
+        }
+        $result = save_project_batch(db(), $input, $projectId);
+    } catch (ProjectBatchException $error) {
+        json_out(['error' => $error->getMessage()], $error->httpStatus);
+    } catch (Throwable $error) {
+        error_log('Website project batch save failed (' . get_class($error) . ').');
+        json_out(['error' => 'Project and properties were not saved. Please try again.'], 500);
     }
-    $status = trim((string) $b['status']);
-    if (!in_array($status, ALLOWED_PROJECT_STATUSES, true)) {
-        json_out(['error' => 'Invalid status. Allowed: ' . implode(', ', ALLOWED_PROJECT_STATUSES)], 422);
-    }
-    $name  = trim((string) $b['name']);
-    $loc   = trim((string) $b['location']);
-    $avail = intval($b['available_units'] ?? 0);
-    $total = intval($b['total_units']     ?? 0);
-    $del   = !empty($b['delivery_date']) ? trim((string) $b['delivery_date']) : null;
-    $img   = !empty($b['image_url'])     ? trim((string) $b['image_url'])     : null;
-    $gallery = isset($b['gallery_images']) && is_array($b['gallery_images']) ? json_encode(array_values(array_filter($b['gallery_images']))) : null;
-    $video = trim((string) ($b['video_url'] ?? '')) ?: null;
-    $masterplan = trim((string) ($b['masterplan_image'] ?? '')) ?: null;
-    $desc  = !empty($b['description'])   ? trim((string) $b['description'])   : null;
-    $stmt  = db()->prepare(
-        'INSERT INTO projects (name,location,delivery_date,status,available_units,total_units,image_url,gallery_images,video_url,masterplan_image,description)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?)'
-    );
-    $stmt->bind_param('ssssiisssss', $name, $loc, $del, $status, $avail, $total, $img, $gallery, $video, $masterplan, $desc);
-    if (!$stmt->execute()) {
-        json_out(['error' => 'Failed to create project: ' . db()->error], 500);
-    }
-    $newId = (int) db()->insert_id;
-    @build_and_save_sitemap();
-    json_out(['id' => $newId], 201);
-}
-
-if ($method === 'PUT') {
-    $b  = body();
-    $id = intval($b['id'] ?? 0);
-    if (!$id) json_out(['error' => 'id required'], 400);
-    foreach (['name', 'location', 'status'] as $f) {
-        if (!isset($b[$f]) || trim((string) $b[$f]) === '') json_out(['error' => "$f required"], 400);
-    }
-    $status = trim((string) $b['status']);
-    if (!in_array($status, ALLOWED_PROJECT_STATUSES, true)) {
-        json_out(['error' => 'Invalid status. Allowed: ' . implode(', ', ALLOWED_PROJECT_STATUSES)], 422);
-    }
-    $name  = trim((string) $b['name']);
-    $loc   = trim((string) $b['location']);
-    $avail = intval($b['available_units'] ?? 0);
-    $total = intval($b['total_units']     ?? 0);
-    $del   = !empty($b['delivery_date']) ? trim((string) $b['delivery_date']) : null;
-    $img   = !empty($b['image_url'])     ? trim((string) $b['image_url'])     : null;
-    $gallery = isset($b['gallery_images']) && is_array($b['gallery_images']) ? json_encode(array_values(array_filter($b['gallery_images']))) : null;
-    $video = trim((string) ($b['video_url'] ?? '')) ?: null;
-    $masterplan = trim((string) ($b['masterplan_image'] ?? '')) ?: null;
-    $desc  = !empty($b['description'])   ? trim((string) $b['description'])   : null;
-    $stmt  = db()->prepare(
-        'UPDATE projects SET name=?,location=?,delivery_date=?,status=?,
-         available_units=?,total_units=?,image_url=?,gallery_images=?,video_url=?,masterplan_image=?,description=? WHERE id=?'
-    );
-    $stmt->bind_param('ssssiisssssi', $name, $loc, $del, $status, $avail, $total, $img, $gallery, $video, $masterplan, $desc, $id);
-    if (!$stmt->execute()) {
-        json_out(['error' => 'Failed to update project: ' . db()->error], 500);
-    }
-    $affected = (int) $stmt->affected_rows;
-    @build_and_save_sitemap();
-    json_out(['updated' => $affected]);
+    // Sitemap generation is best effort after commit; it must never turn a committed save into a reported failure.
+    try { build_and_save_sitemap(); } catch (Throwable $error) { error_log('Website sitemap refresh failed after project save.'); }
+    json_out($result, $method === 'POST' ? 201 : 200);
 }
 
 if ($method === 'DELETE') {

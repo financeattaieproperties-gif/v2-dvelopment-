@@ -6,6 +6,7 @@ interface Props {
   value: string | null;
   onChange: (url: string | null) => void;
   purpose?: 'blueprint' | 'gallery';
+  onUploadStateChange?: (uploading: boolean) => void;
 }
 
 // Convert base64 + mime → File object (used for Electron native dialog result)
@@ -111,7 +112,7 @@ async function optimizeImageForUpload(file: File, isBlueprint: boolean): Promise
   });
 }
 
-export default function ImageUpload({ value, onChange, purpose }: Props) {
+export default function ImageUpload({ value, onChange, purpose, onUploadStateChange }: Props) {
   const inputRef                  = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress]   = useState(0);
@@ -129,6 +130,7 @@ export default function ImageUpload({ value, onChange, purpose }: Props) {
       return;
     }
     setUploading(true);
+    onUploadStateChange?.(true);
     setError('');
     setProgress(10);
     let ticker: ReturnType<typeof setInterval> | null = null;
@@ -147,8 +149,9 @@ export default function ImageUpload({ value, onChange, purpose }: Props) {
       setProgress(0);
     } finally {
       setUploading(false);
+      onUploadStateChange?.(false);
     }
-  }, [onChange, isBlueprint, purpose]);
+  }, [onChange, isBlueprint, purpose, onUploadStateChange]);
 
   // Electron: use native file dialog
   const openNativeDialog = async () => {

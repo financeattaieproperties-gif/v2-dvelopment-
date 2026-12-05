@@ -1,0 +1,478 @@
+{
+  "archive": "Attaie-properties-contract-system-main.zip",
+  "sha256": "86f0a36daa1cd54fe0ce797dc83adc261b5beb1209d1122f74db3c62a517d6e7",
+  "entries": [
+    {
+      "path": "Attaie-properties-contract-system-main/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/.env.example",
+      "bytes": 615
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/.github/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/.github/copilot-instructions.md",
+      "bytes": 5698
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/.gitignore",
+      "bytes": 73
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/AGENTS.md",
+      "bytes": 2756
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/BACKEND_SETUP.md",
+      "bytes": 2156
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/C\uf03aUsersnnn.claudeplansgentle-petting-quiche-agent-a5455ca1a205672ab.md",
+      "bytes": 4510
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/DEPLOYMENT_CPANEL.md",
+      "bytes": 8376
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/GEMINI.md",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/PERFORMANCE_AUDIT.md",
+      "bytes": 22372
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/README.md",
+      "bytes": 542
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/SESSION_HANDOFF.md",
+      "bytes": 5193
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/add_import.cjs",
+      "bytes": 1471
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api.zip",
+      "bytes": 18641
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api/auth.php",
+      "bytes": 861
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api/config.php",
+      "bytes": 2810
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api/contracts.php",
+      "bytes": 16327
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api/health.php",
+      "bytes": 548
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api/init_database.php",
+      "bytes": 132
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api/payments.php",
+      "bytes": 4269
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api/projects.php",
+      "bytes": 8412
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api/properties.php",
+      "bytes": 7787
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api/setup_database.php",
+      "bytes": 20221
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api/upload.php",
+      "bytes": 2223
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/api/users.php",
+      "bytes": 5477
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/database_schema.sql",
+      "bytes": 11973
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/migrations/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/migrations/20261028_add_sales_agent_name.sql",
+      "bytes": 103
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/backend-php/schema.sql",
+      "bytes": 11973
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/build_errors.txt",
+      "bytes": 714
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/bun.lock",
+      "bytes": 78920
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/check_hooks.cjs",
+      "bytes": 1684
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/check_returns.cjs",
+      "bytes": 1731
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/diff.txt",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/dist.zip",
+      "bytes": 521828
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/docs/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/docs/superpowers/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/docs/superpowers/plans/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/docs/superpowers/plans/2026-11-10-system-implementation.md",
+      "bytes": 22979
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/docs/superpowers/plans/2026-11-10-ui-ux-consistency.md",
+      "bytes": 34808
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/docs/superpowers/specs/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/docs/superpowers/specs/2026-11-10-reliability-and-interface-design.md",
+      "bytes": 10263
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/extract.cjs",
+      "bytes": 1754
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/extract.js",
+      "bytes": 2140
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/extract_safe.cjs",
+      "bytes": 2442
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/firebase-applet-config.json",
+      "bytes": 472
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/fix_hooks.cjs",
+      "bytes": 627
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/fix_modals.cjs",
+      "bytes": 560
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/index.html",
+      "bytes": 1593
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/metadata.json",
+      "bytes": 338
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/package-lock.json",
+      "bytes": 169528
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/package.json",
+      "bytes": 1122
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/patch.cjs",
+      "bytes": 5394
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/pdf-export-smoke.html",
+      "bytes": 329
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/pdf_fix_plan.md",
+      "bytes": 1487
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/public/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/public/.htaccess",
+      "bytes": 442
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/public/favicon.png",
+      "bytes": 3983
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/public/uploads/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/public/uploads/.htaccess",
+      "bytes": 86
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/restore_modal.cjs",
+      "bytes": 329
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/restore_modal2.cjs",
+      "bytes": 435
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/revert.cjs",
+      "bytes": 602
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/rewrite_main.cjs",
+      "bytes": 268
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/run_puppeteer.js",
+      "bytes": 653
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/App.tsx",
+      "bytes": 43061
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/ErrorBoundary.tsx",
+      "bytes": 2305
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/assets/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/assets/attaie-mark.png",
+      "bytes": 16861
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/AddUserModal.tsx",
+      "bytes": 8207
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/AttaieLogo.tsx",
+      "bytes": 2309
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/AuditView.tsx",
+      "bytes": 3295
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/ContractList.tsx",
+      "bytes": 40448
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/ContractPrintView.tsx",
+      "bytes": 86304
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/ContractVerificationModal.tsx",
+      "bytes": 21042
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/ContractWizard.tsx",
+      "bytes": 100066
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/DeveloperGuide.tsx",
+      "bytes": 52921
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/FigmaWorkflowView.tsx",
+      "bytes": 52490
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/GoogleSheetsModal.tsx",
+      "bytes": 27283
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/Header.tsx",
+      "bytes": 24202
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/LoginModal.tsx",
+      "bytes": 6956
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/PaymentModal.tsx",
+      "bytes": 10226
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/PaymentReceipt.tsx",
+      "bytes": 8742
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/PaymentSlipModal.tsx",
+      "bytes": 26463
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/PaymentView.tsx",
+      "bytes": 14466
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/components/ProjectApartmentManager.tsx",
+      "bytes": 76882
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/data/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/data/initialData.ts",
+      "bytes": 5407
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/i18n.ts",
+      "bytes": 553
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/index.css",
+      "bytes": 5255
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/locales/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/locales/dari.ts",
+      "bytes": 25139
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/locales/en.ts",
+      "bytes": 15928
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/main.tsx",
+      "bytes": 311
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/pdf-export-smoke.tsx",
+      "bytes": 1962
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/services/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/services/api.test.ts",
+      "bytes": 902
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/services/api.ts",
+      "bytes": 24588
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/services/googleAuth.ts",
+      "bytes": 2664
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/services/googleSheets.ts",
+      "bytes": 14573
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/types.ts",
+      "bytes": 4249
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/utils/",
+      "bytes": 0
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/utils/contractQr.ts",
+      "bytes": 3074
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/utils/contractQr.tsx",
+      "bytes": 5378
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/utils/jalaliDate.ts",
+      "bytes": 2307
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/utils/numberToPersianWords.ts",
+      "bytes": 2856
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/utils/pdfExport.ts",
+      "bytes": 17047
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/utils/projectInventory.test.ts",
+      "bytes": 5870
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/utils/projectInventory.ts",
+      "bytes": 8689
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/src/vite-env.d.ts",
+      "bytes": 228
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/transform.cjs",
+      "bytes": 3955
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/tsconfig.json",
+      "bytes": 508
+    },
+    {
+      "path": "Attaie-properties-contract-system-main/vite.config.ts",
+      "bytes": 3240
+    }
+  ]
+}

@@ -116,7 +116,9 @@ trait Completion {
         $dsn=$this->config['submission_dsn']??''; if ($dsn==='') return null;
         preg_match('/dbname=([^;]+)/',$dsn,$sub); preg_match('/dbname=([^;]+)/',$this->config['dsn']??'',$crm);
         if (!str_starts_with($dsn,'mysql:')||empty($sub[1])||empty($crm[1])||$sub[1]===$crm[1]) throw new HttpError(503,'Submission database must be separate from CRM.');
-        return new \PDO($dsn,$this->config['submission_user']??'',$this->config['submission_password']??'',[\PDO::ATTR_ERRMODE=>\PDO::ERRMODE_EXCEPTION,\PDO::ATTR_EMULATE_PREPARES=>false,\PDO::ATTR_DEFAULT_FETCH_MODE=>\PDO::FETCH_ASSOC]);
+        $connection = new \PDO($dsn,$this->config['submission_user']??'',$this->config['submission_password']??'',[\PDO::ATTR_ERRMODE=>\PDO::ERRMODE_EXCEPTION,\PDO::ATTR_EMULATE_PREPARES=>false,\PDO::ATTR_DEFAULT_FETCH_MODE=>\PDO::FETCH_ASSOC]);
+        $this->schemaUpdate($connection, 'submissions', $this->config['submission_schema_updates'] ?? []);
+        return $connection;
     }
     private function flushSubmissionOutbox(): void {
         // Outbox remains pending after any failure. Unique marketing_entry_id makes retries safe.

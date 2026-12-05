@@ -7,15 +7,30 @@ export const requiredPublicFiles = [
   'index.html','.htaccess','.user.ini','admin/index.html','customer/index.html',
   'customer-api/index.php','customer-api/paths.php','staff-api/index.php','staff-api/paths.php',
   ...['dashboard','management','callcenter','ceo','sales-leader','sales','finance','marketing','engineering'].map(role => `${role}/index.html`),
-  'api/db.php','api/bootstrap.php','api/vault.php','api/vault-policy.php','api/get-properties.php','api/get-property.php','api/get-project-units.php',
+  'api/db.php','api/bootstrap.php','api/schema-updates.php','api/vault.php','api/vault-policy.php','api/get-properties.php','api/get-property.php','api/get-project-units.php',
   'api/submit-lead.php','api/inquiry-service.php','api/admin/leads.php','api/admin-login.php','api/admin-logout.php','api/admin/csrf.php',
+  'api/admin/projects.php','api/project-batch.php',
 ];
 export const requiredPrivateFiles = [
   'website-db.example.php','config.example.php','app/src/App.php','app/src/FirebaseAuth.php','app/src/TaskExchange.php','app/src/InventoryRules.php','app/src/DirectSubmission.php','app/src/ProjectDeletion.php',
   'customer/src/Bootstrap.php','customer/src/Http.php','customer/config.example.php',
+  'schema/SchemaManager.php','schema/catalog.json','schema/bootstrap.php',
 ];
+export const schemaRuntimeFiles = ['SchemaManager.php', 'catalog.json', 'bootstrap.php'];
 const walk = directory => fs.readdirSync(directory, {withFileTypes:true}).flatMap(entry => entry.isDirectory()
   ? walk(path.join(directory, entry.name)) : [path.join(directory, entry.name)]);
+
+const isSchemaRuntime = relative => /(?:^|\/)schema\/|(?:^|\/)(?:SchemaManager\.php|catalog\.json)$/i.test(relative);
+
+export function auditSchemaRuntimeSources(root) {
+  for (const file of schemaRuntimeFiles) {
+    if (!fs.existsSync(path.join(root, 'shared/schema', file))) throw new Error(`Missing schema runtime source: ${file}`);
+  }
+  for (const file of walk(path.join(root, 'public'))) {
+    const relative = path.relative(path.join(root, 'public'), file).replaceAll('\\', '/');
+    if (isSchemaRuntime(relative)) throw new Error(`Private schema runtime in public source: ${relative}`);
+  }
+}
 
 export function auditManualStagingOutput(output) {
   const dist = path.join(output, 'dist'), privateRoot = path.join(output, 'private');
@@ -41,7 +56,7 @@ export function auditManualStagingOutput(output) {
   }
   for (const file of walk(dist)) {
     const relative = path.relative(dist, file).replaceAll('\\', '/');
-    if (/(?:\.sql$|(?:^|\/)\.env|(?:^|\/)(?:private|database|node_modules)\/|config\.php$)/i.test(relative)) {
+    if (/(?:\.sql$|(?:^|\/)\.env|(?:^|\/)(?:private|database|node_modules)\/|config\.php$)/i.test(relative) || isSchemaRuntime(relative)) {
       throw new Error(`Private or setup material in document root: ${relative}`);
     }
   }

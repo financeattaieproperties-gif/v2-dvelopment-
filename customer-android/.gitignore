@@ -10,3 +10,6 @@ app/build/
 *.aab
 *.jks
 *.keystore
+
+# Local verification artifacts for the native implementation plan.
+.workflow/runs/2026-12-02-native-customer/

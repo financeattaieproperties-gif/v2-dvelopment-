@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Camera } from 'lucide-react';
 import { api, type ProjectInput, type ProjectUnit, type ProjectUnitInput } from '../api';
@@ -6,6 +6,8 @@ import ImageUpload from '../components/ImageUpload';
 import { ApartmentGalleryReorder } from '../components/ApartmentGalleryReorder';
 import ExplorerEditor from '../components/visual/ExplorerEditor';
 import { V1 } from '../components/variant1';
+import ProjectBatchUnits from '../components/ProjectBatchUnits';
+import { MAX_PROJECT_BATCH, projectBatchLabels, validateProjectBatch, type StagedProjectUnit } from '../components/projectBatch';
 
 const S = {
   page:     { maxWidth: 840 } as const,
@@ -55,7 +57,7 @@ const blankUnit = (projectId: number): ProjectUnitInput => ({
   description: null,
 });
 
-type StagedUnit = ProjectUnitInput & { _tempId: string };
+type StagedUnit = StagedProjectUnit;
 
 export default function ProjectForm() {
   const { id }   = useParams<{ id: string }>();
@@ -65,6 +67,14 @@ export default function ProjectForm() {
 
   const [form, setForm]       = useState<ProjectInput>(blank);
   const [busy, setBusy]       = useState(false);
+  const saveLock = useRef(false);
+  const pendingUploads = useRef(0);
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const uploadStateChange = useCallback((uploading: boolean) => {
+    pendingUploads.current = Math.max(0, pendingUploads.current + (uploading ? 1 : -1));
+    setMediaBusy(pendingUploads.current > 0);
+  }, []);
+  const labels = projectBatchLabels();
   const [loading, setLoading] = useState(isEdit);
   const [toast, setToast]     = useState<{ ok: boolean; msg: string } | null>(null);
 
@@ -75,7 +85,22 @@ export default function ProjectForm() {
   const [unitForm, setUnitForm]       = useState<ProjectUnitInput>(blankUnit(projectId));
   const [editingUnitId, setEditingUnitId] = useState<number | string | null>(null);
   const [unitBusy, setUnitBusy]       = useState(false);
+  const activeEditor = useRef<number | string | null>(null);
+  activeEditor.current = editingUnitId;
+  const currentUnitForm = useRef(unitForm);
+  currentUnitForm.current = unitForm;
   const [unitToast, setUnitToast]     = useState<{ ok: boolean; msg: string } | null>(null);
+
+  const changeUnitForm = (update: (current: ProjectUnitInput) => ProjectUnitInput) => {
+    if (saveLock.current || activeEditor.current !== editingUnitId) return;
+    // Upload callbacks may finish after newer row edits. Merge media into the latest values.
+    const next = update(currentUnitForm.current);
+    currentUnitForm.current = next;
+    setUnitForm(next);
+    if (typeof editingUnitId === 'string') {
+      setStagedUnits(rows => rows.map(row => row._tempId === editingUnitId ? { ...next, _tempId: row._tempId } : row));
+    }
+  };
 
   const loadUnits = async (pid: number) => {
     setUnitsError(null);
@@ -108,11 +133,11 @@ export default function ProjectForm() {
   }, [id, isEdit, projectId]);
 
   const set = (k: keyof ProjectInput, v: unknown) =>
-    setForm(prev => ({ ...prev, [k]: v }));
+    !saveLock.current && setForm(prev => ({ ...prev, [k]: v }));
 
   const showToast = (ok: boolean, msg: string) => {
     setToast({ ok, msg });
-    setTimeout(() => setToast(null), 3000);
+    // Keep errors visible until the owner corrects the form or saves successfully.
   };
 
   const showUnitToast = (ok: boolean, msg: string) => {
@@ -122,46 +147,61 @@ export default function ProjectForm() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (saveLock.current) return;
+    if (pendingUploads.current) { showToast(false, labels.uploading); return; }
+    const pending = stagedUnits.map(row => typeof editingUnitId === 'string' && row._tempId === editingUnitId
+      ? { ...unitForm, _tempId: row._tempId } : row);
+    const validation = validateProjectBatch(pending, units.map(row => row.unit_number));
+    if (validation || (isEdit && unitsError && pending.length)) {
+      showToast(false, validation || labels.loadingError);
+      return;
+    }
+    saveLock.current = true;
     setBusy(true);
+    const payload = { ...form, units: pending.map(({ _tempId: _discard, ...row }) => ({ ...row, unit_number: row.unit_number.trim() })) };
     try {
       if (isEdit) {
-        await api.updateProject({ ...form, id: projectId });
-        showToast(true, 'Project updated successfully.');
-      } else {
-        const res = await api.createProject(form);
-        const newPid = Number(res.id);
-        
-        // If the admin staged any apartments during creation, save them now
-        if (stagedUnits.length > 0) {
-          showToast(true, `Project created! Saving ${stagedUnits.length} staged apartment(s)…`);
-          for (const u of stagedUnits) {
-            const { _tempId: _discard, ...unitData } = u;
-            await api.createProjectUnit({ ...unitData, project_id: newPid });
-          }
+        await api.updateProject({ ...payload, id: projectId });
+        // A committed batch must be cleared before a separate inventory refresh can fail.
+        setStagedUnits([]);
+        if (typeof editingUnitId === 'string') {
+          setEditingUnitId(null);
+          setUnitForm(blankUnit(projectId));
         }
-        showToast(true, 'Project and apartments created successfully!');
-        setTimeout(() => navigate(`/projects/${newPid}/edit`), 900);
+        showToast(true, labels.success);
+        await loadUnits(projectId);
+      } else {
+        const res = await api.createProject(payload);
+        setStagedUnits([]);
+        setEditingUnitId(null);
+        setUnitForm(blankUnit(Number(res.id)));
+        showToast(true, labels.success);
+        navigate(`/projects/${Number(res.id)}/edit`, { replace: true });
       }
     } catch (err) {
       showToast(false, (err as Error).message || 'Save failed.');
     } finally {
+      saveLock.current = false;
       setBusy(false);
     }
   };
 
   const saveUnit = async (e: FormEvent) => {
     e.preventDefault();
+    if (saveLock.current) return;
+    if (pendingUploads.current) { showUnitToast(false, labels.uploading); return; }
     if (!unitForm.unit_number.trim()) {
       showUnitToast(false, 'Unit number is required.');
       return;
     }
 
-    if (!isEdit) {
+    if (!isEdit || typeof editingUnitId === 'string') {
       // Staging mode for a brand new project before it is saved
       if (editingUnitId && typeof editingUnitId === 'string') {
         setStagedUnits(prev => prev.map(u => u._tempId === editingUnitId ? { ...unitForm, _tempId: editingUnitId } : u));
         showUnitToast(true, 'Staged apartment updated.');
       } else {
+        if (stagedUnits.length >= MAX_PROJECT_BATCH) { showUnitToast(false, labels.limit); return; }
         const newStaged: StagedUnit = {
           ...unitForm,
           _tempId: `staged_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -175,6 +215,7 @@ export default function ProjectForm() {
     }
 
     // Live mode for an existing project
+    saveLock.current = true;
     setUnitBusy(true);
     try {
       if (editingUnitId && typeof editingUnitId === 'number') {
@@ -191,11 +232,13 @@ export default function ProjectForm() {
     } catch (err) {
       showUnitToast(false, (err as Error).message || 'Failed to save apartment.');
     } finally {
+      saveLock.current = false;
       setUnitBusy(false);
     }
   };
 
   const startEditUnit = (u: ProjectUnit) => {
+    if (saveLock.current || pendingUploads.current) return;
     const { id: uId, ...rest } = u;
     setEditingUnitId(uId);
     setUnitForm({
@@ -206,6 +249,7 @@ export default function ProjectForm() {
   };
 
   const startEditStagedUnit = (su: StagedUnit) => {
+    if (saveLock.current || pendingUploads.current) return;
     setEditingUnitId(su._tempId);
     const { _tempId: _discard, ...rest } = su;
     setUnitForm({
@@ -213,24 +257,43 @@ export default function ProjectForm() {
       gallery_images: Array.isArray(rest.gallery_images) ? rest.gallery_images : [],
       video_url: rest.video_url || null,
     });
+    document.getElementById('project-unit-editor')?.scrollIntoView({ block: 'start' });
   };
 
   const removeUnit = async (u: ProjectUnit) => {
+    if (saveLock.current || pendingUploads.current) return;
     if (!confirm(`Delete apartment "${u.unit_number}"?`)) return;
-    await api.deleteProjectUnit(u.id);
-    setUnits(prev => prev.filter(x => x.id !== u.id));
+    saveLock.current = true;
+    setUnitBusy(true);
+    try {
+      await api.deleteProjectUnit(u.id);
+      setUnits(prev => prev.filter(x => x.id !== u.id));
+    } catch (err) {
+      showUnitToast(false, (err as Error).message || 'Failed to delete apartment.');
+    } finally {
+      saveLock.current = false;
+      setUnitBusy(false);
+    }
   };
 
-  const removeStagedUnit = (tempId: string) => {
-    setStagedUnits(prev => prev.filter(x => x._tempId !== tempId));
+  const totalApartmentsCount = units.length + stagedUnits.length;
+  const changeStagedUnits = (rows: StagedUnit[]) => {
+    if (saveLock.current) return;
+    setStagedUnits(rows);
+    if (typeof editingUnitId === 'string') {
+      const selected = rows.find(row => row._tempId === editingUnitId);
+      if (selected) { const { _tempId: _discard, ...values } = selected; setUnitForm(values); }
+    }
+    if (typeof editingUnitId === 'string' && !rows.some(row => row._tempId === editingUnitId)) {
+      setEditingUnitId(null);
+      setUnitForm(blankUnit(projectId));
+    }
   };
-
-  const totalApartmentsCount = isEdit ? units.length : stagedUnits.length;
 
   if (loading) return <p style={{ padding: '2rem' }}>Loading…</p>;
 
   return (
-    <div style={S.page}>
+    <fieldset disabled={busy || unitBusy} style={{ ...S.page, minWidth: 0, width: '100%', margin: 0, padding: 0, border: 0, pointerEvents: busy || unitBusy ? 'none' : undefined }}>
       <div style={S.topBar}>
         <h1 style={S.title}>{isEdit ? 'Edit Project' : 'New Project'}</h1>
         <button type="button" style={{ ...S.cancel, padding: '0.5rem 1rem' }} onClick={() => navigate('/projects')}>
@@ -238,7 +301,7 @@ export default function ProjectForm() {
         </button>
       </div>
 
-      <form onSubmit={submit}>
+      <form id="project-form" onSubmit={submit}>
         <div style={S.card}>
 
           {/* Building Exterior Elevation Image — used by Interactive Explorer & Cover */}
@@ -249,6 +312,7 @@ export default function ProjectForm() {
             </p>
             <ImageUpload
               value={form.image_url}
+              onUploadStateChange={uploadStateChange}
               onChange={url => set('image_url', url)}
             />
           </div>
@@ -305,6 +369,7 @@ export default function ProjectForm() {
             </p>
             <ImageUpload
               value={form.masterplan_image}
+              onUploadStateChange={uploadStateChange}
               onChange={url => set('masterplan_image', url)}
               purpose="blueprint"
             />
@@ -319,6 +384,7 @@ export default function ProjectForm() {
                   <div style={{ flex: 1 }}>
                     <ImageUpload
                       value={url ?? null}
+                      onUploadStateChange={uploadStateChange}
                       onChange={newUrl => {
                         const imgs = [...(form.gallery_images ?? [])];
                         if (newUrl) imgs[i] = newUrl;
@@ -368,15 +434,22 @@ export default function ProjectForm() {
             />
           </div>
 
+          <div style={{ ...S.section, ...S.divider }}>
+            <ProjectBatchUnits rows={stagedUnits} onChange={changeStagedUnits} disabled={busy || unitBusy} actionsDisabled={mediaBusy}
+              onAdd={() => changeStagedUnits([...stagedUnits, { ...blankUnit(projectId), _tempId: crypto.randomUUID() }])}
+              onDetails={startEditStagedUnit} />
+          </div>
+
           {/* Footer */}
           <div style={S.footer}>
-            <button type="submit" style={S.save} disabled={busy}>
-              {busy ? 'Saving…' : isEdit ? '✓ Save Changes' : `+ Create Project ${stagedUnits.length > 0 ? `(with ${stagedUnits.length} apartments)` : ''}`}
+            <button type="submit" style={S.save} disabled={busy || mediaBusy}>
+              {busy ? labels.saving : isEdit ? '✓ Save Changes' : `+ Create Project ${stagedUnits.length > 0 ? `(with ${stagedUnits.length} apartments)` : ''}`}
             </button>
             <button type="button" style={S.cancel} onClick={() => navigate('/projects')}>
               Cancel
             </button>
-            {toast && <span style={S.toast(toast.ok)}>{toast.msg}</span>}
+            {toast && <span role={toast.ok ? 'status' : 'alert'} style={S.toast(toast.ok)}>{toast.msg}</span>}
+            {mediaBusy && <span role="status" style={{ color: V1.slate }}>{labels.uploading}</span>}
           </div>
 
         </div>
@@ -434,7 +507,7 @@ export default function ProjectForm() {
           )}
 
           {/* Table of units (live or staged) */}
-          {(isEdit ? units.length > 0 : stagedUnits.length > 0) && (
+          {isEdit && units.length > 0 && (
             <div style={{ overflowX: 'auto', marginBottom: '1.5rem' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                 <thead>
@@ -449,7 +522,7 @@ export default function ProjectForm() {
                   </tr>
                 </thead>
                 <tbody>
-                  {isEdit ? units.map(u => (
+                  {units.map(u => (
                     <tr key={u.id} style={{ borderBottom: '1px solid var(--ap-canvas)', fontVariantNumeric: 'tabular-nums' }}>
                       <td style={{ padding: '0.6rem 0.75rem', fontWeight: 600, color: 'var(--ap-ink)', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}>{u.unit_number}</td>
                       <td style={{ padding: '0.6rem 0.75rem' }}>{u.title || '—'}</td>
@@ -527,84 +600,6 @@ export default function ProjectForm() {
                         </div>
                       </td>
                     </tr>
-                  )) : stagedUnits.map(su => (
-                    <tr key={su._tempId} style={{ borderBottom: '1px solid var(--ap-canvas)', fontVariantNumeric: 'tabular-nums' }}>
-                      <td style={{ padding: '0.6rem 0.75rem', fontWeight: 600, color: 'var(--ap-ink)', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}>{su.unit_number}</td>
-                      <td style={{ padding: '0.6rem 0.75rem' }}>{su.title || '—'}</td>
-                      <td style={{ padding: '0.6rem 0.75rem', color: 'var(--ap-muted)' }}>
-                        {[
-                          su.floor !== null ? `Fl ${su.floor}` : null,
-                          su.beds !== null ? `${su.beds} bd` : null,
-                          su.baths !== null ? `${su.baths} ba` : null,
-                          su.area !== null ? `${su.area} m²` : null,
-                        ].filter(Boolean).join(' · ') || '—'}
-                      </td>
-                      <td style={{ padding: '0.6rem 0.75rem' }}>
-                        <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                          {su.image_url ? (
-                            <img
-                              src={su.image_url}
-                              alt="Cover"
-                              style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', border: '1px solid var(--admin-control-border)' }}
-                            />
-                          ) : (
-                            <span style={{
-                              fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: 4,
-                              background: 'var(--ap-canvas)', color: 'var(--ap-muted)', fontWeight: 600,
-                            }}>
-                              No Cover
-                            </span>
-                          )}
-                          {Array.isArray(su.gallery_images) && su.gallery_images.length > 0 && (
-                            <span style={{
-                              fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: 4,
-                              background: '#fef3c7', color: '#92400e', fontWeight: 600,
-                              display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
-                            }}>
-                              <Camera size={11} aria-hidden="true" /> {su.gallery_images.length}
-                            </span>
-                          )}
-                          {su.video_url && (
-                            <span style={{
-                              fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: 4,
-                              background: '#ede9fe', color: '#5b21b6', fontWeight: 600,
-                            }}>
-                              ▶ Video
-                            </span>
-                          )}
-                          {su.technical_plan_url && (
-                            <span style={{
-                              fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: 4,
-                              background: '#dbeafe', color: '#1e40af', fontWeight: 600,
-                            }}>
-                              CAD
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td style={{ padding: '0.6rem 0.75rem', fontWeight: 600 }}>
-                        {su.price !== null ? `${su.currency} ${Number(su.price).toLocaleString()}` : 'On request'}
-                      </td>
-                      <td style={{ padding: '0.6rem 0.75rem', textTransform: 'capitalize', fontWeight: 600 }}>{su.status}</td>
-                      <td style={{ padding: '0.6rem 0.75rem' }}>
-                        <div style={{ display: 'flex', gap: '0.4rem' }}>
-                          <button
-                            type="button"
-                            style={{ padding: '0.25rem 0.65rem', background: 'var(--ap-primary)', color: 'var(--ap-on-primary)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem' }}
-                            onClick={() => startEditStagedUnit(su)}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            style={{ padding: '0.25rem 0.65rem', background: 'transparent', color: '#dc2626', border: '1px solid #fca5a5', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem' }}
-                            onClick={() => removeStagedUnit(su._tempId)}
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
                   ))}
                 </tbody>
               </table>
@@ -612,17 +607,18 @@ export default function ProjectForm() {
           )}
 
           {/* Unit Form */}
-          <form onSubmit={saveUnit} style={{ background: 'var(--ap-canvas)', padding: '1.25rem', borderRadius: 10, border: '1px solid var(--ap-border)' }}>
+          <form id="project-unit-editor" onSubmit={saveUnit} style={{ background: 'var(--ap-canvas)', padding: '1.25rem', borderRadius: 10, border: '1px solid var(--ap-border)' }}>
             <p style={{ ...S.secTitle, marginBottom: '0.85rem', color: 'var(--ap-ink)' }}>
               {editingUnitId ? 'Edit Apartment / Unit' : '+ Add Apartment / Unit'}
             </p>
+            {typeof editingUnitId === 'string' && <p role="status" style={{ color: V1.slate, fontSize: '0.82rem', marginBottom: '1rem' }}>{labels.editingDetails}</p>}
             <div className="admin-formGrid" style={S.grid}>
               <div>
                 <label style={S.label}>Unit Number *</label>
                 <input
                   style={S.input}
                   value={unitForm.unit_number}
-                  onChange={e => setUnitForm(prev => ({ ...prev, unit_number: e.target.value }))}
+                  onChange={e => changeUnitForm(prev => ({ ...prev, unit_number: e.target.value }))}
                   required
                   placeholder="e.g. A-302"
                 />
@@ -632,7 +628,7 @@ export default function ProjectForm() {
                 <input
                   style={S.input}
                   value={unitForm.title ?? ''}
-                  onChange={e => setUnitForm(prev => ({ ...prev, title: e.target.value || null }))}
+                  onChange={e => changeUnitForm(prev => ({ ...prev, title: e.target.value || null }))}
                   placeholder="e.g. 3-Bedroom Corner Suite"
                 />
               </div>
@@ -641,7 +637,7 @@ export default function ProjectForm() {
                 <select
                   style={S.select}
                   value={unitForm.status}
-                  onChange={e => setUnitForm(prev => ({ ...prev, status: e.target.value as ProjectUnit['status'] }))}
+                  onChange={e => changeUnitForm(prev => ({ ...prev, status: e.target.value as ProjectUnit['status'] }))}
                 >
                   <option value="available">Available</option>
                   <option value="reserved">Reserved</option>
@@ -656,7 +652,7 @@ export default function ProjectForm() {
                   type="number"
                   min={0}
                   value={unitForm.price ?? ''}
-                  onChange={e => setUnitForm(prev => ({ ...prev, price: e.target.value ? Number(e.target.value) : null }))}
+                  onChange={e => changeUnitForm(prev => ({ ...prev, price: e.target.value ? Number(e.target.value) : null }))}
                   placeholder="Leave blank for 'Price on request'"
                 />
               </div>
@@ -666,7 +662,7 @@ export default function ProjectForm() {
                   style={S.input}
                   type="number"
                   value={unitForm.floor ?? ''}
-                  onChange={e => setUnitForm(prev => ({ ...prev, floor: e.target.value ? Number(e.target.value) : null }))}
+                  onChange={e => changeUnitForm(prev => ({ ...prev, floor: e.target.value ? Number(e.target.value) : null }))}
                   placeholder="e.g. 3"
                 />
               </div>
@@ -677,7 +673,7 @@ export default function ProjectForm() {
                   type="number"
                   min={0}
                   value={unitForm.area ?? ''}
-                  onChange={e => setUnitForm(prev => ({ ...prev, area: e.target.value ? Number(e.target.value) : null }))}
+                  onChange={e => changeUnitForm(prev => ({ ...prev, area: e.target.value ? Number(e.target.value) : null }))}
                   placeholder="e.g. 145"
                 />
               </div>
@@ -688,7 +684,7 @@ export default function ProjectForm() {
                   type="number"
                   min={0}
                   value={unitForm.beds ?? ''}
-                  onChange={e => setUnitForm(prev => ({ ...prev, beds: e.target.value ? Number(e.target.value) : null }))}
+                  onChange={e => changeUnitForm(prev => ({ ...prev, beds: e.target.value ? Number(e.target.value) : null }))}
                   placeholder="e.g. 3"
                 />
               </div>
@@ -699,7 +695,7 @@ export default function ProjectForm() {
                   type="number"
                   min={0}
                   value={unitForm.baths ?? ''}
-                  onChange={e => setUnitForm(prev => ({ ...prev, baths: e.target.value ? Number(e.target.value) : null }))}
+                  onChange={e => changeUnitForm(prev => ({ ...prev, baths: e.target.value ? Number(e.target.value) : null }))}
                   placeholder="e.g. 2"
                 />
               </div>
@@ -719,9 +715,10 @@ export default function ProjectForm() {
                 </p>
                 <ApartmentGalleryReorder
                   coverUrl={unitForm.image_url}
+                  onUploadStateChange={uploadStateChange}
                   galleryUrls={unitForm.gallery_images ?? []}
                   onChange={(newCover, newGallery) => {
-                    setUnitForm(prev => ({
+                    changeUnitForm(prev => ({
                       ...prev,
                       image_url: newCover,
                       gallery_images: newGallery,
@@ -742,14 +739,14 @@ export default function ProjectForm() {
                     style={{ ...S.input, flex: 1 }}
                     type="url"
                     value={unitForm.video_url ?? ''}
-                    onChange={e => setUnitForm(prev => ({ ...prev, video_url: e.target.value || null }))}
+                    onChange={e => changeUnitForm(prev => ({ ...prev, video_url: e.target.value || null }))}
                     placeholder="https://www.youtube.com/watch?v=… or https://…/apartment_tour.mp4"
                   />
                   {unitForm.video_url && (
                     <button
                       type="button"
                       style={{ ...S.cancel, padding: '0.5rem 0.8rem', fontSize: '0.8rem' }}
-                      onClick={() => setUnitForm(prev => ({ ...prev, video_url: null }))}
+                      onClick={() => changeUnitForm(prev => ({ ...prev, video_url: null }))}
                     >
                       Clear Video
                     </button>
@@ -797,7 +794,8 @@ export default function ProjectForm() {
                 </p>
                 <ImageUpload
                   value={unitForm.technical_plan_url ?? null}
-                  onChange={url => setUnitForm(prev => ({ ...prev, technical_plan_url: url }))}
+                  onUploadStateChange={uploadStateChange}
+                  onChange={url => changeUnitForm(prev => ({ ...prev, technical_plan_url: url }))}
                   purpose="blueprint"
                 />
               </div>
@@ -807,22 +805,23 @@ export default function ProjectForm() {
                 <textarea
                   style={{ ...S.textarea, minHeight: 70 }}
                   value={unitForm.description ?? ''}
-                  onChange={e => setUnitForm(prev => ({ ...prev, description: e.target.value || null }))}
+                  onChange={e => changeUnitForm(prev => ({ ...prev, description: e.target.value || null }))}
                   placeholder="Optional details: balcony view, sunrise/sunset orientation, included finishes…"
                 />
               </div>
             </div>
             <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', marginTop: '1rem' }}>
-              <button type="submit" style={S.save} disabled={unitBusy}>
-                {unitBusy ? 'Saving…' : editingUnitId ? 'Update Apartment' : '+ Add Apartment'}
+              <button type="submit" style={S.save} disabled={unitBusy || mediaBusy}>
+                {unitBusy ? 'Saving…' : typeof editingUnitId === 'string' ? labels.keepDetails : editingUnitId ? 'Update Apartment' : '+ Add Apartment'}
               </button>
               {editingUnitId && (
                 <button
                   type="button"
                   style={S.cancel}
+                  disabled={mediaBusy}
                   onClick={() => { setEditingUnitId(null); setUnitForm(blankUnit(isEdit ? projectId : 0)); }}
                 >
-                  Cancel Edit
+                  {typeof editingUnitId === 'string' ? labels.closeDetails : 'Cancel Edit'}
                 </button>
               )}
               {unitToast && <span style={S.toast(unitToast.ok)}>{unitToast.msg}</span>}
@@ -839,7 +838,7 @@ export default function ProjectForm() {
           exteriorImageUrl={form.image_url}
         />
       )}
-    </div>
+    </fieldset>
   );
 }
 

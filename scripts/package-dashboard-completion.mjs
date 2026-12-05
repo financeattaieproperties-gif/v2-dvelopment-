@@ -9,7 +9,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { staffReactResolve } from './staff-react-resolve.mjs';
 import { VitePWA } from 'vite-plugin-pwa';
-import {auditManualStagingOutput, requiredPublicFiles} from './manual-staging-contract.mjs';
+import {auditManualStagingOutput, auditSchemaRuntimeSources, requiredPublicFiles, schemaRuntimeFiles} from './manual-staging-contract.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 if (process.argv.includes('--staging') && process.argv.includes('--production')) throw new Error('Choose one target: --staging or --production.');
@@ -23,13 +23,15 @@ const walk = directory => fs.readdirSync(directory, {withFileTypes:true}).flatMa
 const freshInternal = ['001-core.sql','010-callcenter.sql','020-inventory.sql','030-sales-crm.sql','040-hr-finance.sql','050-marketing-production.sql','060-engineering.sql','090-role-migration.sql','095-retire-finance-assistant.sql','100-dashboard-completion.sql','103-customer-property-leads.sql','110-ceo-manager-branch-model.sql','120-task-exchange-duplex.sql'];
 function sourceAudit() {
   console.log(`Target: ${targetOrigin}`);
+  auditSchemaRuntimeSources(root);
   const catalog = JSON.parse(read('deployment/v2/project-showcase.json'));
   if (catalog.projects.length || catalog.units.length) throw new Error('New packages require empty project/unit catalogs.');
   for (const file of freshInternal) if (!fs.existsSync(path.join(root,'staff-service/database',file))) throw new Error(`Missing SQL: ${file}`);
   for (const file of ['App.php','Completion.php','CompletionRules.php','Domain.php','FirebaseAuth.php','LeadPropertyClaims.php','CustomerReview.php','TaskExchange.php','InventoryRules.php','DirectSubmission.php','ProjectDeletion.php']) if (!fs.existsSync(path.join(root,'staff-service/src',file))) throw new Error(`Missing service source: ${file}`);
   for (const file of ['customer-service/database/001-customer.sql','customer-service/src/Bootstrap.php','public/customer-api/index.php','apps/customer/index.html']) if (!fs.existsSync(path.join(root,file))) throw new Error(`Missing customer source: ${file}`);
+  for (const file of ['public/api/schema-updates.php','docs/deployment/automatic-schema-updates.md']) if (!fs.existsSync(path.join(root,file))) throw new Error(`Missing automatic schema dependency: ${file}`);
   if (/CREATE TABLE\s+(?:core_|inv_|hr_|fin_|cc_|sub_)/i.test(read('public/api/schema.sql'))) throw new Error('Website schema contains another database module.');
-  console.log('Source packaging audit passed: empty catalog, complete PHP source, separate SQL inputs.');
+  console.log('Source packaging audit passed: empty catalog, complete PHP source, separate SQL inputs, private schema runtime.');
 }
 sourceAudit();
 if (process.argv.includes('--audit-source')) process.exit(0);
@@ -127,6 +129,7 @@ copy('public/staff-api/paths.example.php','dist/staff-api/paths.php');
 copy('public/customer-api/paths.example.php','dist/customer-api/paths.php');
 for(const file of walk(path.join(root,'staff-service/src')))copy(path.relative(root,file),`private/app/${path.relative(path.join(root,'staff-service'),file)}`);
 for(const file of walk(path.join(root,'customer-service/src')))copy(path.relative(root,file),`private/customer/${path.relative(path.join(root,'customer-service'),file)}`);
+for (const file of schemaRuntimeFiles) copy(`shared/schema/${file}`, `private/schema/${file}`);
 write('private/customer/config.example.php', read('customer-service/config.example.php').replace('/attaie-v2-private/staff/src/FirebaseAuth.php','/attaie-v2-private/app/src/FirebaseAuth.php'));
 const allowedOriginsList = isProduction
   ? `['https://attaieproperties.com', 'https://www.attaieproperties.com', 'capacitor://localhost', 'https://localhost']`
@@ -158,6 +161,8 @@ copy('deployment/v2/website-listing-preflight.sql','database/upgrade/website/00-
 copy('staff-service/database/101-submission-assets.sql','database/upgrade/submissions/101-submission-assets.sql');
 write('database/upgrade/README.md', `# Existing V2 upgrade only
 
+For one-time opt-in automatic additive updates, read ../../AUTOMATIC-SCHEMA.md before enabling private configuration. The package includes the matching schema runner and catalog in private/schema outside every document root. Keep existing private configuration and fill the exact separate V2 database names; templates default to disabled. Registered additive steps can then run before the first schema-dependent request. Automatic updates do not provision MySQL databases, Firebase users, or reinterpret historical role/data migrations. The SQL below remains manual recovery/reference material. Do not import a migration after the runner has already applied its changes.
+
 Back up all existing V2 databases (WEBSITE, INTERNAL CRM, SUBMISSIONS, and CUSTOMER if already installed), uploads and private configuration. Verify SELECT DATABASE() before every import. Never import fresh schemas over existing records.
 
 Inspect installed versions, tables and columns first. Apply only missing changes, in order: 090, 095, 100, 103, 110, then 120 to INTERNAL CRM. Migration 100 and 103 ALTER statements run once; inspect partial failures before any retry. Migration 110 can deactivate branchless accounts: review core_branch_assignment_issues and explicitly map active branches before enabling access. Preserve historical IDs, records, Firebase UID mappings and files. Migration120 adds task progress/file associations and duplex second floors; inspect its columns/tables first, apply once only when absent, and do not retry a partial ALTER blindly. Deploy the matching staff PHP and client bundle together.
@@ -186,6 +191,7 @@ copy(isProduction
   : 'docs/deployment/2026-11-28-cpanel-and-android.md','START-HERE.md');
 copy('docs/api/customer-v1.md','CUSTOMER-API.md');
 copy('docs/deployment/v2-listing-api-recovery.md','LISTINGS-AND-INQUIRIES.md');
+copy('docs/deployment/automatic-schema-updates.md','AUTOMATIC-SCHEMA.md');
 write('BUILD-STATUS.json',JSON.stringify({builtAt:new Date().toISOString(),target:targetOrigin,firebasePublicKeyConfigured:firebaseConfigured,serverUploaded:false,databaseImported:false,serverVerified:false},null,2));
 
 // Fail the release before archive creation when private/setup material is public.

@@ -1,0 +1,6 @@
+{
+  "name": "Attaie Properties Contract Manager",
+  "description": "Pre-sale apartment contract management suite in Afghan Dari (زبان دری) with authentic legal deed generation, installment tracking, and role-based permissions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

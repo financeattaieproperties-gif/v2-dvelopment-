@@ -21,6 +21,7 @@ if (!$db || $db->connect_error) {
     exit;
 }
 $db->set_charset('utf8mb4');
+attaie_ensure_connection_schema($db, 'submissions');
 
 $post=(int)($_GET['post']??0);$order=(int)($_GET['photo']??-1);
 $q=$db->prepare('SELECT a.mime,a.content,p.publish_status FROM sub_post_assets a JOIN sub_posts p ON p.id=a.sub_post_id WHERE a.sub_post_id=? AND a.sort_order=?');

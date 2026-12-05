@@ -220,10 +220,10 @@ export const api = {
     request<{ deleted: number }>(`/admin/properties.php?id=${id}`, { method: 'DELETE' }),
 
   getProjects:      () => request<Project[]>('/admin/projects.php'),
-  createProject:    (data: ProjectInput) =>
-    request<{ id: number }>('/admin/projects.php', { method: 'POST', body: JSON.stringify(data) }),
-  updateProject:    (data: ProjectInput & { id: number }) =>
-    request<{ updated: number }>('/admin/projects.php', { method: 'PUT', body: JSON.stringify(data) }),
+  createProject:    (data: ProjectInput & { units?: ProjectUnitInput[] }) =>
+    request<{ id: number; unit_ids?: number[] }>('/admin/projects.php', { method: 'POST', body: JSON.stringify(data) }),
+  updateProject:    (data: ProjectInput & { id: number; units?: ProjectUnitInput[] }) =>
+    request<{ updated: number; unit_ids?: number[] }>('/admin/projects.php', { method: 'PUT', body: JSON.stringify(data) }),
   deleteProject:    (id: number) =>
     request<{ deleted: number }>(`/admin/projects.php?id=${id}`, { method: 'DELETE' }),
 

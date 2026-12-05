@@ -7,6 +7,7 @@ interface ApartmentGalleryReorderProps {
   galleryUrls: string[];
   onChange: (coverUrl: string | null, galleryUrls: string[]) => void;
   maxPhotos?: number;
+  onUploadStateChange?: (uploading: boolean) => void;
 }
 
 export function ApartmentGalleryReorder({
@@ -14,6 +15,7 @@ export function ApartmentGalleryReorder({
   galleryUrls,
   onChange,
   maxPhotos = 9, // 1 cover + up to 8 gallery
+  onUploadStateChange,
 }: ApartmentGalleryReorderProps) {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
@@ -446,6 +448,7 @@ export function ApartmentGalleryReorder({
             </div>
             <ImageUpload
               value={null}
+              onUploadStateChange={onUploadStateChange}
               onChange={(newUrl) => {
                 if (newUrl) {
                   const updated = [...allPhotos, newUrl];

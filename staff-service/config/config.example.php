@@ -4,6 +4,11 @@ return [
     'dsn' => 'mysql:host=localhost;dbname=NEW_STAFF_DATABASE;charset=utf8mb4',
     'database_user' => 'NEW_STAFF_RUNTIME_USER',
     'database_password' => '',
+    // Opt in once, only after confirming the exact separate V2 database and taking a backup.
+    'schema_updates' => [
+        'enabled' => false, 'database' => '', 'v2_confirmed' => false,
+        'bootstrap' => '/home/CPANEL_USER/attaie-v2-private/schema/bootstrap.php',
+    ],
     'origin' => 'https://attaieproperties.com',
     'allowed_origins' => ['https://www.attaieproperties.com'],
     'session_directory' => '/home/CPANEL_USER/private-staff/sessions',
@@ -17,4 +22,8 @@ return [
     'submission_dsn' => 'mysql:host=localhost;dbname=NEW_SUBMISSION_DATABASE;charset=utf8mb4',
     'submission_user' => 'NEW_SUBMISSION_RUNTIME_USER',
     'submission_password' => '',
+    'submission_schema_updates' => [
+        'enabled' => false, 'database' => '', 'v2_confirmed' => false,
+        'bootstrap' => '/home/CPANEL_USER/attaie-v2-private/schema/bootstrap.php',
+    ],
 ];

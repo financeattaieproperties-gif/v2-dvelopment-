@@ -1,38 +1,30 @@
 package com.attaieproperties.v2
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
-import android.util.Patterns
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.ui.platform.testTag
+import android.util.Patterns
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,16 +41,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -69,7 +60,6 @@ import androidx.compose.material.icons.rounded.Apartment
 import androidx.compose.material.icons.rounded.Bathtub
 import androidx.compose.material.icons.rounded.Bed
 import androidx.compose.material.icons.rounded.Business
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Edit
@@ -96,25 +86,17 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SquareFoot
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -122,9 +104,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -136,27 +115,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -189,129 +164,6 @@ import kotlinx.coroutines.launch
  * =============================================================================
  */
 
-// =============================================================================
-// 1. OFFICIAL BRAND PALETTE & MATERIAL 3 THEME (WCAG AA CONTRAST SAFE)
-// =============================================================================
-
-object BrandPalette {
-    // Official brand hues for icons, borders, and non-text accents
-    val Blue = Color(0xFF298FCE)
-    val BlueSoft = Color(0xFFEAF4FB)
-    val Green = Color(0xFF19A64F)
-    val GreenSoft = Color(0xFFE8F7EE)
-    val Gray = Color(0xFF545454) // >= 7.4:1 on white
-
-    // WCAG 2.1 AA (>= 4.5:1) darkened brand tones for normal-size white text & text-on-white
-    val BlueAccessible = Color(0xFF186A9C)   // 5.8:1 contrast with white
-    val GreenAccessible = Color(0xFF117838)  // 5.5:1 contrast with white
-
-    val Ink = Color(0xFF171A1F)
-    val CanvasLight = Color(0xFFF6F8FA)
-    val SurfaceLight = Color(0xFFFFFFFF)
-    val BorderLight = Color(0xFFE4E8EE)
-
-    val SurfaceDark = Color(0xFF0E1217)
-    val CanvasDark = Color(0xFF161C24)
-    val BorderDark = Color(0xFF262F3A)
-
-    val Danger = Color(0xFFB71C1C)
-    val DangerSoft = Color(0xFFFDECEC)
-}
-
-private val AttaieTypography = Typography(
-    headlineLarge = TextStyle(
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 34.sp,
-        letterSpacing = 0.sp
-    ),
-    headlineMedium = TextStyle(
-        fontWeight = FontWeight.Bold,
-        fontSize = 23.sp,
-        lineHeight = 29.sp,
-        letterSpacing = 0.sp
-    ),
-    titleLarge = TextStyle(
-        fontWeight = FontWeight.Bold,
-        fontSize = 19.sp,
-        lineHeight = 25.sp,
-        letterSpacing = 0.sp
-    ),
-    titleMedium = TextStyle(
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-        letterSpacing = 0.sp
-    ),
-    titleSmall = TextStyle(
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.sp
-    ),
-    bodyLarge = TextStyle(
-        fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 22.sp
-    ),
-    bodyMedium = TextStyle(
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 22.sp
-    ),
-    labelLarge = TextStyle(
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        letterSpacing = 0.sp
-    ),
-    labelSmall = TextStyle(
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp,
-        letterSpacing = 0.sp
-    )
-)
-
-private val LightColors = lightColorScheme(
-    primary = BrandPalette.BlueAccessible,
-    onPrimary = Color.White,
-    secondary = BrandPalette.GreenAccessible,
-    onSecondary = Color.White,
-    background = BrandPalette.CanvasLight,
-    onBackground = BrandPalette.Ink,
-    surface = BrandPalette.SurfaceLight,
-    onSurface = BrandPalette.Ink,
-    surfaceVariant = Color(0xFFEDF1F5),
-    onSurfaceVariant = BrandPalette.Gray,
-    outline = BrandPalette.BorderLight,
-    error = BrandPalette.Danger
-)
-
-private val DarkColors = darkColorScheme(
-    primary = BrandPalette.Blue,
-    onPrimary = Color.White,
-    secondary = BrandPalette.Green,
-    onSecondary = Color.White,
-    background = BrandPalette.SurfaceDark,
-    onBackground = Color(0xFFF3F4F6),
-    surface = BrandPalette.CanvasDark,
-    onSurface = Color(0xFFF3F4F6),
-    surfaceVariant = Color(0xFF202730),
-    onSurfaceVariant = Color(0xFFB7C0CC),
-    outline = BrandPalette.BorderDark,
-    error = Color(0xFFEF5350)
-)
-
-@Composable
-fun AttaieV2Theme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit
-) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = AttaieTypography,
-        content = content
-    )
-}
 
 // =============================================================================
 // 2. BILINGUAL HELPER (ENGLISH LTR + AFGHAN DARI RTL)
@@ -554,6 +406,40 @@ data class RegisterFormState(
     val agreedToTerms: Boolean = false,
     val error: String? = null
 )
+
+private fun isValidEmail(input: String): Boolean =
+    Patterns.EMAIL_ADDRESS?.matcher(input)?.matches() ?: (input.contains("@") && input.contains("."))
+
+private fun isValidPhone(input: String): Boolean {
+    val digits = input.filter { it.isDigit() }
+    return digits.length in 9..15 && input.all { it.isDigit() || it in "+- ()" }
+}
+
+private enum class RegistrationField { NAME, EMAIL, PHONE, PASSWORD, CONFIRM_PASSWORD, TERMS }
+
+private data class RegistrationIssue(val field: RegistrationField, val message: String)
+
+private fun registrationValidationIssue(form: RegisterFormState, lang: AppLang): RegistrationIssue? = when {
+    form.fullName.trim().length < 2 -> RegistrationIssue(
+        RegistrationField.NAME, tr(lang, "Enter your full name.", "نام و تخلص خود را وارد کنید.")
+    )
+    !isValidEmail(form.email.trim()) -> RegistrationIssue(
+        RegistrationField.EMAIL, tr(lang, "Enter a valid email address.", "ایمیل معتبر وارد کنید.")
+    )
+    !isValidPhone(form.phone.trim()) -> RegistrationIssue(
+        RegistrationField.PHONE, tr(lang, "Enter a valid phone number.", "شماره تماس معتبر وارد کنید.")
+    )
+    form.password.length < 8 -> RegistrationIssue(
+        RegistrationField.PASSWORD, tr(lang, "Password must be at least 8 characters.", "رمز عبور باید حداقل ۸ حرف باشد.")
+    )
+    form.password != form.confirmPassword -> RegistrationIssue(
+        RegistrationField.CONFIRM_PASSWORD, tr(lang, "Passwords do not match.", "رمزهای عبور مطابقت ندارند.")
+    )
+    !form.agreedToTerms -> RegistrationIssue(
+        RegistrationField.TERMS, tr(lang, "Accept Terms & Privacy Policy.", "با شرایط استفاده و حریم خصوصی موافقت کنید.")
+    )
+    else -> null
+}
 
 data class VerificationFormState(
     val isOtpMode: Boolean = true,
@@ -1373,15 +1259,7 @@ class AttaieAppViewModel(
         if (s.isAuthLoading) return
         val f = s.registerForm
         val lang = s.language
-        val error = when {
-            f.fullName.trim().length < 2 -> tr(lang, "Enter your full name.", "نام و تخلص خود را وارد کنید.")
-            !isValidEmail(f.email.trim()) -> tr(lang, "Enter a valid email address.", "ایمیل معتبر وارد کنید.")
-            !isValidPhone(f.phone.trim()) -> tr(lang, "Enter a valid phone number.", "شماره تماس معتبر وارد کنید.")
-            f.password.length < 8 -> tr(lang, "Password must be at least 8 characters.", "رمز عبور باید حداقل ۸ حرف باشد.")
-            f.password != f.confirmPassword -> tr(lang, "Passwords do not match.", "رمزهای عبور مطابقت ندارند.")
-            !f.agreedToTerms -> tr(lang, "Accept Terms & Privacy Policy.", "با شرایط استفاده و حریم خصوصی موافقت کنید.")
-            else -> null
-        }
+        val error = registrationValidationIssue(f, lang)?.message
         if (error != null) {
             _state.update { it.copy(registerForm = it.registerForm.copy(error = error)) }
             return
@@ -1424,7 +1302,8 @@ class AttaieAppViewModel(
             _state.update { it.copy(verificationForm = it.verificationForm.copy(error = tr(lang, "No active registration session.", "جلسه ثبت نام فعال نیست."))) }
             return
         }
-        if (vf.isOtpMode && vf.otpCode.length != 6) {
+        val isOtp = !repository.usesEmailVerification && vf.isOtpMode
+        if (isOtp && vf.otpCode.length != 6) {
             _state.update { it.copy(verificationForm = it.verificationForm.copy(error = tr(lang, "Enter the 6-digit verification code.", "کود ۶ رقمی را کامل وارد کنید."))) }
             return
         }
@@ -1433,10 +1312,21 @@ class AttaieAppViewModel(
             if (!isCurrentSession(generation)) return@launch
             updateForSession(generation) { it.copy(isAuthLoading = true, verificationForm = it.verificationForm.copy(error = null)) }
             try {
-                repository.verifyAccount(userId, vf.otpCode, vf.isOtpMode).fold(
+                repository.verifyAccount(userId, if (isOtp) vf.otpCode else "", isOtp).fold(
                     onSuccess = { verifiedSession ->
-                        if (verifiedSession.userId != userId || !verifiedSession.isVerified) {
-                            updateForSession(generation) { it.copy(verificationForm = it.verificationForm.copy(error = tr(lang, "Verification response was not valid for this account.", "پاسخ تایید برای این حساب معتبر نبود."))) }
+                        val error = when {
+                            verifiedSession.userId != userId || (isOtp && !verifiedSession.isVerified) -> tr(
+                                lang, "Verification response was not valid for this account.", "پاسخ تایید برای این حساب معتبر نبود."
+                            )
+                            !verifiedSession.isVerified -> tr(
+                                lang,
+                                "Open the link in your email, then try again.",
+                                "لینک تایید را در ایمیل خود باز کنید و دوباره کوشش کنید."
+                            )
+                            else -> null
+                        }
+                        if (error != null) {
+                            updateForSession(generation) { it.copy(verificationForm = it.verificationForm.copy(error = error)) }
                             return@fold
                         }
                         acceptSession(generation, verifiedSession)
@@ -1459,21 +1349,39 @@ class AttaieAppViewModel(
         }
     }
 
-    fun resendVerificationCode() {
+    private var verificationResendGeneration: Long? = null
+
+    fun resendVerificationCode(onComplete: ((sent: Boolean, error: String?) -> Unit)? = null) {
         val s = _state.value
-        val userId = s.session?.userId ?: return
         val generation = sessionGeneration
+        val userId = s.session?.userId
+        if (userId == null || verificationResendGeneration == generation) {
+            onComplete?.invoke(false, null)
+            return
+        }
+        verificationResendGeneration = generation
         viewModelScope.launch {
-            if (!isCurrentSession(generation)) return@launch
+            var sent = false
+            var error: String? = null
             try {
-                repository.resendVerification(userId, s.verificationForm.isOtpMode).fold(
-                    onSuccess = { emitForSession(generation, tr(s.language, "Verification email sent.", "ایمیل تایید ارسال شد.")) },
-                    onFailure = { err -> emitForSession(generation, err.message ?: tr(s.language, "Unable to resend.", "ارسال مجدد ممکن نیست.")) }
+                if (!isCurrentSession(generation)) return@launch
+                val isOtp = !repository.usesEmailVerification && s.verificationForm.isOtpMode
+                repository.resendVerification(userId, isOtp).fold(
+                    onSuccess = { sent = true },
+                    onFailure = { err -> error = err.message ?: tr(s.language, "Unable to resend.", "ارسال مجدد ممکن نیست.") }
                 )
             } catch (ce: CancellationException) {
                 throw ce
             } catch (e: Exception) {
-                emitForSession(generation, e.message ?: tr(s.language, "Connection error.", "خطای اتصال."))
+                error = e.message ?: tr(s.language, "Connection error.", "خطای اتصال.")
+            } finally {
+                if (verificationResendGeneration == generation) verificationResendGeneration = null
+                if (onComplete != null) {
+                    if (isCurrentSession(generation)) onComplete(sent, error) else onComplete(false, null)
+                } else {
+                    val message = if (sent) tr(s.language, "Verification email sent.", "ایمیل تایید ارسال شد.") else error
+                    message?.let { emitForSession(generation, it) }
+                }
             }
         }
     }
@@ -1499,14 +1407,6 @@ class AttaieAppViewModel(
                 // Local logout remains complete when remote revocation fails.
             }
         }
-    }
-
-    private fun isValidEmail(input: String): Boolean =
-        Patterns.EMAIL_ADDRESS?.matcher(input)?.matches() ?: (input.contains("@") && input.contains("."))
-
-    private fun isValidPhone(input: String): Boolean {
-        val digits = input.filter { it.isDigit() }
-        return digits.length in 9..15 && input.all { it.isDigit() || it in "+- ()" }
     }
 
     private fun isValidEmailOrPhone(input: String): Boolean =
@@ -2379,8 +2279,15 @@ class AttaieAppViewModel(
 // 5B. ANDROID ENTRY POINT (JETPACK COMPOSE + MATERIAL 3, NO XML LAYOUTS)
 // =============================================================================
 
-/** Official website-first entry point. Native route contracts below remain preserved. */
-class MainActivity : AttaieWebsiteActivity()
+/** Single launcher for the native company and customer experiences. */
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        setContent { NativeLauncherContent() }
+    }
+}
 
 // =============================================================================
 // 6. ROOT APPLICATION HOST (ALL 24 SCREENS + SYSTEM BACK + AUTH GUARD)
@@ -2389,7 +2296,8 @@ class MainActivity : AttaieWebsiteActivity()
 @Composable
 fun AttaiePropertiesV2App(
     viewModel: AttaieAppViewModel,
-    @DrawableRes logoResId: Int? = null
+    @DrawableRes logoResId: Int? = null,
+    nativeCatalog: NativeCatalogUi? = null
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -2400,9 +2308,17 @@ fun AttaiePropertiesV2App(
         }
     }
 
-    // Native Android System Back handling (fixes K08)
-    BackHandler(enabled = state.backStack.isNotEmpty()) {
-        viewModel.navigateBack()
+    val topLevelAwayFromHome = nativeCatalog != null && state.route in listOf(
+        AttaieRoute.SEARCH, AttaieRoute.SAVED, AttaieRoute.DASHBOARD, AttaieRoute.PROFILE
+    )
+    BackHandler(enabled = nativeCatalog?.hasCatalogHistory == true || state.backStack.isNotEmpty() || topLevelAwayFromHome) {
+        if (nativeCatalog?.onBack?.invoke() != true) {
+            if (state.backStack.isNotEmpty()) viewModel.navigateBack()
+            else {
+                nativeCatalog?.onSelectTab?.invoke(BottomTab.HOME)
+                viewModel.selectBottomTab(BottomTab.HOME)
+            }
+        }
     }
 
     val layoutDir = if (state.language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -2411,24 +2327,31 @@ fun AttaiePropertiesV2App(
     AttaieV2Theme {
         CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
             Scaffold(
+                modifier = if (nativeCatalog != null) Modifier.testTag("native-root") else Modifier,
                 containerColor = MaterialTheme.colorScheme.background,
                 snackbarHost = { SnackbarHost(snackbarHostState) },
                 bottomBar = {
                     val activeTab = state.route.selectedBottomTab()
-                    if (activeTab != null) {
+                    if (activeTab != null && nativeCatalog?.showBottomBar != false) {
                         AttaieBottomBar(
                             language = state.language,
                             activeTab = activeTab,
-                            onSelect = viewModel::selectBottomTab
+                            onSelect = { tab ->
+                                nativeCatalog?.onSelectTab?.invoke(tab)
+                                viewModel.selectBottomTab(tab)
+                            }
                         )
                     }
                 }
             ) { innerPadding ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(innerPadding)
+                        .consumeWindowInsets(innerPadding).imePadding()
                 ) {
+                    if (nativeCatalog != null && nativeCatalog.showSourceSelector &&
+                        state.route in listOf(AttaieRoute.HOME, AttaieRoute.SEARCH, AttaieRoute.SEARCH_RESULTS)) {
+                        CatalogSourceSelector(nativeCatalog, state.language)
+                    }
                     if (state.route.requiresAuth && !state.isAuthenticated) {
                         AuthRequiredGate(state.language, onSignIn = { viewModel.navigate(AttaieRoute.LOGIN) })
                     } else {
@@ -2437,27 +2360,21 @@ fun AttaiePropertiesV2App(
                             contentKey = { it.route },
                             modifier = Modifier.fillMaxSize(),
                             transitionSpec = {
-                                val sign = customerRouteMotion(initialState, targetState)
-                                    .horizontalSign(layoutDir == LayoutDirection.Rtl)
-                                val enter = fadeIn(tween(220, delayMillis = 40)) +
-                                    slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) {
-                                        sign * routeTravelPx
-                                    }
-                                val exit = fadeOut(tween(120)) +
-                                    slideOutHorizontally(tween(200, easing = FastOutSlowInEasing)) {
-                                        -sign * routeTravelPx / 2
-                                    }
-                                (enter togetherWith exit).using(null)
+                                customerRouteTransition(
+                                    isRtl = layoutDir == LayoutDirection.Rtl,
+                                    travelPx = routeTravelPx
+                                )
                             },
                             label = "AttaieRouteTransition"
                         ) { frame ->
-                            when (frame.route) {
+                            if (nativeCatalog?.renders?.invoke(frame.route) == true) nativeCatalog.content(frame.route)
+                            else when (frame.route) {
                                 AttaieRoute.WELCOME -> Screen01Welcome(state, logoResId, viewModel)
                                 AttaieRoute.LOGIN -> Screen02Login(state, logoResId, viewModel)
                                 AttaieRoute.CREATE_ACCOUNT -> Screen03CreateAccount(state, logoResId, viewModel)
                                 AttaieRoute.VERIFICATION -> Screen04Verification(state, viewModel)
                                 AttaieRoute.ACCOUNT_TYPE -> Screen05AccountType(state, logoResId, viewModel)
-                                AttaieRoute.HOME -> Screen06HomeExplore(state, viewModel)
+                                AttaieRoute.HOME -> Screen06HomeExplore(state, viewModel, showCatalogShortcut = nativeCatalog == null)
                                 AttaieRoute.SEARCH -> Screen07Search(state, viewModel)
                                 AttaieRoute.SEARCH_RESULTS -> Screen08SearchResults(state, viewModel)
                                 AttaieRoute.ADVANCED_FILTERS -> Screen09AdvancedFilters(state, viewModel)
@@ -2485,745 +2402,7 @@ fun AttaiePropertiesV2App(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun AttaieTopBar(
-    title: String,
-    onBack: (() -> Unit)? = null,
-    trailing: @Composable () -> Unit = {}
-) {
-    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    if (onBack != null) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                        ) {
-                            IconButton(
-                                onClick = onBack,
-                                modifier = Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp)
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = if (LocalLayoutDirection.current == LayoutDirection.Rtl) "بازگشت" else "Back",
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(19.dp)
-                                )
-                            }
-                        }
-                    }
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                trailing()
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.7f))
-        }
-    }
-}
 
-@Composable
-private fun AttaieBottomBar(
-    language: AppLang,
-    activeTab: BottomTab,
-    onSelect: (BottomTab) -> Unit
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 6.dp
-    ) {
-        Column {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.75f))
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 0.dp,
-                modifier = Modifier.navigationBarsPadding()
-            ) {
-                BottomTab.entries.forEach { tab ->
-                    val selected = tab == activeTab
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = { onSelect(tab) },
-                        icon = {
-                            Icon(
-                                tab.icon,
-                                contentDescription = tr(language, tab.en, tab.da),
-                                modifier = Modifier.size(22.dp)
-                            )
-                        },
-                        label = {
-                            Text(
-                                text = tr(language, tab.en, tab.da),
-                                fontSize = 10.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = BrandPalette.BlueSoft,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * PrimaryActionButton — `onClick` is the LAST parameter so trailing lambdas compile cleanly (fixes K01).
- */
-@Composable
-internal fun PrimaryActionButton(
-    text: String,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    loading: Boolean = false,
-    onClick: () -> Unit
-) {
-    val interactions = remember { MutableInteractionSource() }
-    Button(
-        onClick = onClick,
-        enabled = enabled && !loading,
-        interactionSource = interactions,
-        modifier = modifier.fillMaxWidth().sizeIn(minHeight = 52.dp).customerPressFeedback(interactions),
-        shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = BrandPalette.BlueAccessible,
-            contentColor = Color.White,
-            disabledContainerColor = BrandPalette.BorderLight,
-            disabledContentColor = BrandPalette.Gray
-        ),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 1.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (loading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    color = BrandPalette.Gray,
-                    strokeWidth = 2.dp
-                )
-            }
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-/**
- * SecondaryBlueButton — `onClick` is the LAST parameter so trailing lambdas compile cleanly (fixes K01).
- */
-@Composable
-private fun SecondaryBlueButton(
-    text: String,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    onClick: () -> Unit
-) {
-    val interactions = remember { MutableInteractionSource() }
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        interactionSource = interactions,
-        modifier = modifier.fillMaxWidth().sizeIn(minHeight = 52.dp).customerPressFeedback(interactions),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-// =============================================================================
-// 7. SHARED REUSABLE UI COMPONENTS (ACCESSIBLE, DARK-SAFE, RESPONSIVE)
-// =============================================================================
-
-@Composable
-internal fun MinimalField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    placeholder: String = "",
-    errorMessage: String? = null,
-    singleLine: Boolean = true,
-    enabled: Boolean = true,
-    forceLtrText: Boolean = false,
-    keyboardType: KeyboardType = KeyboardType.Text,
-    imeAction: ImeAction = ImeAction.Next,
-    onImeAction: (() -> Unit)? = null,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    leadingIcon: ImageVector? = null,
-    trailingContent: @Composable (() -> Unit)? = null
-) {
-    val focusManager = LocalFocusManager.current
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
-        enabled = enabled,
-        singleLine = singleLine,
-        minLines = if (singleLine) 1 else 3,
-        isError = errorMessage != null,
-        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        placeholder = if (placeholder.isNotBlank()) {
-            { Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)) }
-        } else null,
-        textStyle = MaterialTheme.typography.bodyLarge.let {
-            if (forceLtrText) it.copy(textDirection = TextDirection.Ltr) else it
-        },
-        leadingIcon = leadingIcon?.let {
-            { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp)) }
-        },
-        trailingIcon = trailingContent,
-        visualTransformation = visualTransformation,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        keyboardActions = KeyboardActions(
-            onNext = { onImeAction?.invoke() ?: focusManager.moveFocus(FocusDirection.Down) },
-            onDone = {
-                focusManager.clearFocus()
-                onImeAction?.invoke()
-            },
-            onSearch = {
-                focusManager.clearFocus()
-                onImeAction?.invoke()
-            }
-        ),
-        supportingText = errorMessage?.let { { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) } },
-        shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-            errorBorderColor = MaterialTheme.colorScheme.error,
-            focusedContainerColor = MaterialTheme.colorScheme.surface,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surface
-        )
-    )
-}
-
-/**
- * Renders the official Attaie Properties logo strictly unmodified (`colorFilter = null`, `ContentScale.Fit`).
- */
-@Composable
-private fun OfficialAttaieLogo(@DrawableRes logoResId: Int?, heightDp: Int = 48) {
-    if (logoResId != null) {
-        Image(
-            painter = painterResource(id = logoResId),
-            contentDescription = "Attaie Properties",
-            contentScale = ContentScale.Fit,
-            colorFilter = null,
-            modifier = Modifier.height(heightDp.dp)
-        )
-    } else {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .background(BrandPalette.BlueSoft)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-        ) {
-            Icon(Icons.Rounded.Apartment, contentDescription = null, tint = BrandPalette.BlueAccessible, modifier = Modifier.size(20.dp))
-            Column {
-                Text("ATTAIE", color = BrandPalette.GreenAccessible, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 14.sp)
-                Text("PROPERTIES", color = BrandPalette.Gray, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 1.4.sp, lineHeight = 10.sp)
-            }
-        }
-    }
-}
-
-@Composable
-private fun FilterPill(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val interactions = remember { MutableInteractionSource() }
-    val background by animateColorAsState(
-        if (selected) BrandPalette.BlueAccessible else MaterialTheme.colorScheme.surface,
-        tween(180), label = "CustomerFilterBackground"
-    )
-    val foreground by animateColorAsState(
-        if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-        tween(180), label = "CustomerFilterText"
-    )
-    Surface(
-        modifier = Modifier
-            .sizeIn(minHeight = 48.dp)
-            .customerPressFeedback(interactions)
-            .clip(RoundedCornerShape(50))
-            .semantics { this.selected = selected }
-            .clickable(interactionSource = interactions, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick),
-        shape = RoundedCornerShape(50),
-        color = background,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-    ) {
-        Box(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = label,
-                fontSize = 12.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = foreground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-private fun StatusPill(text: String, bg: Color, fg: Color) {
-    Surface(shape = RoundedCornerShape(50), color = bg) {
-        Text(
-            text = text,
-            color = fg,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-        )
-    }
-}
-
-@Composable
-private fun ListingStatusBadge(status: ListingStatus, lang: AppLang) {
-    val (bg, fg) = when (status) {
-        ListingStatus.PUBLISHED -> BrandPalette.GreenSoft to BrandPalette.GreenAccessible
-        ListingStatus.PENDING -> BrandPalette.BlueSoft to BrandPalette.BlueAccessible
-        ListingStatus.REJECTED, ListingStatus.CHANGES_REQUESTED -> BrandPalette.DangerSoft to BrandPalette.Danger
-        ListingStatus.DRAFT, ListingStatus.SOLD, ListingStatus.RENTED, ListingStatus.WITHDRAWN ->
-            MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    StatusPill(tr(lang, status.en, status.da), bg, fg)
-}
-
-@Composable
-private fun SpecChip(icon: ImageVector, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
-        Text(text, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
-private fun DetailSpecTile(icon: ImageVector, value: String, label: String, modifier: Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.8f))
-    ) {
-        Column(
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-            Text(value, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
-            Text(label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        }
-    }
-}
-
-@Composable
-private fun MetricTile(label: String, value: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    Surface(
-        modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 1.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-    ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Box(modifier = Modifier.width(22.dp).height(3.dp).clip(RoundedCornerShape(50)).background(color))
-            Spacer(Modifier.height(2.dp))
-            Text(value, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = color)
-            Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
-@Composable
-private fun SettingsRow(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp).clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 1.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.85f))
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Surface(shape = RoundedCornerShape(10.dp), color = BrandPalette.BlueSoft, modifier = Modifier.size(36.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = null, tint = BrandPalette.BlueAccessible, modifier = Modifier.size(18.dp))
-                    }
-                }
-                Text(label, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-            }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-@Composable
-private fun EmptyStateCard(
-    icon: ImageVector,
-    title: String,
-    body: String,
-    ctaLabel: String? = null,
-    onCta: (() -> Unit)? = null
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-    ) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Surface(shape = CircleShape, color = BrandPalette.BlueSoft, modifier = Modifier.size(52.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = null, tint = BrandPalette.BlueAccessible, modifier = Modifier.size(24.dp))
-                }
-            }
-            Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-            if (ctaLabel != null && onCta != null) {
-                Spacer(Modifier.height(4.dp))
-                PrimaryActionButton(text = ctaLabel, onClick = onCta)
-            }
-        }
-    }
-}
-
-@Composable
-private fun AuthRequiredGate(lang: AppLang, onSignIn: () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        EmptyStateCard(
-            icon = Icons.Rounded.Lock,
-            title = tr(lang, "Sign In Required", "ورود به حساب ضروری است"),
-            body = tr(
-                lang,
-                "Please sign in to access your private listings, agency verification, inquiries, and notifications.",
-                "برای دسترسی به ملکیت‌های شخصی، تایید رهنمای معاملات، پیام‌ها و اعلان‌ها وارد حساب خود شوید."
-            ),
-            ctaLabel = tr(lang, "Sign In", "ورود به حساب"),
-            onCta = onSignIn
-        )
-    }
-}
-
-@Composable
-private fun PropertyImageFrame(
-    label: String,
-    imageCount: Int,
-    modifier: Modifier = Modifier,
-    imageUrl: String? = null
-) {
-    val isDark = isSystemInDarkTheme()
-    val baseTop = if (isDark) Color(0xFF1A222C) else Color(0xFFE7EDF3)
-    val baseBottom = if (isDark) Color(0xFF11161D) else Color(0xFFD5E0EA)
-    val gridColor = if (isDark) Color.White.copy(alpha = 0.05f) else BrandPalette.Blue.copy(alpha = 0.10f)
-
-    Box(
-        modifier = modifier.background(Brush.verticalGradient(listOf(baseTop, baseBottom))),
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val step = 36.dp.toPx()
-            var x = 0f
-            while (x < size.width) {
-                drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
-                x += step
-            }
-            var y = 0f
-            while (y < size.height) {
-                drawLine(gridColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
-                y += step
-            }
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
-                modifier = Modifier.size(48.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.Rounded.Apartment,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-            }
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)
-            ) {
-                Text(
-                    text = if (imageCount > 0) "$label • $imageCount" else label,
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                )
-            }
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp)
-                .align(Alignment.BottomCenter)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.28f))))
-        )
-        if (imageUrl != null) {
-            AsyncImage(
-                model = imageUrl,
-                contentDescription = label,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize()
-            )
-        }
-    }
-}
-
-@Composable
-private fun PropertyCard(
-    listing: PropertyListing,
-    lang: AppLang,
-    isSaved: Boolean,
-    onToggleSave: () -> Unit,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.85f))
-    ) {
-        Column {
-            Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f)) {
-                PropertyImageFrame(
-                    label = tr(lang, listing.categoryEn, listing.categoryDa),
-                    imageCount = listing.imageUrls.size,
-                    modifier = Modifier.fillMaxSize(),
-                    imageUrl = listing.imageUrls.firstOrNull()
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(shape = RoundedCornerShape(10.dp), color = Color.White.copy(alpha = 0.94f)) {
-                        Text(
-                            text = tr(lang, listing.dealType.en, listing.dealType.da),
-                            color = BrandPalette.Ink,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                        )
-                    }
-                    IconButton(
-                        onClick = onToggleSave,
-                        modifier = Modifier
-                            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.94f))
-                    ) {
-                        Icon(
-                            imageVector = if (isSaved) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                            contentDescription = if (isSaved) tr(lang, "Remove from saved", "حذف از ذخیره‌شده") else tr(lang, "Save property", "ذخیره ملکیت"),
-                            tint = if (isSaved) BrandPalette.GreenAccessible else BrandPalette.Gray,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = BrandPalette.Ink.copy(alpha = 0.88f),
-                    modifier = Modifier.align(Alignment.BottomStart).padding(12.dp)
-                ) {
-                    Text(
-                        text = listing.priceDisplay,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        letterSpacing = 0.sp,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
-            }
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = tr(lang, listing.titleEn, listing.titleDa),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(15.dp))
-                    Text(
-                        text = "${tr(lang, listing.districtEn, listing.districtDa)}, ${tr(lang, listing.cityEn, listing.cityDa)}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.7f), modifier = Modifier.padding(vertical = 4.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    SpecChip(Icons.Rounded.Bed, "${if (listing.beds == 0) "-" else listing.beds} ${tr(lang, "Beds", "اطاق")}")
-                    SpecChip(Icons.Rounded.Bathtub, "${listing.baths} ${tr(lang, "Baths", "حمام")}")
-                    SpecChip(Icons.Rounded.SquareFoot, "${listing.areaSqm} ${tr(lang, "sqm", "م²")}")
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AccountTypeCard(isSelected: Boolean, icon: ImageVector, title: String, description: String, onClick: () -> Unit) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        color = if (isSelected) BrandPalette.BlueSoft.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surface,
-        shadowElevation = if (isSelected) 2.dp else 0.dp,
-        border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
-    ) {
-        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (isSelected) BrandPalette.BlueAccessible else MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.size(44.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            icon,
-                            contentDescription = null,
-                            tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                }
-                if (isSelected) {
-                    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = BrandPalette.BlueAccessible, modifier = Modifier.size(22.dp))
-                }
-            }
-            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-            Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-@Composable
-private fun AgencyDocumentUploadCard(
-    title: String,
-    fileName: String,
-    uploadState: UploadState,
-    progress: Float,
-    lang: AppLang,
-    enabled: Boolean,
-    required: Boolean = true,
-    onPick: () -> Unit
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                    Text(
-                        text = fileName.ifBlank { tr(lang, "No file selected", "فایلی انتخاب نشده") },
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                val (bg, fg, statusText) = when (uploadState) {
-                    UploadState.IDLE -> Triple(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant, if (required) tr(lang, "Required", "ضروری") else tr(lang, "Optional", "اختیاری"))
-                    UploadState.UPLOADING -> Triple(BrandPalette.BlueSoft, BrandPalette.BlueAccessible, "${(progress * 100).toInt()}%")
-                    UploadState.UPLOADED -> Triple(BrandPalette.GreenSoft, BrandPalette.GreenAccessible, tr(lang, "Uploaded", "آپلود شد"))
-                    UploadState.FAILED -> Triple(BrandPalette.DangerSoft, BrandPalette.Danger, tr(lang, "Failed", "ناموفق"))
-                }
-                StatusPill(statusText, bg, fg)
-            }
-            if (uploadState == UploadState.UPLOADING) {
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
-                    color = BrandPalette.BlueAccessible,
-                    trackColor = BrandPalette.BlueSoft
-                )
-            }
-            SecondaryBlueButton(
-                text = if (uploadState == UploadState.UPLOADED) tr(lang, "Replace Document", "تعویض سند") else tr(lang, "Select & Upload Document", "انتخاب و آپلود سند"),
-                enabled = enabled && uploadState != UploadState.UPLOADING,
-                onClick = onPick
-            )
-        }
-    }
-}
 
 // =============================================================================
 // 8. SCREENS 01–05: ONBOARDING & AUTHENTICATION
@@ -3232,232 +2411,258 @@ private fun AgencyDocumentUploadCard(
 @Composable
 private fun Screen01Welcome(state: AttaieAppState, @DrawableRes logoResId: Int?, vm: AttaieAppViewModel) {
     val lang = state.language
+    val colors = MaterialTheme.colorScheme
+
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF0E1319))
+        modifier = Modifier.fillMaxSize().background(colors.background)
+            .statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()),
+        contentAlignment = Alignment.TopCenter
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val step = 44.dp.toPx()
-            val lineColor = Color.White.copy(alpha = 0.045f)
-            var x = 0f
-            while (x < size.width) {
-                drawLine(lineColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
-                x += step
-            }
-            var y = 0f
-            while (y < size.height) {
-                drawLine(lineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
-                y += step
-            }
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color(0xFF0E1319).copy(alpha = 0.35f),
-                            Color(0xFF0E1319).copy(alpha = 0.85f),
-                            Color(0xFF0E1319)
-                        )
-                    )
-                )
-        )
-
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(CustomerDimensions.gutter),
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = Color.White.copy(alpha = 0.96f),
-                    modifier = Modifier
-                        .sizeIn(minHeight = 44.dp)
-                        .clickable { vm.toggleLanguage() }
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                AccountLanguageButton(lang, vm::toggleLanguage)
+            }
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = colors.primaryContainer,
+                contentColor = colors.onPrimaryContainer
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(Icons.Rounded.Language, contentDescription = null, tint = BrandPalette.BlueAccessible, modifier = Modifier.size(16.dp))
-                        Text(lang.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = BrandPalette.Ink)
-                    }
+                    AccountLogoPlate(logoResId, heightDp = 64)
+                    Text(
+                        tr(lang, "Find your next property", "ملکیت بعدی خود را پیدا کنید"),
+                        style = MaterialTheme.typography.headlineLarge,
+                        modifier = Modifier.semantics { heading() }
+                    )
+                    Text(
+                        tr(
+                            lang,
+                            "Browse Attaie’s catalog and listings from owners and agencies across Afghanistan.",
+                            "ملکیت‌های عطایی و اعلانات مالکین و رهنماهای معاملات را در سراسر افغانستان مشاهده کنید."
+                        ),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
                 }
             }
-
-            Spacer(Modifier.height(56.dp))
-
-            Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                Surface(shape = RoundedCornerShape(18.dp), color = Color.White, shadowElevation = 4.dp) {
-                    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                        OfficialAttaieLogo(logoResId, heightDp = 50)
-                    }
-                }
-                Text(
-                    text = tr(lang, "GATEWAY OF TRANSPARENT DEALINGS", "دروازه معاملات شفاف"),
-                    color = BrandPalette.Blue,
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = if (lang.isRtl) 0.sp else 1.4.sp)
-                )
-                Text(
-                    text = tr(lang, "Refined Real Estate Across Afghanistan.", "بازار معیاری و شفاف ملکیت در سراسر افغانستان."),
-                    color = Color.White,
-                    style = MaterialTheme.typography.headlineLarge
-                )
-                Text(
-                    text = tr(
-                        lang,
-                        "Discover residential villas, apartments, and commercial spaces through a transparent, professionally curated marketplace.",
-                        "حویلی‌ها، اپارتمان‌های عصری و مکان‌های تجارتی را در یک پلتفرم شفاف و معیاری کشف نمایید."
-                    ),
-                    color = Color.White.copy(alpha = 0.82f),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color.White.copy(alpha = 0.08f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(tr(lang, "Reviewed Listings", "اعلانات بررسی‌شده"), color = Color.White.copy(alpha = 0.9f), fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                        Text("•", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
-                        Text(tr(lang, "Direct & Agencies", "مالکین و رهنماها"), color = Color.White.copy(alpha = 0.9f), fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                        Text("•", color = BrandPalette.Blue, fontSize = 12.sp)
-                        Text(tr(lang, "EN & دری", "دری و انگلیسی"), color = Color.White.copy(alpha = 0.9f), fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
-                PrimaryActionButton(text = tr(lang, "Explore Properties", "مشاهده ملکیت‌ها")) {
+            Column(verticalArrangement = Arrangement.spacedBy(CustomerDimensions.spacing)) {
+                PrimaryActionButton(tr(lang, "Explore Properties", "مشاهده ملکیت‌ها")) {
                     vm.navigate(AttaieRoute.HOME, clearBackStack = true)
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = { vm.navigate(AttaieRoute.LOGIN) },
-                        modifier = Modifier.weight(1f).sizeIn(minHeight = 50.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = BrandPalette.BlueAccessible)
-                    ) { Text(tr(lang, "Sign In", "ورود"), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    OutlinedButton(
-                        onClick = { vm.navigate(AttaieRoute.CREATE_ACCOUNT) },
-                        modifier = Modifier.weight(1f).sizeIn(minHeight = 50.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.45f)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                    ) { Text(tr(lang, "Create Account", "ثبت نام"), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                }
+                SecondaryBlueButton(tr(lang, "Sign In", "ورود")) { vm.navigate(AttaieRoute.LOGIN) }
+                TextButton(
+                    onClick = { vm.navigate(AttaieRoute.CREATE_ACCOUNT) },
+                    modifier = Modifier.fillMaxWidth().sizeIn(minHeight = CustomerDimensions.touchTarget)
+                ) { Text(tr(lang, "Create Account", "ایجاد حساب"), style = MaterialTheme.typography.labelLarge) }
             }
         }
     }
 }
 
 @Composable
+private fun AccountLanguageButton(lang: AppLang, onClick: () -> Unit) {
+    TextButton(onClick, modifier = Modifier.sizeIn(minHeight = CustomerDimensions.touchTarget)) {
+        Icon(Icons.Rounded.Language, contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(CustomerDimensions.spacing))
+        Text(if (lang.isRtl) "English" else "دری")
+    }
+}
+
+@Composable
+private fun AccountLogoPlate(@DrawableRes logoResId: Int?, heightDp: Int = 52) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = BrandPalette.SurfaceLight,
+        border = BorderStroke(1.dp, BrandPalette.BorderLight)
+    ) {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            OfficialAttaieLogo(logoResId, heightDp)
+        }
+    }
+}
+
+@Composable
+private fun AccountScreen(
+    title: String,
+    onBack: () -> Unit,
+    trailing: @Composable () -> Unit = {},
+    content: @Composable () -> Unit
+) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        AttaieTopBar(title, onBack = onBack, trailing = trailing)
+        Box(
+            modifier = Modifier.fillMaxWidth().weight(1f).navigationBarsPadding()
+                .verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Column(
+                modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(CustomerDimensions.gutter),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) { content() }
+        }
+    }
+}
+
+@Composable
+private fun AccountIntroduction(title: String, description: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(CustomerDimensions.spacing)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+        Text(description, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun AccountForm(content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(CustomerDimensions.spacing),
+            content = content
+        )
+    }
+}
+
+@Composable
+private fun AccountCheckbox(
+    label: String,
+    checked: Boolean,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    onCheck: (Boolean) -> Unit
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().sizeIn(minHeight = CustomerDimensions.touchTarget)
+            .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheck),
+        horizontalArrangement = Arrangement.spacedBy(CustomerDimensions.spacing),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Checkbox(checked, onCheckedChange = null, enabled = enabled)
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun AccountPasswordField(
+    lang: AppLang,
+    value: String,
+    visible: Boolean,
+    modifier: Modifier,
+    enabled: Boolean,
+    error: String?,
+    confirm: Boolean = false,
+    imeAction: ImeAction = ImeAction.Done,
+    onImeAction: () -> Unit,
+    onValueChange: (String) -> Unit,
+    onVisibilityChange: () -> Unit
+) {
+    val label = if (confirm) tr(lang, "Confirm Password", "تایید رمز عبور") else tr(lang, "Password", "رمز عبور")
+    val visibilityLabel = when {
+        confirm && visible -> tr(lang, "Hide confirm password", "پنهان کردن تایید رمز")
+        confirm -> tr(lang, "Show confirm password", "نمایش تایید رمز")
+        visible -> tr(lang, "Hide password", "پنهان کردن رمز عبور")
+        else -> tr(lang, "Show password", "نمایش رمز عبور")
+    }
+    MinimalField(
+        label = label,
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        errorMessage = error,
+        enabled = enabled,
+        forceLtrText = true,
+        keyboardType = KeyboardType.Password,
+        imeAction = imeAction,
+        onImeAction = onImeAction,
+        visualTransformation = if (visible && enabled) VisualTransformation.None else PasswordVisualTransformation(),
+        trailingContent = { if (enabled) PasswordVisibilityToggle(visible, visibilityLabel, onVisibilityChange) }
+    )
+}
+
+@Composable
 private fun Screen02Login(state: AttaieAppState, @DrawableRes logoResId: Int?, vm: AttaieAppViewModel) {
     val lang = state.language
     val form = state.loginForm
+    val emailFocus = remember { FocusRequester() }
+    val passwordFocus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val submit: () -> Unit = {
+        vm.performLogin()
+        val validation = vm.state.value.loginForm
+        when {
+            validation.identifierError != null -> {
+                emailFocus.requestFocus()
+                keyboard?.show()
+            }
+            validation.passwordError != null -> {
+                passwordFocus.requestFocus()
+                keyboard?.show()
+            }
+        }
+    }
 
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        AttaieTopBar(
-            title = tr(lang, "Sign In", "ورود به حساب"),
-            onBack = { vm.navigateBack() },
-            trailing = {
-                TextButton(onClick = { vm.toggleLanguage() }) {
-                    Text(lang.label, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                }
-            }
+    AccountScreen(
+        title = tr(lang, "Sign In", "ورود به حساب"),
+        onBack = vm::navigateBack,
+        trailing = { AccountLanguageButton(lang, vm::toggleLanguage) }
+    ) {
+        AccountLogoPlate(logoResId)
+        AccountIntroduction(
+            tr(lang, "Welcome Back", "خوش آمدید"),
+            tr(lang, "Sign in to see your saved properties, listings, and inquiries.", "برای دیدن ملکیت‌های ذخیره‌شده، اعلانات و پیام‌های خود وارد شوید.")
         )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            OfficialAttaieLogo(logoResId, heightDp = 50)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(tr(lang, "Welcome Back", "خوش آمدید"), style = MaterialTheme.typography.headlineMedium)
-                Text(
-                    tr(lang, "Sign in to manage saved properties, listings, and inquiries.", "برای مدیریت ملکیت‌های ذخیره‌شده، اعلانات و پیام‌ها وارد حساب شوید."),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (form.formError != null) {
-                Surface(shape = RoundedCornerShape(12.dp), color = BrandPalette.DangerSoft) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = BrandPalette.Danger, modifier = Modifier.size(18.dp))
-                        Text(form.formError, color = BrandPalette.Danger, fontSize = 12.sp)
-                    }
-                }
-            }
+        AccountForm {
             MinimalField(
                 label = if (vm.usesEmailVerification) tr(lang, "Email Address", "آدرس ایمیل")
                     else tr(lang, "Email or Phone Number", "ایمیل یا شماره تماس"),
                 value = form.identifier,
-                onValueChange = { v -> vm.updateLoginForm { it.copy(identifier = v, identifierError = null, formError = null) } },
+                onValueChange = { value -> vm.updateLoginForm { it.copy(identifier = value, identifierError = null, formError = null) } },
+                modifier = Modifier.focusRequester(emailFocus),
                 errorMessage = form.identifierError,
+                enabled = !state.isAuthLoading,
                 forceLtrText = true,
                 keyboardType = KeyboardType.Email,
-                leadingIcon = Icons.Rounded.Email
+                onImeAction = { passwordFocus.requestFocus() }
             )
-            MinimalField(
-                label = tr(lang, "Password", "رمز عبور"),
-                value = form.password,
-                onValueChange = { v -> vm.updateLoginForm { it.copy(password = v, passwordError = null, formError = null) } },
-                errorMessage = form.passwordError,
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done,
-                onImeAction = { vm.performLogin() },
-                leadingIcon = Icons.Rounded.Lock,
-                visualTransformation = if (form.passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingContent = {
-                    IconButton(onClick = { vm.updateLoginForm { it.copy(passwordVisible = !it.passwordVisible) } }) {
-                        Icon(
-                            if (form.passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = if (form.passwordVisible) tr(lang, "Hide password", "پنهان کردن رمز عبور") else tr(lang, "Show password", "نمایش رمز عبور")
-                        )
+            AccountPasswordField(
+                lang, form.password, form.passwordVisible, Modifier.focusRequester(passwordFocus),
+                enabled = !state.isAuthLoading,
+                error = form.passwordError,
+                onImeAction = submit,
+                onValueChange = { value -> vm.updateLoginForm { it.copy(password = value, passwordError = null, formError = null) } },
+                onVisibilityChange = { vm.updateLoginForm { it.copy(passwordVisible = !it.passwordVisible) } }
+            )
+            AccountCheckbox(tr(lang, "Remember me", "مرا به خاطر بسپار"), form.rememberMe, !state.isAuthLoading) { checked ->
+                vm.updateLoginForm { it.copy(rememberMe = checked) }
+            }
+            TextButton(
+                enabled = !state.isAuthLoading,
+                onClick = {
+                    vm.requestPasswordRecovery()
+                    if (vm.state.value.loginForm.identifierError != null) {
+                        emailFocus.requestFocus()
+                        keyboard?.show()
                     }
-                }
-            )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clickable { vm.updateLoginForm { it.copy(rememberMe = !it.rememberMe) } }
-                ) {
-                    Checkbox(
-                        checked = form.rememberMe,
-                        onCheckedChange = { c -> vm.updateLoginForm { it.copy(rememberMe = c) } },
-                        colors = CheckboxDefaults.colors(checkedColor = BrandPalette.BlueAccessible)
-                    )
-                    Text(tr(lang, "Remember me", "مرا به خاطر بسپار"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                TextButton(onClick = { vm.requestPasswordRecovery() }) {
-                    Text(tr(lang, "Forgot password?", "فراموشی رمز عبور؟"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-                }
-            }
-            PrimaryActionButton(
-                text = tr(lang, "Sign In", "ورود به حساب"),
-                loading = state.isAuthLoading
-            ) { vm.performLogin() }
-
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Text(tr(lang, "Don't have an account?", "حساب ندارید؟"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = { vm.navigate(AttaieRoute.CREATE_ACCOUNT) }) {
-                    Text(tr(lang, "Create Account", "ایجاد حساب"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                }
-            }
+                },
+                modifier = Modifier.align(Alignment.End).sizeIn(minHeight = CustomerDimensions.touchTarget)
+            ) { Text(tr(lang, "Forgot password?", "فراموشی رمز عبور؟")) }
+            form.formError?.let { CustomerErrorMessage(it) }
         }
+        PrimaryActionButton(tr(lang, "Sign In", "ورود به حساب"), loading = state.isAuthLoading, onClick = submit)
+        TextButton(
+            onClick = { vm.navigate(AttaieRoute.CREATE_ACCOUNT) },
+            enabled = !state.isAuthLoading,
+            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = CustomerDimensions.touchTarget)
+        ) { Text(tr(lang, "Create Account", "ایجاد حساب")) }
     }
 }
 
@@ -3465,99 +2670,111 @@ private fun Screen02Login(state: AttaieAppState, @DrawableRes logoResId: Int?, v
 private fun Screen03CreateAccount(state: AttaieAppState, @DrawableRes logoResId: Int?, vm: AttaieAppViewModel) {
     val lang = state.language
     val form = state.registerForm
-
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        AttaieTopBar(tr(lang, "Create Account", "ایجاد حساب کاربری"), onBack = { vm.navigateBack() })
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            OfficialAttaieLogo(logoResId, heightDp = 42)
-            Text(
-                tr(lang, "Register to save favorites, submit listings, or verify an agency.", "برای ذخیره ملکیت‌ها، ثبت اعلان یا تایید رهنمای معاملات ثبت نام کنید."),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (form.error != null) {
-                Surface(shape = RoundedCornerShape(12.dp), color = BrandPalette.DangerSoft) {
-                    Text(form.error, color = BrandPalette.Danger, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(12.dp))
-                }
+    val enabled = !state.isAuthLoading
+    val nameFocus = remember { FocusRequester() }
+    val emailFocus = remember { FocusRequester() }
+    val phoneFocus = remember { FocusRequester() }
+    val passwordFocus = remember { FocusRequester() }
+    val confirmFocus = remember { FocusRequester() }
+    val termsFocus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val validation = registrationValidationIssue(form, lang)?.takeIf { it.message == form.error }
+    val submit: () -> Unit = {
+        vm.submitCreateAccount()
+        val issue = registrationValidationIssue(form, lang)
+        if (issue != null) {
+            val focus = when (issue.field) {
+                RegistrationField.NAME -> nameFocus
+                RegistrationField.EMAIL -> emailFocus
+                RegistrationField.PHONE -> phoneFocus
+                RegistrationField.PASSWORD -> passwordFocus
+                RegistrationField.CONFIRM_PASSWORD -> confirmFocus
+                RegistrationField.TERMS -> termsFocus
             }
-            MinimalField(tr(lang, "Full Name", "نام و تخلص"), form.fullName, { v -> vm.updateRegisterForm { it.copy(fullName = v, error = null) } }, leadingIcon = Icons.Rounded.Person)
-            MinimalField(tr(lang, "Email Address", "آدرس ایمیل"), form.email, { v -> vm.updateRegisterForm { it.copy(email = v, error = null) } }, forceLtrText = true, keyboardType = KeyboardType.Email, leadingIcon = Icons.Rounded.Email)
-            MinimalField(tr(lang, "Phone Number", "شماره تماس"), form.phone, { v -> vm.updateRegisterForm { it.copy(phone = v, error = null) } }, forceLtrText = true, keyboardType = KeyboardType.Phone, leadingIcon = Icons.Rounded.Phone)
-            MinimalField(
-                label = tr(lang, "Password (8+ chars)", "رمز عبور (حداقل ۸ حرف)"),
-                value = form.password,
-                onValueChange = { v -> vm.updateRegisterForm { it.copy(password = v, error = null) } },
-                keyboardType = KeyboardType.Password,
-                leadingIcon = Icons.Rounded.Lock,
-                visualTransformation = if (form.passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingContent = {
-                    IconButton(onClick = { vm.updateRegisterForm { it.copy(passwordVisible = !it.passwordVisible) } }) {
-                        Icon(
-                            if (form.passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = if (form.passwordVisible) tr(lang, "Hide password", "پنهان کردن رمز عبور") else tr(lang, "Show password", "نمایش رمز عبور")
-                        )
-                    }
-                }
-            )
-            MinimalField(
-                label = tr(lang, "Confirm Password", "تایید رمز عبور"),
-                value = form.confirmPassword,
-                onValueChange = { v -> vm.updateRegisterForm { it.copy(confirmPassword = v, error = null) } },
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done,
-                leadingIcon = Icons.Rounded.Lock,
-                visualTransformation = if (form.confirmVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingContent = {
-                    IconButton(onClick = { vm.updateRegisterForm { it.copy(confirmVisible = !it.confirmVisible) } }) {
-                        Icon(
-                            if (form.confirmVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = if (form.confirmVisible) tr(lang, "Hide confirm password", "پنهان کردن تایید رمز") else tr(lang, "Show confirm password", "نمایش تایید رمز")
-                        )
-                    }
-                }
-            )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().clickable { vm.updateRegisterForm { it.copy(agreedToTerms = !it.agreedToTerms) } }
-            ) {
-                Checkbox(
-                    checked = form.agreedToTerms,
-                    onCheckedChange = { c -> vm.updateRegisterForm { it.copy(agreedToTerms = c) } },
-                    colors = CheckboxDefaults.colors(checkedColor = BrandPalette.BlueAccessible)
-                )
-                Text(
-                    tr(lang, "I accept the Terms of Service and Privacy Policy.", "با شرایط استفاده و حریم خصوصی موافقت می‌کنم."),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            PrimaryActionButton(
-                text = tr(lang, "Create Account", "ایجاد حساب"),
-                loading = state.isAuthLoading
-            ) { vm.submitCreateAccount() }
+            focus.requestFocus()
+            if (issue.field == RegistrationField.TERMS) keyboard?.hide() else keyboard?.show()
+        }
+    }
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Text(tr(lang, "Already have an account?", "حساب دارید؟"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = { vm.navigate(AttaieRoute.LOGIN) }) {
-                    Text(tr(lang, "Sign In", "ورود"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                }
+    AccountScreen(
+        tr(lang, "Create Account", "ایجاد حساب کاربری"),
+        vm::navigateBack,
+        trailing = { AccountLanguageButton(lang, vm::toggleLanguage) }
+    ) {
+        AccountLogoPlate(logoResId)
+        Text(
+            tr(lang, "Save properties, submit listings, or register your agency.", "ملکیت‌ها را ذخیره کنید، اعلان بسپارید یا رهنمای معاملات خود را ثبت کنید."),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        AccountForm {
+            MinimalField(
+                tr(lang, "Full Name", "نام و تخلص"), form.fullName,
+                { value -> vm.updateRegisterForm { it.copy(fullName = value, error = null) } },
+                modifier = Modifier.focusRequester(nameFocus), enabled = enabled,
+                errorMessage = validation?.takeIf { it.field == RegistrationField.NAME }?.message,
+                onImeAction = { emailFocus.requestFocus() }
+            )
+            MinimalField(
+                tr(lang, "Email Address", "آدرس ایمیل"), form.email,
+                { value -> vm.updateRegisterForm { it.copy(email = value, error = null) } },
+                modifier = Modifier.focusRequester(emailFocus), enabled = enabled,
+                errorMessage = validation?.takeIf { it.field == RegistrationField.EMAIL }?.message,
+                forceLtrText = true, keyboardType = KeyboardType.Email,
+                onImeAction = { phoneFocus.requestFocus() }
+            )
+            MinimalField(
+                tr(lang, "Phone Number", "شماره تماس"), form.phone,
+                { value -> vm.updateRegisterForm { it.copy(phone = value, error = null) } },
+                modifier = Modifier.focusRequester(phoneFocus), enabled = enabled,
+                errorMessage = validation?.takeIf { it.field == RegistrationField.PHONE }?.message,
+                forceLtrText = true, keyboardType = KeyboardType.Phone,
+                onImeAction = { passwordFocus.requestFocus() }
+            )
+            AccountPasswordField(
+                lang, form.password, form.passwordVisible, Modifier.focusRequester(passwordFocus),
+                enabled = enabled,
+                error = validation?.takeIf { it.field == RegistrationField.PASSWORD }?.message,
+                imeAction = ImeAction.Next, onImeAction = { confirmFocus.requestFocus() },
+                onValueChange = { value -> vm.updateRegisterForm { it.copy(password = value, error = null) } },
+                onVisibilityChange = { vm.updateRegisterForm { it.copy(passwordVisible = !it.passwordVisible) } }
+            )
+            AccountPasswordField(
+                lang, form.confirmPassword, form.confirmVisible, Modifier.focusRequester(confirmFocus),
+                enabled = enabled,
+                error = validation?.takeIf { it.field == RegistrationField.CONFIRM_PASSWORD }?.message,
+                confirm = true,
+                onImeAction = submit,
+                onValueChange = { value -> vm.updateRegisterForm { it.copy(confirmPassword = value, error = null) } },
+                onVisibilityChange = { vm.updateRegisterForm { it.copy(confirmVisible = !it.confirmVisible) } }
+            )
+            AccountCheckbox(
+                tr(lang, "I accept the Terms of Service and Privacy Policy.", "با شرایط استفاده و حریم خصوصی موافقت می‌کنم."),
+                form.agreedToTerms, enabled, Modifier.focusRequester(termsFocus)
+            ) { checked -> vm.updateRegisterForm { it.copy(agreedToTerms = checked, error = null) } }
+            if (validation == null || validation.field == RegistrationField.TERMS) {
+                form.error?.let { CustomerErrorMessage(it) }
             }
         }
+        PrimaryActionButton(tr(lang, "Create Account", "ایجاد حساب"), loading = state.isAuthLoading, onClick = submit)
+        TextButton(
+            onClick = { vm.navigate(AttaieRoute.LOGIN) },
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = CustomerDimensions.touchTarget)
+        ) { Text(tr(lang, "Sign In", "ورود")) }
     }
 }
 
 @Composable
 private fun Screen04Verification(state: AttaieAppState, vm: AttaieAppViewModel) {
     val lang = state.language
-    val vf = state.verificationForm
-    var resendCooldownSec by remember { mutableStateOf(0) }
+    val form = state.verificationForm
+    val useOtp = !vm.usesEmailVerification && form.isOtpMode
+    val context = LocalContext.current
+    var resendPending by remember(state.session?.userId) { mutableStateOf(false) }
+    var resendError by remember(state.session?.userId) { mutableStateOf<String?>(null) }
+    var resendCooldownSec by remember(state.session?.userId) { mutableStateOf(0) }
+    var emailAppUnavailable by remember { mutableStateOf(false) }
 
     LaunchedEffect(resendCooldownSec) {
         if (resendCooldownSec > 0) {
@@ -3566,126 +2783,109 @@ private fun Screen04Verification(state: AttaieAppState, vm: AttaieAppViewModel) 
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        AttaieTopBar(tr(lang, "Account Verification", "تایید حساب کاربری"), onBack = { vm.navigateBack() })
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            if (!vm.usesEmailVerification) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterPill(tr(lang, "Phone OTP", "کود موبایل"), vf.isOtpMode) {
-                        vm.updateVerificationForm { it.copy(isOtpMode = true, error = null) }
-                    }
-                    FilterPill(tr(lang, "Email Link", "لینک ایمیل"), !vf.isOtpMode) {
-                        vm.updateVerificationForm { it.copy(isOtpMode = false, error = null) }
-                    }
+    AccountScreen(
+        tr(lang, "Account Verification", "تایید حساب کاربری"),
+        vm::navigateBack,
+        trailing = { AccountLanguageButton(lang, vm::toggleLanguage) }
+    ) {
+        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
+            Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+                Icon(
+                    if (useOtp) Icons.Rounded.Phone else Icons.Rounded.Email,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+        }
+        if (!vm.usesEmailVerification) {
+            Row(horizontalArrangement = Arrangement.spacedBy(CustomerDimensions.spacing)) {
+                FilterPill(tr(lang, "Phone OTP", "کود موبایل"), useOtp) {
+                    vm.updateVerificationForm { it.copy(isOtpMode = true, error = null) }
+                }
+                FilterPill(tr(lang, "Email Link", "لینک ایمیل"), !useOtp) {
+                    vm.updateVerificationForm { it.copy(isOtpMode = false, error = null) }
                 }
             }
-
-            Surface(shape = RoundedCornerShape(16.dp), color = BrandPalette.BlueSoft, modifier = Modifier.size(52.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        if (vf.isOtpMode) Icons.Rounded.Phone else Icons.Rounded.Email,
-                        contentDescription = null,
-                        tint = BrandPalette.BlueAccessible,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-
-            Text(
-                text = if (vf.isOtpMode) tr(lang, "Verify Phone Number", "تایید شماره تماس") else tr(lang, "Verify Email Address", "تایید آدرس ایمیل"),
-                style = MaterialTheme.typography.headlineMedium
+        }
+        if (useOtp) {
+            AccountIntroduction(
+                tr(lang, "Verify Phone Number", "تایید شماره تماس"),
+                tr(lang, "Enter the 6-digit code sent to your phone.", "کود ۶ رقمی فرستاده‌شده به شماره تماس خود را وارد کنید.")
             )
-            Text(
-                text = if (vf.isOtpMode) {
-                    tr(
-                        lang,
-                        "Enter the 6-digit verification code sent to ${vf.destinationLabel.ifBlank { state.session?.phone.orEmpty() }}.",
-                        "کود ۶ رقمی ارسال‌شده به ${vf.destinationLabel.ifBlank { state.session?.phone.orEmpty() }} را وارد کنید."
-                    )
-                } else {
-                    tr(
-                        lang,
-                        "Open the verification link sent to ${state.session?.email.orEmpty()} and then continue.",
-                        "لینک تایید ارسال‌شده به ${state.session?.email.orEmpty()} را باز کرده و ادامه دهید."
-                    )
+            MinimalField(
+                label = tr(lang, "6-Digit Code", "کود ۶ رقمی"),
+                value = form.otpCode,
+                onValueChange = { value ->
+                    vm.updateVerificationForm { it.copy(otpCode = value.filter(Char::isDigit).take(6), error = null) }
                 },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                errorMessage = form.error,
+                enabled = !state.isAuthLoading,
+                forceLtrText = true,
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done,
+                onImeAction = vm::submitVerification
             )
-
-            if (vf.isOtpMode) {
-                MinimalField(
-                    label = tr(lang, "6-Digit Code", "کود ۶ رقمی"),
-                    value = vf.otpCode,
-                    onValueChange = { v ->
-                        vm.updateVerificationForm { it.copy(otpCode = v.filter { c -> c.isDigit() }.take(6), error = null) }
-                    },
-                    forceLtrText = true,
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Done,
-                    onImeAction = { vm.submitVerification() }
-                )
-            } else {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                ) {
+        } else {
+            AccountIntroduction(
+                tr(lang, "Verify Email Address", "تایید آدرس ایمیل"),
+                tr(lang, "Open the verification link in your email, then return here to continue.", "لینک تایید را در ایمیل خود باز کنید، سپس برای ادامه به اینجا برگردید.")
+            )
+            AccountForm {
+                val email = state.session?.email.orEmpty()
+                if (email.isNotBlank()) {
                     Text(
-                        tr(lang, "Check your inbox and spam folder for the Attaie Properties confirmation email.", "صندوق ورودی و بخش اسپم ایمیل خود را برای پیام تایید عطایی پراپرتیز بررسی کنید."),
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(14.dp)
+                        email,
+                        style = MaterialTheme.typography.titleSmall.copy(textDirection = TextDirection.Ltr)
                     )
                 }
-            }
-
-            if (vf.error != null) {
-                Surface(shape = RoundedCornerShape(12.dp), color = BrandPalette.DangerSoft) {
-                    Text(vf.error, color = BrandPalette.Danger, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(12.dp))
-                }
-            }
-            if (vf.verified) {
-                Surface(shape = RoundedCornerShape(12.dp), color = BrandPalette.GreenSoft) {
-                    Text(
-                        tr(lang, "Account verified successfully.", "حساب شما با موفقیت تایید شد."),
-                        color = BrandPalette.GreenAccessible,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.fillMaxWidth().padding(12.dp)
-                    )
-                }
-            }
-
-            TextButton(
-                enabled = resendCooldownSec == 0 && !state.isAuthLoading,
-                onClick = {
-                    vm.resendVerificationCode()
-                    resendCooldownSec = 45
-                }
-            ) {
                 Text(
-                    text = if (resendCooldownSec > 0) {
-                        tr(lang, "Resend available in ${resendCooldownSec}s", "ارسال مجدد تا ${resendCooldownSec} ثانیه دیگر")
-                    } else {
-                        tr(lang, "Resend Verification", "ارسال مجدد کود تایید")
-                    },
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
+                    tr(lang, "Check your inbox and spam folder for the Attaie Properties email.", "صندوق ورودی و بخش اسپم را برای ایمیل عطایی پراپرتیز بررسی کنید."),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                SecondaryBlueButton(tr(lang, "Open email app", "باز کردن برنامه ایمیل")) {
+                    try {
+                        context.startActivity(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_EMAIL))
+                        emailAppUnavailable = false
+                    } catch (_: ActivityNotFoundException) {
+                        emailAppUnavailable = true
+                    } catch (_: SecurityException) {
+                        emailAppUnavailable = true
+                    }
+                }
+                if (emailAppUnavailable) {
+                    CustomerErrorMessage(tr(lang, "Open your inbox on another device or in your email provider’s website.", "صندوق ورودی خود را در دستگاه دیگر یا در وب‌سایت ارایه‌دهنده ایمیل باز کنید."))
+                }
             }
-
-            PrimaryActionButton(
-                text = tr(lang, "Verify & Continue", "تایید و ادامه"),
-                loading = state.isAuthLoading
-            ) { vm.submitVerification() }
+            form.error?.let { CustomerErrorMessage(it) }
+        }
+        PrimaryActionButton(
+            tr(lang, "Verify & Continue", "تایید و ادامه"),
+            loading = state.isAuthLoading,
+            onClick = vm::submitVerification
+        )
+        resendError?.let { CustomerErrorMessage(it) }
+        TextButton(
+            enabled = !resendPending && resendCooldownSec == 0 && !state.isAuthLoading,
+            onClick = {
+                resendPending = true
+                resendError = null
+                vm.resendVerificationCode { sent, error ->
+                    resendPending = false
+                    resendError = error
+                    if (sent) resendCooldownSec = 45
+                }
+            },
+            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = CustomerDimensions.touchTarget)
+        ) {
+            Text(
+                when {
+                    resendCooldownSec > 0 && useOtp -> tr(lang, "Code sent. Resend in ${resendCooldownSec}s.", "کود ارسال شد. ارسال مجدد تا ${resendCooldownSec} ثانیه دیگر.")
+                    resendCooldownSec > 0 -> tr(lang, "Email sent. Resend in ${resendCooldownSec}s.", "ایمیل ارسال شد. ارسال مجدد تا ${resendCooldownSec} ثانیه دیگر.")
+                    useOtp -> tr(lang, "Resend code", "ارسال مجدد کود")
+                    else -> tr(lang, "Resend Verification", "ارسال دوباره ایمیل تایید")
+                }
+            )
         }
     }
 }
@@ -3693,58 +2893,68 @@ private fun Screen04Verification(state: AttaieAppState, vm: AttaieAppViewModel) 
 @Composable
 private fun Screen05AccountType(state: AttaieAppState, @DrawableRes logoResId: Int?, vm: AttaieAppViewModel) {
     val lang = state.language
-    val selectedType = state.accountTypeSelection
+    val showContactFields = vm.usesEmailVerification && state.session?.hasProfile == false
+    val nameFocus = remember { FocusRequester() }
+    val phoneFocus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    var validated by remember { mutableStateOf(false) }
+    val nameInvalid = showContactFields && state.accountSetupName.trim().length < 2
+    val phone = state.accountSetupPhone.trim()
+    val phoneInvalid = showContactFields && phone.isNotEmpty() && !isValidPhone(phone)
 
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        AttaieTopBar(tr(lang, "Account Type", "نوع حساب"), onBack = { vm.navigateBack() })
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            OfficialAttaieLogo(logoResId, heightDp = 42)
-            Text(tr(lang, "Choose Account Type", "انتخاب نوع حساب"), style = MaterialTheme.typography.headlineMedium)
-            Text(
-                tr(lang, "Select how you will use Attaie Properties.", "مشخص کنید چگونه از عطایی پراپرتیز استفاده می‌نمایید."),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (vm.usesEmailVerification && state.session?.hasProfile == false) {
-                MinimalField(tr(lang, "Full Name", "نام و تخلص"), state.accountSetupName, { vm.updateAccountSetup(name = it) })
+    AccountScreen(
+        tr(lang, "Account Type", "نوع حساب"),
+        vm::navigateBack,
+        trailing = { AccountLanguageButton(lang, vm::toggleLanguage) }
+    ) {
+        AccountLogoPlate(logoResId)
+        AccountIntroduction(
+            tr(lang, "Choose Account Type", "انتخاب نوع حساب"),
+            tr(lang, "Select how you will use Attaie Properties.", "مشخص کنید چگونه از عطایی پراپرتیز استفاده می‌نمایید.")
+        )
+        if (showContactFields) {
+            AccountForm {
+                MinimalField(
+                    tr(lang, "Full Name", "نام و تخلص"), state.accountSetupName, { vm.updateAccountSetup(name = it) },
+                    modifier = Modifier.focusRequester(nameFocus), enabled = !state.isAuthLoading,
+                    errorMessage = if (validated && nameInvalid) tr(lang, "Enter your full name.", "نام و تخلص خود را وارد کنید.") else null,
+                    onImeAction = { phoneFocus.requestFocus() }
+                )
                 MinimalField(
                     tr(lang, "Contact Phone (optional)", "شماره تماس (اختیاری)"),
                     state.accountSetupPhone, { vm.updateAccountSetup(phone = it) },
-                    keyboardType = KeyboardType.Phone, forceLtrText = true
+                    modifier = Modifier.focusRequester(phoneFocus), enabled = !state.isAuthLoading,
+                    errorMessage = if (validated && phoneInvalid) tr(lang, "Enter a valid phone number.", "شماره تماس معتبر وارد کنید.") else null,
+                    keyboardType = KeyboardType.Phone, forceLtrText = true, imeAction = ImeAction.Done
                 )
             }
-            AccountTypeCard(
-                isSelected = selectedType == AccountType.INDIVIDUAL,
-                icon = Icons.Rounded.Person,
-                title = tr(lang, "Individual Account", "حساب انفرادی"),
-                description = tr(
-                    lang,
-                    "For customers who browse, save, and manage their own properties.",
-                    "برای مشتریانی که ملکیت‌ها را جستجو، ذخیره و ملکیت‌های شخصی خود را مدیریت می‌کنند."
-                ),
-                onClick = { vm.selectAccountType(AccountType.INDIVIDUAL) }
-            )
-            AccountTypeCard(
-                isSelected = selectedType == AccountType.AGENCY,
-                icon = Icons.Rounded.Business,
-                title = tr(lang, "Real Estate Agency", "رهنمای معاملات"),
-                description = tr(
-                    lang,
-                    "For professional agencies that manage listings and require business verification.",
-                    "برای دفاتر رهنمای معاملات حرفه‌ای که اعلانات را مدیریت می‌کنند و نیاز به تایید جواز دارند."
-                ),
-                onClick = { vm.selectAccountType(AccountType.AGENCY) }
-            )
         }
-        Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 6.dp) {
-            Box(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
-                PrimaryActionButton(text = tr(lang, "Continue", "ادامه"), loading = state.isAuthLoading) { vm.confirmAccountType() }
+        AccountTypeCard(
+            isSelected = state.accountTypeSelection == AccountType.INDIVIDUAL,
+            icon = Icons.Rounded.Person,
+            title = tr(lang, "Individual Account", "حساب انفرادی"),
+            description = tr(lang, "Browse, save, and manage your own properties.", "ملکیت‌ها را جستجو و ذخیره کنید و ملکیت‌های خود را مدیریت کنید."),
+            onClick = { if (!state.isAuthLoading) vm.selectAccountType(AccountType.INDIVIDUAL) }
+        )
+        AccountTypeCard(
+            isSelected = state.accountTypeSelection == AccountType.AGENCY,
+            icon = Icons.Rounded.Business,
+            title = tr(lang, "Real Estate Agency", "رهنمای معاملات"),
+            description = tr(lang, "Manage agency listings after business verification.", "پس از تایید جواز، اعلانات رهنمای معاملات خود را مدیریت کنید."),
+            onClick = { if (!state.isAuthLoading) vm.selectAccountType(AccountType.AGENCY) }
+        )
+        PrimaryActionButton(tr(lang, "Continue", "ادامه"), loading = state.isAuthLoading) {
+            validated = true
+            when {
+                nameInvalid -> {
+                nameFocus.requestFocus()
+                keyboard?.show()
+            }
+                phoneInvalid -> {
+                phoneFocus.requestFocus()
+                keyboard?.show()
+            }
+                else -> vm.confirmAccountType()
             }
         }
     }
@@ -3755,7 +2965,7 @@ private fun Screen05AccountType(state: AttaieAppState, @DrawableRes logoResId: I
 // =============================================================================
 
 @Composable
-private fun Screen06HomeExplore(state: AttaieAppState, vm: AttaieAppViewModel) {
+private fun Screen06HomeExplore(state: AttaieAppState, vm: AttaieAppViewModel, showCatalogShortcut: Boolean) {
     val lang = state.language
     val context = LocalContext.current
     val publishedForDeal = remember(state.publicListings, state.homeDealFilter) {
@@ -3864,7 +3074,7 @@ private fun Screen06HomeExplore(state: AttaieAppState, vm: AttaieAppViewModel) {
             }
         }
 
-        item {
+        if (showCatalogShortcut) item {
             SettingsRow(Icons.Rounded.Apartment, tr(lang, "Browse Attaie website listings", "مشاهده ملکیت‌های وب‌سایت عطایی")) {
                 context.startActivity(Intent(context, WebsiteCatalogActivity::class.java)
                     .putExtra("language", if (lang.isRtl) "fa" else "en"))
@@ -4371,7 +3581,7 @@ private fun Screen10PropertyDetails(state: AttaieAppState, vm: AttaieAppViewMode
                                         putExtra(Intent.EXTRA_SUBJECT, tr(lang, prop.titleEn, prop.titleDa))
                                         val summary = "${tr(lang, prop.titleEn, prop.titleDa)} — ${prop.priceDisplay} (${tr(lang, prop.districtEn, prop.districtDa)})"
                                         val publicUrl = prop.id.takeIf { it.matches(Regex("[0-9a-f]{32}")) }
-                                            ?.let { customerWebsiteUrl("/customer/properties/$it") }
+                                            ?.let { id -> configuredNativeAppConfiguration().getOrNull()?.companyUrl("/customer/properties/$id")?.toString() }
                                         putExtra(Intent.EXTRA_TEXT, listOfNotNull(summary, publicUrl).joinToString("\n"))
                                     }
                                     context.startActivity(Intent.createChooser(shareIntent, tr(lang, "Share Property", "اشتراک‌گذاری ملکیت")))
@@ -4414,7 +3624,11 @@ private fun Screen10PropertyDetails(state: AttaieAppState, vm: AttaieAppViewMode
 
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StatusPill(tr(lang, prop.dealType.en, prop.dealType.da), BrandPalette.BlueSoft, BrandPalette.BlueAccessible)
+                    StatusPill(
+                        tr(lang, prop.dealType.en, prop.dealType.da),
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    )
                     Text(prop.priceDisplay, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -4584,8 +3798,16 @@ private fun Screen12CustomerDashboard(state: AttaieAppState, vm: AttaieAppViewMo
                         }
                         StatusPill(
                             text = if (session.isVerified) tr(lang, "Verified", "تاییدشده") else tr(lang, "Unverified", "تاییدنشده"),
-                            bg = if (session.isVerified) BrandPalette.GreenSoft else BrandPalette.BlueSoft,
-                            fg = if (session.isVerified) BrandPalette.GreenAccessible else BrandPalette.BlueAccessible
+                            bg = if (session.isVerified) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.primaryContainer
+                            },
+                            fg = if (session.isVerified) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            }
                         )
                     }
                     PrimaryActionButton(text = tr(lang, "Add New Property", "ثبت ملکیت جدید")) {
@@ -4605,7 +3827,7 @@ private fun Screen12CustomerDashboard(state: AttaieAppState, vm: AttaieAppViewMo
                 MetricTile(tr(lang, "Pending", "در بررسی"), pendingCount.toString(), BrandPalette.BlueAccessible, Modifier.weight(1f)) {
                     vm.openMyPropertiesWithStatus(ListingStatus.PENDING)
                 }
-                MetricTile(tr(lang, "Published", "منتشرشده"), publishedCount.toString(), BrandPalette.GreenAccessible, Modifier.weight(1f)) {
+                MetricTile(tr(lang, "Published", "منتشرشده"), publishedCount.toString(), BrandPalette.Green, Modifier.weight(1f)) {
                     vm.openMyPropertiesWithStatus(ListingStatus.PUBLISHED)
                 }
             }
@@ -4668,7 +3890,7 @@ private fun Screen13MyProperties(state: AttaieAppState, vm: AttaieAppViewModel) 
             onBack = { vm.navigateBack() },
             trailing = {
                 TextButton(onClick = { vm.startNewListing() }) {
-                    Text("+ ${tr(lang, "Add", "جدید")}", color = BrandPalette.BlueAccessible, fontWeight = FontWeight.Bold)
+                    Text("+ ${tr(lang, "Add", "جدید")}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -4737,8 +3959,12 @@ private fun Screen13MyProperties(state: AttaieAppState, vm: AttaieAppViewModel) 
                                 }
                             }
                             if (prop.status in setOf(ListingStatus.DRAFT, ListingStatus.PENDING, ListingStatus.PUBLISHED, ListingStatus.REJECTED, ListingStatus.CHANGES_REQUESTED)) {
-                                TextButton(enabled = !state.isSubmittingListing, onClick = { vm.markOwnerListingStatus(prop.id, ListingStatus.WITHDRAWN) }) {
-                                    Text(tr(lang, "Withdraw Listing", "لغو اعلان"), color = BrandPalette.Danger)
+                                TextButton(
+                                    onClick = { vm.markOwnerListingStatus(prop.id, ListingStatus.WITHDRAWN) },
+                                    enabled = !state.isSubmittingListing,
+                                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                                ) {
+                                    Text(tr(lang, "Withdraw Listing", "لغو اعلان"))
                                 }
                             }
                         }
@@ -4798,11 +4024,7 @@ private fun Screen14AddEditProperty(state: AttaieAppState, vm: AttaieAppViewMode
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            if (d.validationError != null) {
-                Surface(shape = RoundedCornerShape(12.dp), color = BrandPalette.DangerSoft) {
-                    Text(d.validationError, color = BrandPalette.Danger, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(12.dp))
-                }
-            }
+            d.validationError?.let { CustomerErrorMessage(it) }
             if (d.step == 1 || d.step == 2) {
                 Text(tr(lang, "Listing Text Language", "زبان متن اعلان"), style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -5092,11 +4314,7 @@ private fun Screen16AgencyRegistration(state: AttaieAppState, vm: AttaieAppViewM
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (app.validationError != null) {
-                Surface(shape = RoundedCornerShape(12.dp), color = BrandPalette.DangerSoft) {
-                    Text(app.validationError, color = BrandPalette.Danger, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(12.dp))
-                }
-            }
+            app.validationError?.let { CustomerErrorMessage(it) }
             MinimalField(tr(lang, "Agency Business Name", "نام رهنمای معاملات"), app.businessName, { v -> vm.updateAgencyApp { it.copy(businessName = v) } }, leadingIcon = Icons.Rounded.Business)
             MinimalField(tr(lang, "Registration Number", "شماره ثبت / جواز"), app.registrationNo, { v -> vm.updateAgencyApp { it.copy(registrationNo = v) } }, forceLtrText = true)
             MinimalField(tr(lang, "Business Address", "آدرس دفتر"), app.businessAddress, { v -> vm.updateAgencyApp { it.copy(businessAddress = v) } }, leadingIcon = Icons.Rounded.LocationOn)
@@ -5162,11 +4380,7 @@ private fun Screen17AgencyContacts(state: AttaieAppState, vm: AttaieAppViewModel
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (app.validationError != null) {
-                Surface(shape = RoundedCornerShape(12.dp), color = BrandPalette.DangerSoft) {
-                    Text(app.validationError, color = BrandPalette.Danger, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(12.dp))
-                }
-            }
+            app.validationError?.let { CustomerErrorMessage(it) }
             MinimalField(tr(lang, "Agency Business Email", "ایمیل رسمی دفتر"), app.businessEmail, { v -> vm.updateAgencyApp { it.copy(businessEmail = v) } }, forceLtrText = true, keyboardType = KeyboardType.Email, leadingIcon = Icons.Rounded.Email)
             MinimalField(tr(lang, "Agency Business Phone", "شماره تماس رسمی دفتر"), app.businessPhone, { v -> vm.updateAgencyApp { it.copy(businessPhone = v) } }, forceLtrText = true, keyboardType = KeyboardType.Phone, leadingIcon = Icons.Rounded.Phone, imeAction = ImeAction.Done)
         }
@@ -5262,9 +4476,12 @@ private fun Screen19AgencyStatus(state: AttaieAppState, vm: AttaieAppViewModel) 
     val lang = state.language
     val app = state.agencyApp
     val (bg, fg) = when (app.status) {
-        AgencyStatus.APPROVED -> BrandPalette.GreenSoft to BrandPalette.GreenAccessible
-        AgencyStatus.PENDING_REVIEW -> BrandPalette.BlueSoft to BrandPalette.BlueAccessible
-        AgencyStatus.REJECTED, AgencyStatus.CHANGES_REQUESTED -> BrandPalette.DangerSoft to BrandPalette.Danger
+        AgencyStatus.APPROVED ->
+            MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        AgencyStatus.PENDING_REVIEW ->
+            MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        AgencyStatus.REJECTED, AgencyStatus.CHANGES_REQUESTED ->
+            MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
         AgencyStatus.DRAFT -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
 
@@ -5529,7 +4746,11 @@ private fun Screen22InquiryDetails(state: AttaieAppState, vm: AttaieAppViewModel
         }
         val linkedProperty = state.ownerListings.find { it.id == inq.propertyId } ?: state.publicListings.find { it.id == inq.propertyId }
         Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            StatusPill(tr(lang, inq.statusEn, inq.statusDa), BrandPalette.BlueSoft, BrandPalette.BlueAccessible)
+            StatusPill(
+                tr(lang, inq.statusEn, inq.statusDa),
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.onPrimaryContainer
+            )
             if (linkedProperty != null) {
                 Surface(
                     modifier = Modifier.fillMaxWidth().clickable { vm.openProperty(linkedProperty.id) },
@@ -5803,8 +5024,8 @@ private fun Screen24ProfileSettings(state: AttaieAppState, vm: AttaieAppViewMode
                     onClick = { vm.logout() },
                     modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 50.dp),
                     shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, BrandPalette.Danger.copy(alpha = 0.6f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = BrandPalette.Danger)
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
